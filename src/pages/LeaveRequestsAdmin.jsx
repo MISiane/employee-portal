@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useSearchParams } from "react-router-dom";
 import {
   CalendarIcon,
   CheckCircleIcon,
@@ -30,11 +31,16 @@ const getFileUrl = (fileUrl) => {
 };
 
 const LeaveRequestsAdmin = () => {
+  // Links from the dashboard open the list filtered, e.g. ?status=pending or ?search=Maria
+  const [searchParams] = useSearchParams();
   const [requests, setRequests] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [filterStatus, setFilterStatus] = useState("");
+  const [filterStatus, setFilterStatus] = useState(() => {
+    const q = searchParams.get("status");
+    return ["pending_supervisor", "pending", "approved", "rejected", "deleted"].includes(q) ? q : "";
+  });
   const [filterDepartment, setFilterDepartment] = useState("");
-  const [searchTerm, setSearchTerm] = useState("");
+  const [searchTerm, setSearchTerm] = useState(searchParams.get("search") || "");
   // Payroll cutoff period (11th-25th, 26th-10th), by leave start date
   const [filterPeriod, setFilterPeriod] = useState("");
   const [groupByCutoff, setGroupByCutoff] = useState(false);

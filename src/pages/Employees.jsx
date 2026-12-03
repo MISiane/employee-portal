@@ -29,22 +29,28 @@ import { getSupervisorAssignments } from '../api/leave';
 import { getDepartmentStyle } from '../utils/departments';
 import RowActionsMenu from '../components/LeaveRequests/RowActionsMenu';
 import CredentialCard from '../components/Employees/CredentialCard';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 
 const DEFAULT_STATUS = 'active';
 
 const Employees = () => {
   const { user } = useAuth();
   const navigate = useNavigate();
+  // Links from the dashboard open the list already filtered, e.g. ?department=Kitchen&status=all
+  const [searchParams] = useSearchParams();
   const [cardInfo, setCardInfo] = useState(null);
   const [employees, setEmployees] = useState([]);
   const [departments, setDepartments] = useState([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
-  const [selectedDepartment, setSelectedDepartment] = useState('');
+  const [selectedDepartment, setSelectedDepartment] = useState(searchParams.get('department') || '');
   // The list opens on Active employees; admins can switch to Inactive or All.
-  const [selectedStatus, setSelectedStatus] = useState(DEFAULT_STATUS);
-  const [showFilters, setShowFilters] = useState(false);
+  const [selectedStatus, setSelectedStatus] = useState(() => {
+    const q = searchParams.get('status');
+    if (q === 'all') return '';
+    return q === 'active' || q === 'inactive' ? q : DEFAULT_STATUS;
+  });
+  const [showFilters, setShowFilters] = useState(Boolean(searchParams.get('department')));
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const [totalEmployees, setTotalEmployees] = useState(0);
