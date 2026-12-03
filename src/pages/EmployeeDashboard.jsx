@@ -20,6 +20,15 @@ import CelebrationBanner from "../components/Dashboard/CelebrationBanner";
 import TriviaStrip from "../components/Trivia/TriviaStrip";
 import { previewHtml } from "../utils/sanitize";
 
+// Remaining-day bars. Vacation and sick are the types employees can request today;
+// emergency/special only appear if an older balance is still left.
+const LEAVE_BALANCE_ROWS = [
+  { key: "vacation_leave", label: "Vacation Leave", entitlement: 15, bar: "bg-blue-500", always: true },
+  { key: "sick_leave", label: "Sick Leave", entitlement: 10, bar: "bg-green-500", always: true },
+  { key: "emergency_leave", label: "Emergency Leave", entitlement: 3, bar: "bg-rose-400", always: false },
+  { key: "special_leave", label: "Special Leave", entitlement: 3, bar: "bg-violet-400", always: false },
+];
+
 const EmployeeDashboard = () => {
   const { user } = useAuth();
   const navigate = useNavigate();
@@ -30,12 +39,7 @@ const EmployeeDashboard = () => {
     daysTarget: 22,
     pendingLeaves: 0,
     nextPayday: "",
-    leaveBalances: {
-      vacation_leave: 0,
-      sick_leave: 0,
-      emergency_leave: 0,
-      special_leave: 0,
-    },
+    leaveBalances: null, // null = not loaded / failed (never show made-up numbers)
   });
   const [recentPayslips, setRecentPayslips] = useState([]);
   const [recentLeaves, setRecentLeaves] = useState([]);
@@ -84,12 +88,7 @@ const EmployeeDashboard = () => {
       ] = await Promise.all([
         getPayslips({ limit: 3 }),
         getMyLeaveRequests({ limit: 3 }).catch(() => ({ leaveRequests: [] })),
-        getLeaveBalances().catch(() => ({
-          vacation_leave: 15,
-          sick_leave: 10,
-          emergency_leave: 5,
-          special_leave: 0,
-        })),
+        getLeaveBalances().catch(() => null),
         getLatestAnnouncements(5).catch(() => []),
       ]);
 
@@ -130,12 +129,7 @@ const EmployeeDashboard = () => {
           day: "numeric",
           year: "numeric",
         }),
-        leaveBalances: leaveBalancesData || {
-          vacation_leave: 15,
-          sick_leave: 10,
-          emergency_leave: 5,
-          special_leave: 0,
-        },
+        leaveBalances: leaveBalancesData || null,
       });
 
       setUpcomingEvents([
@@ -326,10 +320,18 @@ const EmployeeDashboard = () => {
         />
         <StatCard
           title="Leave Balance"
-          value={`${stats.leaveBalances.vacation_leave} days`}
+          value={
+            stats.leaveBalances
+              ? `${Number(stats.leaveBalances.vacation_leave)} days`
+              : "—"
+          }
           icon={BriefcaseIcon}
           color="bg-[#800080]"
-          subtext="Vacation leave remaining"
+          subtext={
+            stats.leaveBalances
+              ? `Vacation leave remaining · Sick ${Number(stats.leaveBalances.sick_leave)} days`
+              : "Couldn't load your balance"
+          }
           onClick={() => navigate("/my-leave-requests")}
         />
       </div>
@@ -398,44 +400,61 @@ const EmployeeDashboard = () => {
 
           {/* Leave Balance Details */}
           <div className="rounded-xl sm:rounded-[24px] border border-[#e6cce6] bg-white p-4 sm:p-6 shadow-sm">
-            <h2 className="mb-3 sm:mb-4 text-base sm:text-lg font-semibold text-gray-800">
-              Leave Balance
-            </h2>
-            <div className="space-y-3 sm:space-y-4">
-              <div>
-                <div className="mb-1 flex justify-between text-xs sm:text-sm">
-                  <span className="text-gray-600">Vacation Leave</span>
-                  <span className="font-medium">
-                    {stats.leaveBalances.vacation_leave} days
-                  </span>
-                </div>
-                <div className="h-1.5 sm:h-2 w-full rounded-full bg-gray-200">
-                  <div
-                    className="h-1.5 sm:h-2 rounded-full bg-blue-500"
-                    style={{
-                      width: `${(stats.leaveBalances.vacation_leave / 15) * 100}%`,
-                    }}
-                  ></div>
-                </div>
-              </div>
-
-              <div>
-                <div className="mb-1 flex justify-between text-xs sm:text-sm">
-                  <span className="text-gray-600">Sick Leave</span>
-                  <span className="font-medium">
-                    {stats.leaveBalances.sick_leave} days
-                  </span>
-                </div>
-                <div className="h-1.5 sm:h-2 w-full rounded-full bg-gray-200">
-                  <div
-                    className="h-1.5 sm:h-2 rounded-full bg-green-500"
-                    style={{
-                      width: `${(stats.leaveBalances.sick_leave / 12) * 100}%`,
-                    }}
-                  ></div>
-                </div>
-              </div>
+            <div className="mb-3 sm:mb-4 flex items-center justify-between">
+              <h2 className="text-base sm:text-lg font-semibold text-gray-800">
+                Leave Balance
+              </h2>
+              <span className="text-xs text-gray-400">
+                {new Date().getFullYear()}
+              </span>
             </div>
+            {stats.leaveBalances ? (
+              <div className="space-y-3 sm:space-y-4">
+                {LEAVE_BALANCE_ROWS.filter(
+                  (row) =>
+                    row.always || Number(stats.leaveBalances[row.key]) > 0,
+                ).map((row) => {
+                  const remaining = Number(stats.leaveBalances[row.key]) || 0;
+                  // Entitlement can be adjusted by HR, so never let a bar overflow
+                  const total = Math.max(row.entitlement, remaining);
+                  const low = remaining <= 2;
+                  return (
+                    <div key={row.key}>
+                      <div className="mb-1 flex justify-between text-xs sm:text-sm">
+                        <span className="text-gray-600">{row.label}</span>
+                        <span className="font-medium">
+                          {remaining} {remaining === 1 ? "day" : "days"}
+                          {low && (
+                            <span className="ml-1.5 rounded-full bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold text-amber-700">
+                              Low
+                            </span>
+                          )}
+                        </span>
+                      </div>
+                      <div className="h-1.5 sm:h-2 w-full rounded-full bg-gray-200">
+                        <div
+                          className={`h-1.5 sm:h-2 rounded-full ${low ? "bg-amber-500" : row.bar}`}
+                          style={{ width: `${Math.min(100, (remaining / total) * 100)}%` }}
+                        ></div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            ) : (
+              <p className="py-2 text-sm text-gray-500">
+                We couldn't load your leave balance. Please refresh the page.
+              </p>
+            )}
+            <button
+              onClick={() =>
+                navigate("/my-leave-requests", { state: { openNew: true } })
+              }
+              className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#800080] px-4 py-2 text-sm font-medium text-white transition hover:bg-[#660066]"
+            >
+              <CalendarIcon className="h-4 w-4" />
+              Request leave
+            </button>
           </div>
         </div>
 
