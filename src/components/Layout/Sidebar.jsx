@@ -74,7 +74,6 @@ const employeeNavigation = [
   { name: 'My Payslips', href: '/my-payslips', icon: CurrencyDollarIcon },
   { name: 'My Leave Requests', href: '/my-leave-requests', icon: CalendarIcon },
   { name: 'Announcements', href: '/announcements', icon: MegaphoneIcon },
-  { name: 'Daily Trivia', href: '/trivia', icon: LightBulbIcon },
   { name: 'Meet the Team', href: '/directory', icon: UserGroupIcon },
   { name: 'Employee Handbook', href: '/policies', icon: BookOpenIcon },
     { name: 'Support', href: '/support', icon: ChatBubbleLeftIcon },
