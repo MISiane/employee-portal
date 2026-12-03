@@ -926,6 +926,7 @@ const getTodayBirthdays = async (req, res) => {
     const result = await pool.query(
       `SELECT 
         u.id, 
+        u.avatar_url,
         ep.first_name, 
         ep.last_name, 
         ep.position,
@@ -1334,6 +1335,7 @@ const getTodayAnniversaries = async (req, res) => {
     const result = await pool.query(
       `SELECT 
         u.id, 
+        u.avatar_url,
         ep.first_name, 
         ep.last_name, 
         ep.position,
