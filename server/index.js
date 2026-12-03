@@ -10,6 +10,7 @@ const announcementRoutes = require('./routes/announcements');
 const feedbackRoutes = require('./routes/feedback');
 const pollRoutes = require('./routes/polls');
 const triviaRoutes = require('./routes/trivia');
+const dashboardRoutes = require('./routes/dashboard');
 const errorHandler = require('./middleware/errorHandler');
 const authMiddleware = require('./middleware/auth');
 const { isOriginAllowed } = require('./utils/cors');
@@ -119,6 +120,7 @@ app.use('/api/announcements', announcementRoutes);
 // the feedback router's blanket router.use(authMiddleware) running first.
 app.use('/api/polls', authMiddleware, pollRoutes);
 app.use('/api/trivia', authMiddleware, triviaRoutes);
+app.use('/api/dashboard', authMiddleware, dashboardRoutes);
 app.use('/api/notifications', authMiddleware, notificationsRouter);
 app.use('/api', feedbackRoutes);
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));

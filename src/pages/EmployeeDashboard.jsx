@@ -10,6 +10,8 @@ import {
   ArrowRightIcon,
   MegaphoneIcon,
   ExclamationTriangleIcon,
+  BanknotesIcon,
+  InboxIcon,
 } from "@heroicons/react/24/outline";
 import { getPayslips } from "../api/payslips";
 import { getMyLeaveRequests, getLeaveBalances } from "../api/leave";
@@ -18,6 +20,11 @@ import { getTodayBirthdays, getTodayAnniversaries } from "../api/employees";
 import BirthdayComments from "../components/BirthdayComments";
 import CelebrationBanner from "../components/Dashboard/CelebrationBanner";
 import TriviaStrip from "../components/Trivia/TriviaStrip";
+import { CARD, CARD_TINT, CARD_HOVER } from "../components/Dashboard/cardStyles";
+import { SkeletonCard, SkeletonTiles } from "../components/Dashboard/Skeleton";
+import EmptyState from "../components/Dashboard/EmptyState";
+import RefreshButton from "../components/Dashboard/RefreshButton";
+import useAutoRefresh from "../hooks/useAutoRefresh";
 import { previewHtml } from "../utils/sanitize";
 
 // Remaining-day bars. Vacation and sick are the types employees can request today;
@@ -39,14 +46,13 @@ const EmployeeDashboard = () => {
     daysTarget: 22,
     pendingLeaves: 0,
     nextPayday: "",
+    nextPaydayDate: null,
     leaveBalances: null, // null = not loaded / failed (never show made-up numbers)
   });
   const [recentPayslips, setRecentPayslips] = useState([]);
   const [recentLeaves, setRecentLeaves] = useState([]);
   const [announcements, setAnnouncements] = useState([]);
   const [urgentAnnouncements, setUrgentAnnouncements] = useState([]);
-  const [upcomingEvents, setUpcomingEvents] = useState([]);
-  const [isBirthday, setIsBirthday] = useState(false);
   const [birthdayCelebrants, setBirthdayCelebrants] = useState([]);
   const [showCommentsFor, setShowCommentsFor] = useState(null);
   const [anniversaryCelebrants, setAnniversaryCelebrants] = useState([]);
@@ -71,14 +77,21 @@ const EmployeeDashboard = () => {
 
   useEffect(() => {
     const timer = setInterval(() => setCurrentTime(new Date()), 1000);
-    fetchDashboardData();
     fetchTodayBirthdays();
     fetchTodayAnniversaries();
     return () => clearInterval(timer);
   }, []);
 
-  const fetchDashboardData = async () => {
-    setLoading(true);
+  // Loads on mount, then refreshes quietly every few minutes / when the tab returns
+  const { refreshing, lastUpdated, refresh } = useAutoRefresh(async (opts) => {
+    await fetchDashboardData(opts);
+    if (opts?.silent) {
+      await Promise.all([fetchTodayBirthdays(), fetchTodayAnniversaries()]);
+    }
+  });
+
+  const fetchDashboardData = async ({ silent = false } = {}) => {
+    if (!silent) setLoading(true);
     try {
       const [
         payslipsData,
@@ -124,6 +137,7 @@ const EmployeeDashboard = () => {
         daysPresent: 18,
         daysTarget: 22,
         pendingLeaves: pendingCount,
+        nextPaydayDate: nextPayday,
         nextPayday: nextPayday.toLocaleDateString("en-US", {
           month: "long",
           day: "numeric",
@@ -131,27 +145,6 @@ const EmployeeDashboard = () => {
         }),
         leaveBalances: leaveBalancesData || null,
       });
-
-      setUpcomingEvents([
-        {
-          id: 1,
-          type: "meeting",
-          title: "Team Meeting",
-          date: "Today, 3:00 PM",
-        },
-        {
-          id: 2,
-          type: "birthday",
-          title: "John Doe's Birthday",
-          date: "Tomorrow",
-        },
-        {
-          id: 3,
-          type: "holiday",
-          title: "Good Friday",
-          date: "March 29, 2024",
-        },
-      ]);
     } catch (error) {
       console.error("Error fetching dashboard data:", error);
     } finally {
@@ -192,40 +185,30 @@ const EmployeeDashboard = () => {
     return "Good evening";
   };
 
-  const StatCard = ({ title, value, icon: Icon, color, subtext, onClick }) => (
-    <div
-      onClick={onClick}
-      className="cursor-pointer rounded-xl sm:rounded-[24px] border border-[#e6cce6] bg-white p-4 sm:p-5 shadow-[0_10px_30px_-18px_rgba(128,0,128,0.18)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_18px_40px_-20px_rgba(128,0,128,0.22)]"
-    >
-      <div className="flex items-center justify-between">
-        <div>
-          <p className="mb-1 text-xs sm:text-sm text-gray-500">{title}</p>
-          <p className="text-xl sm:text-2xl font-bold text-gray-800">{value}</p>
-          {subtext && (
-            <p className="mt-1 text-[10px] sm:text-xs text-gray-400">
-              {subtext}
-            </p>
-          )}
-        </div>
-        <div className={`${color} rounded-lg sm:rounded-xl p-2 sm:p-3`}>
-          <Icon className="h-5 w-5 sm:h-6 sm:w-6 text-white" />
-        </div>
-      </div>
-    </div>
-  );
+  const daysUntilPayday = (() => {
+    if (!stats.nextPaydayDate) return null;
+    const t = new Date();
+    const today = new Date(t.getFullYear(), t.getMonth(), t.getDate());
+    return Math.round((stats.nextPaydayDate - today) / 86400000);
+  })();
 
-  if (loading) {
-    return (
-      <div className="flex h-96 items-center justify-center rounded-xl sm:rounded-[28px] bg-[#f5e6f7]">
-        <div className="text-center">
-          <div className="mx-auto mb-4 h-10 w-10 sm:h-12 sm:w-12 animate-spin rounded-full border-b-2 border-[#800080]"></div>
-          <p className="text-sm sm:text-base text-gray-500">
-            Loading dashboard...
-          </p>
-        </div>
+  const MetricTile = ({ label, value, hint, icon: Icon, tone, onClick, warn }) => (
+    <button
+      onClick={onClick}
+      className={`${CARD} ${CARD_HOVER} !p-3 sm:!p-4 text-left`}
+    >
+      <div className="flex items-center justify-between gap-2">
+        <p className="text-[11px] sm:text-xs font-medium uppercase tracking-wide text-gray-500">
+          {label}
+        </p>
+        <Icon className={`h-4 w-4 flex-shrink-0 ${tone}`} />
       </div>
-    );
-  }
+      <p className={`mt-1 text-xl sm:text-2xl font-bold ${warn ? "text-amber-600" : "text-gray-800"}`}>
+        {value}
+      </p>
+      {hint && <p className="mt-0.5 truncate text-[10px] sm:text-xs text-gray-400">{hint}</p>}
+    </button>
+  );
 
   return (
     <div className="space-y-4 sm:space-y-6">
@@ -308,38 +291,73 @@ const EmployeeDashboard = () => {
         </div>
       )}
 
-      {/* Key Metrics */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
-        <StatCard
-          title="Pending Requests"
-          value={stats.pendingLeaves}
-          icon={ClockIcon}
-          color="bg-yellow-500"
-          subtext="Leave requests awaiting approval"
+      {/* Refresh + last updated */}
+      <RefreshButton
+        onClick={refresh}
+        refreshing={refreshing}
+        lastUpdated={lastUpdated}
+        className="-mb-1"
+      />
+
+      {loading ? (
+        <>
+          <SkeletonTiles count={4} />
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+            <SkeletonCard rows={4} />
+            <SkeletonCard rows={3} />
+            <SkeletonCard rows={3} />
+          </div>
+        </>
+      ) : (
+        <>
+      {/* Key Metrics: one compact row */}
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+        <MetricTile
+          label="Vacation left"
+          value={stats.leaveBalances ? `${Number(stats.leaveBalances.vacation_leave)}d` : "—"}
+          hint={stats.leaveBalances ? "days remaining" : "Couldn't load"}
+          icon={BriefcaseIcon}
+          tone="text-blue-500"
+          warn={stats.leaveBalances && Number(stats.leaveBalances.vacation_leave) <= 2}
           onClick={() => navigate("/my-leave-requests")}
         />
-        <StatCard
-          title="Leave Balance"
-          value={
-            stats.leaveBalances
-              ? `${Number(stats.leaveBalances.vacation_leave)} days`
-              : "—"
-          }
+        <MetricTile
+          label="Sick left"
+          value={stats.leaveBalances ? `${Number(stats.leaveBalances.sick_leave)}d` : "—"}
+          hint={stats.leaveBalances ? "days remaining" : "Couldn't load"}
           icon={BriefcaseIcon}
-          color="bg-[#800080]"
-          subtext={
-            stats.leaveBalances
-              ? `Vacation leave remaining · Sick ${Number(stats.leaveBalances.sick_leave)} days`
-              : "Couldn't load your balance"
-          }
+          tone="text-green-500"
+          warn={stats.leaveBalances && Number(stats.leaveBalances.sick_leave) <= 2}
           onClick={() => navigate("/my-leave-requests")}
+        />
+        <MetricTile
+          label="Pending requests"
+          value={stats.pendingLeaves}
+          hint="awaiting approval"
+          icon={ClockIcon}
+          tone="text-yellow-500"
+          onClick={() => navigate("/my-leave-requests")}
+        />
+        <MetricTile
+          label="Next payday"
+          value={stats.nextPaydayDate ? stats.nextPaydayDate.toLocaleDateString("en-US", { month: "short", day: "numeric" }) : "—"}
+          hint={
+            daysUntilPayday === null
+              ? ""
+              : daysUntilPayday === 0
+                ? "today"
+                : `in ${daysUntilPayday} ${daysUntilPayday === 1 ? "day" : "days"}`
+          }
+          icon={BanknotesIcon}
+          tone="text-[#800080]"
+          onClick={() => navigate("/my-payslips")}
         />
       </div>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         {/* Left Column */}
         <div className="lg:col-span-1 space-y-6">
-          <div className="rounded-xl sm:rounded-[24px] border border-[#e6cce6] bg-white p-4 sm:p-6 shadow-sm">
+          <div className={CARD}>
             <h2 className="mb-3 sm:mb-4 text-base sm:text-lg font-semibold text-gray-800">
               Quick Actions
             </h2>
@@ -399,7 +417,7 @@ const EmployeeDashboard = () => {
           </div>
 
           {/* Leave Balance Details */}
-          <div className="rounded-xl sm:rounded-[24px] border border-[#e6cce6] bg-white p-4 sm:p-6 shadow-sm">
+          <div className={CARD}>
             <div className="mb-3 sm:mb-4 flex items-center justify-between">
               <h2 className="text-base sm:text-lg font-semibold text-gray-800">
                 Leave Balance
@@ -460,7 +478,7 @@ const EmployeeDashboard = () => {
 
         {/* Middle Column */}
         <div className="lg:col-span-1 space-y-6">
-          <div className="rounded-xl sm:rounded-[24px] border border-[#e6cce6] bg-white p-4 sm:p-6 shadow-sm">
+          <div className={CARD}>
             <div className="mb-3 sm:mb-4 flex items-center justify-between">
               <h2 className="text-base sm:text-lg font-semibold text-gray-800">
                 Recent Payslips
@@ -473,9 +491,11 @@ const EmployeeDashboard = () => {
               </button>
             </div>
             {recentPayslips.length === 0 ? (
-              <p className="py-4 text-center text-sm text-gray-500">
-                No payslips available
-              </p>
+              <EmptyState
+                icon={InboxIcon}
+                title="No payslips yet"
+                hint="Your payslips will show up here once HR uploads them."
+              />
             ) : (
               <div className="space-y-2 sm:space-y-3">
                 {recentPayslips.map((payslip) => (
@@ -502,7 +522,7 @@ const EmployeeDashboard = () => {
             )}
           </div>
 
-          <div className="rounded-xl sm:rounded-[24px] border border-[#e6cce6] bg-white p-4 sm:p-6 shadow-sm">
+          <div className={CARD}>
             <div className="mb-3 sm:mb-4 flex items-center justify-between">
               <h2 className="text-base sm:text-lg font-semibold text-gray-800">
                 Recent Leave Requests
@@ -515,9 +535,15 @@ const EmployeeDashboard = () => {
               </button>
             </div>
             {recentLeaves.length === 0 ? (
-              <p className="py-4 text-center text-sm text-gray-500">
-                No leave requests
-              </p>
+              <EmptyState
+                icon={CalendarIcon}
+                title="No leave requests yet"
+                hint="Planning a day off? You can file one in a minute."
+                actionLabel="Request leave"
+                onAction={() =>
+                  navigate("/my-leave-requests", { state: { openNew: true } })
+                }
+              />
             ) : (
               <div className="space-y-2 sm:space-y-3">
                 {recentLeaves.map((leave) => (
@@ -560,7 +586,7 @@ const EmployeeDashboard = () => {
 
         {/* Right Column. On phones (single column) announcements come first, on desktop they stay in the right-hand column */}
         <div className="order-first lg:order-none lg:col-span-1">
-          <div className="h-full rounded-xl sm:rounded-[24px] border border-[#e6cce6] bg-[#f5e6f7] p-4 sm:p-6 shadow-sm">
+          <div className={`h-full ${CARD_TINT}`}>
             <div className="mb-3 sm:mb-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
               <h2 className="flex items-center text-base sm:text-lg font-semibold text-gray-800">
                 <MegaphoneIcon className="mr-2 h-4 w-4 sm:h-5 sm:w-5 text-[#800080]" />
@@ -575,12 +601,11 @@ const EmployeeDashboard = () => {
               </button>
             </div>
             {announcements.length === 0 ? (
-              <div className="py-6 sm:py-8 text-center">
-                <MegaphoneIcon className="mx-auto mb-2 sm:mb-3 h-8 w-8 sm:h-12 sm:w-12 text-[#800080]" />
-                <p className="text-xs sm:text-sm text-gray-500">
-                  No new announcements
-                </p>
-              </div>
+              <EmptyState
+                icon={MegaphoneIcon}
+                title="No new announcements"
+                hint="Company news will appear here."
+              />
             ) : (
               <div className="max-h-[400px] sm:max-h-[500px] space-y-3 sm:space-y-4 overflow-y-auto pr-1 sm:pr-2">
                 {announcements.map((announcement) => (
@@ -619,6 +644,9 @@ const EmployeeDashboard = () => {
           </div>
         </div>
       </div>
+
+        </>
+      )}
 
       {/* Quick Links Footer */}
       <div className="rounded-xl sm:rounded-[24px] border border-[#e6cce6] bg-white p-3 sm:p-4 shadow-sm">

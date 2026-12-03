@@ -1,213 +1,211 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useNavigate } from 'react-router-dom';
 import {
   UsersIcon,
   CalendarIcon,
   MegaphoneIcon,
-  ArrowTrendingUpIcon,
-  ArrowTrendingDownIcon,
   UserGroupIcon,
-  DocumentTextIcon,
   CheckBadgeIcon,
-  ChartBarIcon,
-  BriefcaseIcon,
   GiftIcon,
-  EnvelopeIcon,
-  PhoneIcon,
   ChevronRightIcon,
   ExclamationTriangleIcon,
   CurrencyDollarIcon,
-  EyeIcon,
-  ClockIcon
+  ClockIcon,
+  SunIcon,
+  UserPlusIcon,
+  LightBulbIcon,
+  InboxIcon,
 } from '@heroicons/react/24/outline';
-import { ArrowPathIcon } from '@heroicons/react/24/solid';
 import api from '../api/config';
 import { getLatestAnnouncements } from '../api/announcements';
-import { getUpcomingBirthdays } from '../api/employees';
 import { previewHtml } from '../utils/sanitize';
+import { CARD, CARD_TINT, CARD_HOVER } from '../components/Dashboard/cardStyles';
+import { SkeletonCard, SkeletonTiles } from '../components/Dashboard/Skeleton';
+import EmptyState from '../components/Dashboard/EmptyState';
+import RefreshButton from '../components/Dashboard/RefreshButton';
+import { PersonAvatar } from '../components/Dashboard/CelebrationBanner';
+import useAutoRefresh from '../hooks/useAutoRefresh';
+
+// "2 d ago" style time; falls back to a short date for older items
+const timeAgo = (value) => {
+  if (!value) return '';
+  const date = value instanceof Date ? value : new Date(String(value).replace(' ', 'T'));
+  if (Number.isNaN(date.getTime())) return '';
+  const mins = Math.floor((Date.now() - date.getTime()) / 60000);
+  if (mins < 1) return 'just now';
+  if (mins < 60) return `${mins} min ago`;
+  const hours = Math.floor(mins / 60);
+  if (hours < 24) return `${hours} h ago`;
+  const days = Math.floor(hours / 24);
+  if (days < 7) return `${days} d ago`;
+  return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+};
+
+const shortDate = (value) => {
+  if (!value) return '';
+  const date = new Date(String(value).slice(0, 10) + 'T00:00:00');
+  return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+};
+
+const fullName = (p) => `${p.first_name || ''} ${p.last_name || ''}`.trim();
+
+const celebrationWhen = (c) => {
+  if (c.days_until === 0) return 'Today';
+  if (c.days_until === 1) return 'Tomorrow';
+  return new Date(String(c.next_date).slice(0, 10) + 'T00:00:00').toLocaleDateString('en-US', {
+    month: 'short',
+    day: 'numeric',
+  });
+};
+
+const STATUS_BADGE = {
+  approved: 'bg-green-100 text-green-700',
+  pending: 'bg-yellow-100 text-yellow-700',
+  pending_supervisor: 'bg-yellow-100 text-yellow-700',
+  rejected: 'bg-red-100 text-red-700',
+};
+
+const ACTIVITY_FILTERS = [
+  { key: 'all', label: 'All' },
+  { key: 'leave', label: 'Leave' },
+  { key: 'announcement', label: 'Announcements' },
+];
+
+const CELEBRATION_FILTERS = [
+  { key: 'all', label: 'All' },
+  { key: 'birthday', label: 'Birthdays' },
+  { key: 'anniversary', label: 'Anniversaries' },
+];
+
+const Chips = ({ options, value, onChange }) => (
+  <div className="flex flex-wrap gap-1.5">
+    {options.map((o) => (
+      <button
+        key={o.key}
+        onClick={() => onChange(o.key)}
+        className={`rounded-full px-2.5 py-1 text-xs font-medium transition ${
+          value === o.key
+            ? 'bg-[#800080] text-white'
+            : 'bg-[#f5e6f7] text-[#800080] hover:bg-[#ecd3ee]'
+        }`}
+      >
+        {o.label}
+      </button>
+    ))}
+  </div>
+);
+
+const CardHeader = ({ icon: Icon, title, count, onViewAll }) => (
+  <div className="mb-4 flex items-center justify-between">
+    <h2 className="flex items-center text-base font-semibold text-gray-800 sm:text-lg">
+      <Icon className="mr-2 h-5 w-5 text-[#800080]" />
+      {title}
+      {count > 0 && (
+        <span className="ml-2 rounded-full bg-[#f5e6f7] px-2 py-0.5 text-xs font-semibold text-[#800080]">
+          {count}
+        </span>
+      )}
+    </h2>
+    {onViewAll && (
+      <button
+        onClick={onViewAll}
+        className="flex items-center text-sm font-medium text-[#800080] hover:text-[#660066]"
+      >
+        View all <ChevronRightIcon className="ml-1 h-4 w-4" />
+      </button>
+    )}
+  </div>
+);
 
 const Dashboard = () => {
   const { user } = useAuth();
   const navigate = useNavigate();
-  const [stats, setStats] = useState({
-    totalEmployees: 0,
-    activeEmployees: 0,
-    pendingLeaves: 0,
-    pendingApprovals: 0,
-    announcements: 0,
-    newEmployeesThisMonth: 0,
-    totalPayslipsThisMonth: 0,
-    departmentsCount: 0
-  });
-  const [recentActivities, setRecentActivities] = useState([]);
-  const [upcomingBirthdays, setUpcomingBirthdays] = useState([]);
-  const [departmentStats, setDepartmentStats] = useState([]);
-  const [recentLeaveRequests, setRecentLeaveRequests] = useState([]);
-  const [recentAnnouncements, setRecentAnnouncements] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [stats, setStats] = useState(null); // null until loaded (never show 0 for "unknown")
+  const [summary, setSummary] = useState(null); // pending count, on leave today, recent leave
+  const [pendingList, setPendingList] = useState([]);
+  const [departmentStats, setDepartmentStats] = useState([]);
+  const [announcements, setAnnouncements] = useState([]);
+  const [celebrations, setCelebrations] = useState([]);
+  const [activityFilter, setActivityFilter] = useState('all');
+  const [celebrationFilter, setCelebrationFilter] = useState('all');
 
-  useEffect(() => {
-    fetchDashboardData();
-  }, []);
+  const load = async ({ silent = false } = {}) => {
+    if (!silent) setLoading(true);
+    // Each part loads on its own, so one failing endpoint does not blank the page
+    const safe = (promise) => promise.then((r) => r.data).catch(() => null);
+    const [employees, adminSummary, pending, departments, latest, celebs] = await Promise.all([
+      safe(api.get('/employees/stats')),
+      safe(api.get('/dashboard/admin-summary')),
+      safe(api.get('/leave/all-requests', { params: { limit: 5, status: 'pending' } })),
+      safe(api.get('/employees/department-distribution')),
+      getLatestAnnouncements(5).catch(() => null),
+      safe(api.get('/dashboard/celebrations')),
+    ]);
 
-  const fetchDashboardData = async () => {
-    setLoading(true);
-    try {
-      const [
-        employeesData,
-        leaveRequestsData,
-        announcementsData,
-        departmentDistribution,
-        payslipsData,
-        latestAnnouncements
-      ] = await Promise.all([
-        api.get('/employees/stats'),
-        api.get('/leave/all-requests', { params: { limit: 5, status: 'pending' } }),
-        api.get('/announcements', { params: { limit: 5 } }),
-        api.get('/employees/department-distribution'),
-        api.get('/payslips', { params: { limit: 1, month: new Date().getMonth() + 1 } }),
-        getLatestAnnouncements(5).catch(() => [])
-      ]);
-
-      const deptStats = departmentDistribution.data || [];
-      setDepartmentStats(deptStats);
-      setRecentAnnouncements(latestAnnouncements || []);
-
-      const departmentsCount = deptStats.filter(d => d.count > 0).length;
-      const totalEmployees = employeesData.data.total || 0;
-      const activeEmployees = employeesData.data.active || 0;
-      const pendingLeaves = leaveRequestsData.data.leaveRequests?.length || 0;
-      const recentLeaves = leaveRequestsData.data.leaveRequests || [];
-      const announcements = announcementsData.data || [];
-
-      const activities = [
-        ...recentLeaves.slice(0, 3).map(leave => ({
-          id: `leave-${leave.id}`,
-          type: 'leave',
-          user: `${leave.first_name} ${leave.last_name}`,
-          action: `requested ${leave.leave_type}`,
-          time: new Date(leave.created_at).toLocaleString(),
-          status: leave.status,
-          icon: CalendarIcon,
-          color: 'text-yellow-500',
-          bgColor: 'bg-yellow-100',
-          onClick: () => navigate('/leave-requests')
-        })),
-        ...latestAnnouncements.slice(0, 2).map(ann => ({
-          id: `ann-${ann.id}`,
-          type: 'announcement',
-          user: ann.first_name ? `${ann.first_name} ${ann.last_name}` : 'HR Department',
-          action: `posted: ${ann.title}`,
-          time: new Date(ann.created_at).toLocaleString(),
-          status: 'new',
-          icon: MegaphoneIcon,
-          color: 'text-[#800080]',
-          bgColor: 'bg-[#f5e6f7]',
-          onClick: () => navigate('/announcements')
-        }))
-      ].sort((a, b) => new Date(b.time) - new Date(a.time)).slice(0, 5);
-
+    setLoadFailed(!employees || !adminSummary);
+    if (employees) {
       setStats({
-        totalEmployees,
-        activeEmployees,
-        pendingLeaves,
-        pendingApprovals: pendingLeaves,
-        announcements: announcements.length,
-        newEmployeesThisMonth: employeesData.data?.newThisMonth || 0,
-        totalPayslipsThisMonth: payslipsData.data?.payslips?.length || 0,
-        departmentsCount
+        total: employees.total || 0,
+        active: employees.active || 0,
+        newThisMonth: employees.newThisMonth || 0,
       });
-
-      setRecentActivities(activities);
-      setRecentLeaveRequests(recentLeaves.slice(0, 3));
-
-      const upcomingBirthdaysData = await getUpcomingBirthdays().catch(() => []);
-      setUpcomingBirthdays(upcomingBirthdaysData);
-
-    } catch (error) {
-      console.error('Error fetching dashboard data:', error);
-      setStats({
-        totalEmployees: 128,
-        activeEmployees: 124,
-        pendingLeaves: 12,
-        pendingApprovals: 12,
-        announcements: 3,
-        newEmployeesThisMonth: 4,
-        totalPayslipsThisMonth: 42,
-        departmentsCount: 7
-      });
-
-      setDepartmentStats([
-        { department: 'Admin', count: 5 },
-        { department: 'Frontoffice', count: 8 },
-        { department: 'Food and Beverage', count: 12 },
-        { department: 'Kitchen', count: 15 },
-        { department: 'Bakeshop', count: 6 },
-        { department: 'Housekeeping', count: 10 },
-        { department: 'Engineering and Maintenance', count: 7 }
-      ]);
-
-      setRecentActivities([
-        {
-          id: 'mock-1',
-          type: 'leave',
-          user: 'John Doe',
-          action: 'requested sick leave',
-          time: '2 hours ago',
-          status: 'pending',
-          icon: CalendarIcon,
-          color: 'text-yellow-500',
-          bgColor: 'bg-yellow-100'
-        }
-      ]);
-    } finally {
-      setLoading(false);
     }
+    if (adminSummary) setSummary(adminSummary);
+    if (pending) setPendingList(pending.leaveRequests || []);
+    if (departments) setDepartmentStats(departments);
+    if (latest) setAnnouncements(latest);
+    if (celebs) setCelebrations(celebs.celebrations || []);
+    setLoading(false);
   };
 
-  const StatCard = ({ title, value, icon: Icon, change, changeType, color, onClick, subtext }) => (
-    <div
-      onClick={onClick}
-      className="cursor-pointer rounded-[28px] border border-[#e6cce6] bg-white p-6 shadow-[0_10px_30px_-18px_rgba(128,0,128,0.18)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_18px_40px_-20px_rgba(128,0,128,0.22)]"
-    >
-      <div className="flex items-center justify-between">
-        <div className="flex-1">
-          <p className="mb-1 text-sm font-medium text-gray-500">{title}</p>
-          <p className="text-3xl font-bold text-gray-800">{value}</p>
-          {subtext && <p className="mt-1 text-xs text-gray-400">{subtext}</p>}
-          {change && (
-            <div className="mt-2 flex items-center">
-              {changeType === 'increase' ? (
-                <ArrowTrendingUpIcon className="mr-1 h-4 w-4 text-green-500" />
-              ) : (
-                <ArrowTrendingDownIcon className="mr-1 h-4 w-4 text-red-500" />
-              )}
-              <span className={`text-xs font-medium ${changeType === 'increase' ? 'text-green-600' : 'text-red-600'}`}>
-                {change} from last month
-              </span>
-            </div>
-          )}
-        </div>
-        <div className={`${color} rounded-2xl p-3`}>
-          <Icon className="h-6 w-6 text-white" />
-        </div>
-      </div>
-    </div>
-  );
+  const { refreshing, lastUpdated, refresh } = useAutoRefresh(load);
 
-  const formatAnnouncementDate = (dateString) => {
-    if (!dateString) return '';
-    const date = new Date(dateString);
-    const now = new Date();
-    const diffTime = Math.abs(now - date);
-    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+  const pendingCount = summary?.pendingApprovals ?? 0;
+  const onLeave = summary?.onLeaveToday || [];
+  const oldestDays = summary?.oldestPendingDays ?? 0;
 
-    if (diffDays === 0) return 'Today';
-    if (diffDays === 1) return 'Yesterday';
-    if (diffDays < 7) return `${diffDays} days ago`;
-    return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-  };
+  // Activity feed: leave events + announcements, newest first
+  const activities = [
+    ...(summary?.recentLeave || []).map((l) => {
+      const name = fullName(l) || 'An employee';
+      const decided = l.status === 'approved' || l.status === 'rejected';
+      return {
+        id: `leave-${l.id}-${l.status}`,
+        type: 'leave',
+        at: new Date(decided ? l.updated_at || l.created_at : l.created_at),
+        text: decided
+          ? `${name}'s ${l.leave_type} was ${l.status}`
+          : `${name} requested ${l.leave_type}`,
+        status: l.status,
+        icon: CalendarIcon,
+        iconColor: 'text-yellow-500',
+        iconBg: 'bg-yellow-100',
+        to: `/leave-requests?search=${encodeURIComponent(name)}`,
+      };
+    }),
+    ...announcements.map((a) => ({
+      id: `ann-${a.id}`,
+      type: 'announcement',
+      at: new Date(String(a.created_at).replace(' ', 'T')),
+      text: `${a.first_name ? fullName(a) : 'HR Department'} posted: ${a.title}`,
+      status: null,
+      icon: MegaphoneIcon,
+      iconColor: 'text-[#800080]',
+      iconBg: 'bg-[#f5e6f7]',
+      to: '/announcements',
+    })),
+  ]
+    .filter((a) => !Number.isNaN(a.at.getTime()))
+    .sort((a, b) => b.at - a.at)
+    .filter((a) => activityFilter === 'all' || a.type === activityFilter)
+    .slice(0, 6);
+
+  const shownCelebrations = celebrations
+    .filter((c) => celebrationFilter === 'all' || c.kind === celebrationFilter)
+    .slice(0, 6);
 
   const getGreeting = () => {
     const hour = new Date().getHours();
@@ -216,41 +214,52 @@ const Dashboard = () => {
     return 'Good evening';
   };
 
-  if (loading) {
-    return (
-      <div className="flex min-h-[70vh] items-center justify-center rounded-[28px] bg-[#f5e6f7]">
-        <div className="space-y-5 text-center">
-          <div className="flex justify-center">
-            <div className="animate-pulse rounded-2xl bg-[#800080] p-5 shadow-lg">
-              <ChartBarIcon className="h-12 w-12 animate-bounce text-white" />
-            </div>
-          </div>
-          <ArrowPathIcon className="mx-auto h-8 w-8 animate-spin text-[#800080]" />
-          <div>
-            <p className="text-lg font-semibold text-gray-700">Loading Dashboard</p>
-            <p className="text-sm text-[#800080]">Preparing your data...</p>
-          </div>
+  const Tile = ({ label, value, hint, icon: Icon, tone, warn, onClick }) => (
+    <button onClick={onClick} className={`${CARD} ${CARD_HOVER} !p-4 text-left`}>
+      <div className="flex items-start justify-between gap-2">
+        <div className="min-w-0">
+          <p className="text-xs font-medium uppercase tracking-wide text-gray-500">{label}</p>
+          <p className={`mt-1 text-2xl font-bold sm:text-3xl ${warn ? 'text-amber-600' : 'text-gray-800'}`}>
+            {value}
+          </p>
+          {hint && <p className="mt-1 text-xs text-gray-400">{hint}</p>}
+        </div>
+        <div className={`rounded-xl p-2.5 ${tone}`}>
+          <Icon className="h-5 w-5 text-white" />
         </div>
       </div>
-    );
-  }
+    </button>
+  );
+
+  const onLeaveHint = () => {
+    if (onLeave.length === 0) return 'Everyone is in today';
+    const names = onLeave.slice(0, 2).map((p) => p.first_name).join(', ');
+    return onLeave.length > 2 ? `${names} +${onLeave.length - 2}` : names;
+  };
+
+  const quickLinks = [
+    { label: 'Add employee', icon: UserPlusIcon, to: '/employees' },
+    { label: 'Post announcement', icon: MegaphoneIcon, to: '/announcements' },
+    { label: 'Upload payslips', icon: CurrencyDollarIcon, to: '/payslips' },
+    { label: 'Trivia questions', icon: LightBulbIcon, to: '/trivia?tab=manage' },
+  ];
 
   return (
     <div className="space-y-6">
-      <div className="rounded-[30px] bg-[#800080] p-6 text-white shadow-[0_20px_60px_-20px_rgba(128,0,128,0.45)]">
+      <div className="rounded-xl bg-[#800080] p-4 text-white shadow-[0_20px_60px_-20px_rgba(128,0,128,0.45)] sm:rounded-[30px] sm:p-6">
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="mb-2 text-2xl font-bold">
+            <h1 className="mb-2 text-xl font-bold sm:text-2xl">
               {getGreeting()}, {user?.first_name}! 👋
             </h1>
-            <p className="text-white/85">
+            <p className="text-sm text-white/85">
               Welcome to your admin dashboard. Here's an overview of your organization.
             </p>
-            {stats.pendingApprovals > 0 && (
+            {!loading && pendingCount > 0 && (
               <div className="mt-3 inline-flex items-center space-x-2 rounded-lg bg-white/20 px-3 py-1.5">
                 <ExclamationTriangleIcon className="h-4 w-4" />
                 <span className="text-sm">
-                  {stats.pendingApprovals} pending {stats.pendingApprovals === 1 ? 'request' : 'requests'} need your attention
+                  {pendingCount} pending {pendingCount === 1 ? 'request needs' : 'requests need'} your attention
                 </span>
               </div>
             )}
@@ -266,265 +275,332 @@ const Dashboard = () => {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-        <StatCard
-          title="Total Employees"
-          value={stats.totalEmployees}
-          icon={UserGroupIcon}
-          change={`+${stats.newEmployeesThisMonth}`}
-          changeType="increase"
-          color="bg-gradient-to-r from-blue-500 to-blue-600"
-          onClick={() => navigate('/employees')}
-        />
-        <StatCard
-          title="Active Employees"
-          value={stats.activeEmployees}
-          icon={CheckBadgeIcon}
-          subtext={`${Math.round((stats.activeEmployees / stats.totalEmployees) * 100)}% of total`}
-          color="bg-gradient-to-r from-green-500 to-green-600"
-          onClick={() => navigate('/employees?status=active')}
-        />
-        <StatCard
-          title="Pending Approvals"
-          value={stats.pendingApprovals}
-          icon={DocumentTextIcon}
-          change={stats.pendingApprovals > 0 ? `+${stats.pendingApprovals}` : '0'}
-          changeType="increase"
-          color="bg-gradient-to-r from-orange-500 to-orange-600"
-          onClick={() => navigate('/leave-requests?status=pending')}
-        />
-        {/* <StatCard
-          title="Departments"
-          value={stats.departmentsCount}
-          icon={BriefcaseIcon}
-          color="bg-gradient-to-r from-purple-500 to-purple-600"
-          onClick={() => navigate('/employees')}
-        /> */}
-      </div>
+      <RefreshButton
+        onClick={refresh}
+        refreshing={refreshing}
+        lastUpdated={lastUpdated}
+        className="-mb-1"
+      />
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-        <div className="space-y-6">
-          <div className="rounded-[28px] border border-[#e6cce6] bg-white p-6 shadow-[0_10px_30px_-18px_rgba(128,0,128,0.18)]">
-            <h2 className="mb-4 flex items-center text-lg font-semibold text-gray-800">
-              <UserGroupIcon className="mr-2 h-5 w-5 text-[#800080]" />
-              Department Distribution
-            </h2>
-            <div className="space-y-3">
-              {departmentStats.length > 0 ? (
-                departmentStats.map((dept, index) => (
-                  <div key={dept.department || `dept-${index}`}>
-                    <div className="mb-1 flex justify-between text-sm">
-                      <span className="text-gray-600">{dept.department}</span>
-                      <span className="font-medium text-gray-800">{dept.count}</span>
-                    </div>
-                    <div className="h-2 w-full rounded-full bg-[#f3e6f4]">
-                      <div
-                        className="h-2 rounded-full bg-[#800080]"
-                        style={{ width: `${(dept.count / stats.totalEmployees) * 100}%` }}
-                      ></div>
-                    </div>
-                  </div>
-                ))
-              ) : (
-                <p className="py-4 text-center text-gray-500">No department data available</p>
-              )}
-            </div>
-          </div>
-
-          <div className="rounded-[28px] border border-[#e6cce6] bg-white p-6 shadow-[0_10px_30px_-18px_rgba(128,0,128,0.18)]">
-            <h2 className="mb-4 text-lg font-semibold text-gray-800">Quick Actions</h2>
-            <div className="grid grid-cols-2 gap-3">
-              <button
-                onClick={() => navigate('/employees')}
-                className="flex items-center justify-center space-x-2 rounded-xl bg-[#800080] p-3 text-white transition hover:bg-[#660066]"
-              >
-                <UsersIcon className="h-5 w-5 text-blue-300" />
-                <span className="font-medium">Add Employee</span>
-              </button>
-
-              <button
-                onClick={() => navigate('/leave-requests')}
-                className="flex items-center justify-center space-x-2 rounded-xl bg-[#800080] p-3 text-white transition hover:bg-[#660066]"
-              >
-                <CalendarIcon className="h-5 w-5 text-green-300" />
-                <span className="font-medium">Review Leaves</span>
-              </button>
-
-              <button
-                onClick={() => navigate('/announcements')}
-                className="flex items-center justify-center space-x-2 rounded-xl bg-[#800080] p-3 text-white transition hover:bg-[#660066]"
-              >
-                <MegaphoneIcon className="h-5 w-5 text-purple-300" />
-                <span className="font-medium">Post Announcement</span>
-              </button>
-
-              <button
-                onClick={() => navigate('/payslips')}
-                className="flex items-center justify-center space-x-2 rounded-xl bg-[#800080] p-3 text-white transition hover:bg-[#660066]"
-              >
-                <CurrencyDollarIcon className="h-5 w-5 text-orange-300" />
-                <span className="font-medium">Generate Payslip</span>
-              </button>
-            </div>
-          </div>
+      {loadFailed && !loading && (
+        <div className="flex items-center gap-2 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+          <ExclamationTriangleIcon className="h-5 w-5 flex-shrink-0" />
+          We couldn't load the dashboard numbers. Use the refresh button to try again.
         </div>
+      )}
 
-        <div className="space-y-6">
-          <div className="rounded-[28px] border border-[#e6cce6] bg-white p-6 shadow-[0_10px_30px_-18px_rgba(128,0,128,0.18)]">
-            <div className="mb-4 flex items-center justify-between">
-              <h2 className="flex items-center text-lg font-semibold text-gray-800">
-                <ClockIcon className="mr-2 h-5 w-5 text-[#800080]" />
-                Recent Activities
-              </h2>
-              <button
-                onClick={() => navigate('/announcements')}
-                className="text-sm font-medium text-[#800080] hover:text-[#660066]"
-              >
-                View All
-              </button>
-            </div>
-            <div className="space-y-4">
-              {recentActivities.length > 0 ? (
-                recentActivities.map((activity) => (
-                  <div
-                    key={activity.id}
-                    onClick={activity.onClick}
-                    className="flex cursor-pointer items-start space-x-3 rounded-xl p-3 transition-colors hover:bg-[#f9f1fa]"
-                  >
-                    <div className={`${activity.bgColor} rounded-lg p-2`}>
-                      <activity.icon className={`h-5 w-5 ${activity.color}`} />
-                    </div>
-                    <div className="flex-1">
-                      <p className="text-sm text-gray-800">
-                        <span className="font-medium">{activity.user}</span>{' '}
-                        {activity.action}
+      {loading ? (
+        <>
+          <SkeletonTiles count={4} />
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+            <SkeletonCard rows={4} />
+            <SkeletonCard rows={4} />
+            <SkeletonCard rows={4} />
+          </div>
+        </>
+      ) : (
+        <>
+          {/* Numbers that need attention first */}
+          <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+            <Tile
+              label="Pending approvals"
+              value={summary ? pendingCount : '—'}
+              hint={
+                !summary
+                  ? "Couldn't load"
+                  : pendingCount === 0
+                    ? 'All caught up'
+                    : oldestDays >= 1
+                      ? `Oldest waiting ${oldestDays} ${oldestDays === 1 ? 'day' : 'days'}`
+                      : 'Waiting for you'
+              }
+              icon={ClockIcon}
+              tone="bg-gradient-to-r from-orange-500 to-orange-600"
+              warn={pendingCount > 0 && oldestDays >= 3}
+              onClick={() => navigate('/leave-requests?status=pending')}
+            />
+            <Tile
+              label="On leave today"
+              value={summary ? onLeave.length : '—'}
+              hint={summary ? onLeaveHint() : "Couldn't load"}
+              icon={SunIcon}
+              tone="bg-gradient-to-r from-sky-500 to-sky-600"
+              onClick={() => navigate('/leave-requests?status=approved')}
+            />
+            <Tile
+              label="Active employees"
+              value={stats ? stats.active : '—'}
+              hint={stats ? `of ${stats.total} total` : "Couldn't load"}
+              icon={CheckBadgeIcon}
+              tone="bg-gradient-to-r from-green-500 to-green-600"
+              onClick={() => navigate('/employees?status=active')}
+            />
+            <Tile
+              label="New this month"
+              value={stats ? stats.newThisMonth : '—'}
+              hint={!stats ? "Couldn't load" : stats.newThisMonth === 1 ? 'new hire' : 'new hires'}
+              icon={UserPlusIcon}
+              tone="bg-gradient-to-r from-purple-500 to-purple-600"
+              onClick={() => navigate('/employees')}
+            />
+          </div>
+
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+            {/* Column 1: what needs a decision */}
+            <div className="space-y-6">
+              <div className={CARD}>
+                <CardHeader
+                  icon={CalendarIcon}
+                  title="Pending Requests"
+                  count={pendingCount}
+                  onViewAll={() => navigate('/leave-requests?status=pending')}
+                />
+                {pendingList.length > 0 ? (
+                  <div className="space-y-1">
+                    {pendingList.map((request) => (
+                      <div
+                        key={request.id}
+                        className="flex cursor-pointer items-center justify-between gap-3 rounded-lg p-2.5 transition hover:bg-[#f9f1fa]"
+                        onClick={() =>
+                          navigate(`/leave-requests?status=pending&search=${encodeURIComponent(fullName(request))}`)
+                        }
+                      >
+                        <div className="min-w-0">
+                          <p className="truncate font-medium text-gray-800">{fullName(request)}</p>
+                          <p className="truncate text-sm text-gray-500">
+                            {request.leave_type} · {shortDate(request.start_date)}
+                            {request.end_date && request.end_date !== request.start_date
+                              ? ` – ${shortDate(request.end_date)}`
+                              : ''}
+                          </p>
+                        </div>
+                        <span className="flex-shrink-0 text-xs text-gray-400">{timeAgo(request.created_at)}</span>
+                      </div>
+                    ))}
+                    {pendingCount > pendingList.length && (
+                      <p className="px-2.5 pt-1 text-xs text-gray-400">
+                        +{pendingCount - pendingList.length} more waiting
                       </p>
-                      <p className="mt-1 text-xs text-gray-500">{activity.time}</p>
-                    </div>
-                    {activity.status && (
-                      <span className={`rounded-full px-2 py-1 text-xs ${
-                        activity.status === 'approved' ? 'bg-green-100 text-green-700' :
-                        activity.status === 'pending' ? 'bg-yellow-100 text-yellow-700' :
-                        activity.status === 'rejected' ? 'bg-red-100 text-red-700' :
-                        'bg-[#f5e6f7] text-[#800080]'
-                      }`}>
-                        {activity.status}
-                      </span>
                     )}
                   </div>
-                ))
-              ) : (
-                <p className="py-8 text-center text-gray-500">No recent activities</p>
-              )}
+                ) : (
+                  summary ? (
+                    <EmptyState icon={CheckBadgeIcon} title="All caught up" hint="No leave requests are waiting for you." />
+                  ) : (
+                    <EmptyState icon={ExclamationTriangleIcon} title="Couldn't load requests" hint="Try the refresh button above." />
+                  )
+                )}
+              </div>
+
+              <div className={CARD}>
+                <CardHeader
+                  icon={SunIcon}
+                  title="On Leave Today"
+                  count={onLeave.length}
+                  onViewAll={() => navigate('/leave-requests?status=approved')}
+                />
+                {onLeave.length > 0 ? (
+                  <ul className="space-y-1">
+                    {onLeave.slice(0, 6).map((p) => (
+                      <li key={p.id} className="flex items-center gap-3 rounded-lg p-2">
+                        <PersonAvatar person={p} className="h-9 w-9" ring="ring-sky-100" small />
+                        <div className="min-w-0 flex-1">
+                          <p className="truncate text-sm font-medium text-gray-800">{fullName(p)}</p>
+                          <p className="truncate text-xs text-gray-500">
+                            {p.department || '—'} · {p.leave_type}
+                          </p>
+                        </div>
+                        <span className="flex-shrink-0 text-xs text-gray-400">
+                          until {shortDate(p.end_date)}
+                        </span>
+                      </li>
+                    ))}
+                    {onLeave.length > 6 && (
+                      <li className="px-2 text-xs text-gray-400">+{onLeave.length - 6} more</li>
+                    )}
+                  </ul>
+                ) : (
+                  summary ? (
+                    <EmptyState icon={SunIcon} title="Nobody is on leave today" hint="Approved leave will show up here." />
+                  ) : (
+                    <EmptyState icon={ExclamationTriangleIcon} title="Couldn't load this list" hint="Try the refresh button above." />
+                  )
+                )}
+              </div>
+            </div>
+
+            {/* Column 2: activity and news */}
+            <div className="space-y-6">
+              <div className={CARD}>
+                <div className="mb-3 flex items-center justify-between">
+                  <h2 className="flex items-center text-base font-semibold text-gray-800 sm:text-lg">
+                    <ClockIcon className="mr-2 h-5 w-5 text-[#800080]" />
+                    Recent Activity
+                  </h2>
+                </div>
+                <Chips options={ACTIVITY_FILTERS} value={activityFilter} onChange={setActivityFilter} />
+                <div className="mt-3 space-y-1">
+                  {activities.length > 0 ? (
+                    activities.map((a) => (
+                      <div
+                        key={a.id}
+                        onClick={() => navigate(a.to)}
+                        className="flex cursor-pointer items-start gap-3 rounded-xl p-2.5 transition-colors hover:bg-[#f9f1fa]"
+                      >
+                        <div className={`${a.iconBg} rounded-lg p-2`}>
+                          <a.icon className={`h-4 w-4 ${a.iconColor}`} />
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <p className="text-sm text-gray-800">{a.text}</p>
+                          <p className="mt-0.5 text-xs text-gray-500">{timeAgo(a.at)}</p>
+                        </div>
+                        {a.status && (
+                          <span
+                            className={`flex-shrink-0 rounded-full px-2 py-0.5 text-xs ${
+                              STATUS_BADGE[a.status] || 'bg-[#f5e6f7] text-[#800080]'
+                            }`}
+                          >
+                            {a.status === 'pending_supervisor' ? 'with supervisor' : a.status}
+                          </span>
+                        )}
+                      </div>
+                    ))
+                  ) : (
+                    <EmptyState icon={InboxIcon} title="Nothing here yet" hint="New requests and posts will appear here." />
+                  )}
+                </div>
+              </div>
+
+              <div className={CARD_TINT}>
+                <CardHeader icon={MegaphoneIcon} title="Latest Announcements" onViewAll={() => navigate('/announcements')} />
+                <div className="space-y-3">
+                  {announcements.length > 0 ? (
+                    announcements.map((announcement) => (
+                      <div
+                        key={announcement.id}
+                        className="cursor-pointer rounded-lg border border-[#ead5ec] bg-white p-3 transition hover:shadow-sm"
+                        onClick={() => navigate('/announcements')}
+                      >
+                        <p className="text-sm font-medium text-gray-800">{announcement.title}</p>
+                        <div
+                          className="rich-content mt-1 text-xs text-gray-500 line-clamp-2"
+                          dangerouslySetInnerHTML={{ __html: previewHtml(announcement.content, 80) }}
+                        />
+                        <p className="mt-2 text-xs text-gray-400">{timeAgo(announcement.created_at)}</p>
+                      </div>
+                    ))
+                  ) : (
+                    <EmptyState icon={MegaphoneIcon} title="No recent announcements" />
+                  )}
+                </div>
+              </div>
+            </div>
+
+            {/* Column 3: people and shortcuts */}
+            <div className="space-y-6">
+              <div className={CARD_TINT}>
+                <div className="mb-3 flex items-center justify-between">
+                  <h2 className="flex items-center text-base font-semibold text-gray-800 sm:text-lg">
+                    <GiftIcon className="mr-2 h-5 w-5 text-[#800080]" />
+                    Upcoming Celebrations
+                  </h2>
+                  <span className="text-xs text-gray-400">next 30 days</span>
+                </div>
+                <Chips options={CELEBRATION_FILTERS} value={celebrationFilter} onChange={setCelebrationFilter} />
+                <div className="mt-3 space-y-2">
+                  {shownCelebrations.length > 0 ? (
+                    shownCelebrations.map((c) => (
+                      <div
+                        key={`${c.kind}-${c.id}`}
+                        className="flex items-center gap-3 rounded-xl bg-white p-2.5"
+                      >
+                        <PersonAvatar
+                          person={c}
+                          className="h-10 w-10"
+                          ring={c.kind === 'birthday' ? 'ring-pink-100' : 'ring-sky-100'}
+                          badge={c.kind === 'birthday' ? '🎂' : '⭐'}
+                          small
+                        />
+                        <div className="min-w-0 flex-1">
+                          <p className="truncate font-medium text-gray-800">{fullName(c)}</p>
+                          <p className="truncate text-xs text-gray-500">
+                            {c.kind === 'anniversary'
+                              ? `${c.years} ${c.years === 1 ? 'year' : 'years'} with us`
+                              : 'Birthday'}
+                            {c.department ? ` · ${c.department}` : ''}
+                          </p>
+                        </div>
+                        <p
+                          className={`flex-shrink-0 text-sm font-semibold ${
+                            c.days_until === 0 ? 'text-pink-600' : 'text-[#800080]'
+                          }`}
+                        >
+                          {celebrationWhen(c)}
+                        </p>
+                      </div>
+                    ))
+                  ) : (
+                    <EmptyState icon={GiftIcon} title="Nothing coming up" hint="No birthdays or anniversaries in the next 30 days." />
+                  )}
+                </div>
+              </div>
+
+              <div className={CARD}>
+                <CardHeader icon={UserGroupIcon} title="Departments" onViewAll={() => navigate('/employees?status=all')} />
+                <div className="space-y-1">
+                  {departmentStats.length > 0 ? (
+                    departmentStats.map((dept, index) => {
+                      const count = Number(dept.count) || 0;
+                      const clickable = dept.department && dept.department !== 'Unassigned';
+                      return (
+                        <button
+                          key={dept.department || `dept-${index}`}
+                          disabled={!clickable}
+                          onClick={() =>
+                            navigate(`/employees?department=${encodeURIComponent(dept.department)}&status=all`)
+                          }
+                          className={`block w-full rounded-lg p-2 text-left ${
+                            clickable ? 'transition hover:bg-[#f9f1fa]' : 'cursor-default'
+                          }`}
+                        >
+                          <div className="mb-1 flex justify-between text-sm">
+                            <span className="text-gray-600">{dept.department}</span>
+                            <span className="font-medium text-gray-800">{count}</span>
+                          </div>
+                          <div className="h-2 w-full rounded-full bg-[#f3e6f4]">
+                            <div
+                              className="h-2 rounded-full bg-[#800080]"
+                              style={{ width: `${stats?.total ? Math.min(100, (count / stats.total) * 100) : 0}%` }}
+                            ></div>
+                          </div>
+                        </button>
+                      );
+                    })
+                  ) : (
+                    <EmptyState icon={UserGroupIcon} title="No department data yet" />
+                  )}
+                </div>
+              </div>
+
+              <div className={CARD}>
+                <h2 className="mb-3 text-base font-semibold text-gray-800 sm:text-lg">Shortcuts</h2>
+                <div className="grid grid-cols-2 gap-2">
+                  {quickLinks.map((q) => (
+                    <button
+                      key={q.label}
+                      onClick={() => navigate(q.to)}
+                      className="flex items-center gap-2 rounded-xl border border-[#ead5ec] bg-[#faf5fb] px-3 py-2.5 text-left text-sm font-medium text-gray-700 transition hover:border-[#800080] hover:text-[#800080]"
+                    >
+                      <q.icon className="h-5 w-5 flex-shrink-0 text-[#800080]" />
+                      <span className="leading-tight">{q.label}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
             </div>
           </div>
-
-          <div className="rounded-[28px] border border-[#e6cce6] bg-white p-6 shadow-[0_10px_30px_-18px_rgba(128,0,128,0.18)]">
-            <div className="mb-4 flex items-center justify-between">
-              <h2 className="flex items-center text-lg font-semibold text-gray-800">
-                <CalendarIcon className="mr-2 h-5 w-5 text-[#800080]" />
-                Pending Leave Requests
-              </h2>
-              <button
-                onClick={() => navigate('/leave-requests?status=pending')}
-                className="flex items-center text-sm font-medium text-[#800080] hover:text-[#660066]"
-              >
-                View All <ChevronRightIcon className="ml-1 h-4 w-4" />
-              </button>
-            </div>
-            <div className="space-y-3">
-              {recentLeaveRequests.length > 0 ? (
-                recentLeaveRequests.map((request) => (
-                  <div
-                    key={request.id}
-                    className="flex cursor-pointer items-center justify-between rounded-lg p-3 transition hover:bg-[#f9f1fa]"
-                    onClick={() => navigate('/leave-requests')}
-                  >
-                    <div>
-                      <p className="font-medium text-gray-800">{request.first_name} {request.last_name}</p>
-                      <p className="text-sm text-gray-500">{request.leave_type}</p>
-                    </div>
-                    <span className="rounded-full bg-yellow-100 px-2 py-1 text-xs font-medium text-yellow-800">
-                      Pending
-                    </span>
-                  </div>
-                ))
-              ) : (
-                <p className="py-4 text-center text-gray-500">No pending leave requests</p>
-              )}
-            </div>
-          </div>
-        </div>
-
-        <div className="space-y-6">
-          <div className="rounded-[28px] border border-[#e6cce6] bg-[#f5e6f7] p-6 shadow-[0_10px_30px_-18px_rgba(128,0,128,0.14)]">
-            <div className="mb-4 flex items-center justify-between">
-              <h2 className="flex items-center text-lg font-semibold text-gray-800">
-                <MegaphoneIcon className="mr-2 h-5 w-5 text-[#800080]" />
-                Latest Announcements
-              </h2>
-              <button
-                onClick={() => navigate('/announcements')}
-                className="flex items-center text-sm font-medium text-[#800080] hover:text-[#660066]"
-              >
-                View All <ChevronRightIcon className="ml-1 h-4 w-4" />
-              </button>
-            </div>
-            <div className="space-y-3">
-              {recentAnnouncements.length > 0 ? (
-                recentAnnouncements.map((announcement) => (
-                  <div
-                    key={announcement.id}
-                    className="cursor-pointer rounded-lg border border-[#ead5ec] bg-white p-3 transition hover:shadow-sm"
-                    onClick={() => navigate('/announcements')}
-                  >
-                    <p className="text-sm font-medium text-gray-800">{announcement.title}</p>
-                    <div 
-  className="rich-content mt-1 text-xs text-gray-500 line-clamp-2"
-  dangerouslySetInnerHTML={{ 
-    __html: previewHtml(announcement.content, 80)
-  }}
-/>
-                    <p className="mt-2 text-xs text-gray-400">
-                      {formatAnnouncementDate(announcement.created_at)}
-                    </p>
-                  </div>
-                ))
-              ) : (
-                <p className="py-4 text-center text-gray-500">No recent announcements</p>
-              )}
-            </div>
-          </div>
-
-          <div className="rounded-[28px] border border-[#e6cce6] bg-[#f5e6f7] p-6 shadow-[0_10px_30px_-18px_rgba(128,0,128,0.14)]">
-            <h2 className="mb-4 flex items-center text-lg font-semibold text-gray-800">
-              <GiftIcon className="mr-2 h-5 w-5 text-[#800080]" />
-              Upcoming Birthdays
-            </h2>
-            <div className="space-y-3">
-              {upcomingBirthdays.length > 0 ? (
-                upcomingBirthdays.map((birthday, index) => (
-                  <div key={birthday.name || `birthday-${index}`} className="flex items-center space-x-3 rounded-xl bg-white p-2.5">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#800080] font-semibold text-white">
-                      {birthday.avatar}
-                    </div>
-                    <div className="flex-1">
-                      <p className="font-medium text-gray-800">{birthday.name}</p>
-                      <p className="text-xs text-gray-500">{birthday.department}</p>
-                    </div>
-                    <div className="text-right">
-                      <p className="text-sm font-semibold text-[#800080]">{birthday.date}</p>
-                    </div>
-                  </div>
-                ))
-              ) : (
-                <p className="py-4 text-center text-gray-500">No upcoming birthdays</p>
-              )}
-            </div>
-          </div>
-
-        </div>
-      </div>
+        </>
+      )}
     </div>
   );
 };
