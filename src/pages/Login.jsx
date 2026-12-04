@@ -263,7 +263,7 @@ const Login = () => {
                   <button
                     type="button"
                     className="text-sm font-medium text-[#800080] dark:text-[#d86fd8] hover:text-[#660066] dark:hover:text-[#e07bff] underline-offset-2 hover:underline transition-colors"
-                    onClick={() => alert('Password reset: Email mis@lemonet.ph or visit IT office in 2F Finance')}
+                    onClick={() => alert('Password reset: Email ianemina.artstream@gmail.com or visit Admin office')}
                   >
                     Forgot password?
                   </button>
@@ -311,12 +311,12 @@ const Login = () => {
               <button
                 type="button"
                 className="w-full flex items-center justify-center gap-2 text-sm text-neutral-600 dark:text-neutral-400 hover:text-[#800080] dark:hover:text-[#d86fd8] transition-colors"
-                onClick={() => alert('Contact MIS: mis@lemonet.ph or visit IT office, 2F Finance Building')}
+                onClick={() => alert('Contact Support: ianemina.artstream@gmail.com or visit Admin office')}
               >
                 <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M18.364 5.636l-3.536 3.536m0 5.656l3.536 3.536M9.172 9.172L5.636 5.636m5.656 5.656l-3.536 3.536M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
-                Contact MIS Support
+                Contact Support
               </button>
             </div>
           </div>
