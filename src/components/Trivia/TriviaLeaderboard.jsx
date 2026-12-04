@@ -92,7 +92,10 @@ const TriviaLeaderboard = ({ bare = false }) => {
       {data && data.leaders.length > 0 && (
         <>
           <p className="mb-2 text-xs text-gray-500">Ranked by correct answers. Ties share the same rank.</p>
-          <ul className="space-y-1.5">
+          {/* Only the list scrolls; the tabs above and "Your position" below stay in view */}
+          <ul
+            className={`space-y-1.5 overflow-y-auto overscroll-contain pr-1 ${bare ? 'max-h-[48vh]' : 'max-h-[60vh]'}`}
+          >
             {data.leaders.map((r) => (
               <Row key={r.user_id} row={r} isMe={r.user_id === data.me?.user_id} />
             ))}
