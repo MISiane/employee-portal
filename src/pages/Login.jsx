@@ -78,7 +78,6 @@ const Login = () => {
 
         {/* Floating decorative elements */}
         <div className="absolute -top-20 -right-20 w-72 h-72 bg-[#800080]/10 rounded-full blur-3xl" aria-hidden="true" />
-        <div className="absolute bottom-20 -left-20 w-96 h-96 bg-[#c9a84c]/10 rounded-full blur-3xl" aria-hidden="true" />
 
         <div className="relative z-10 flex h-full w-full flex-col justify-between p-8 sm:p-10 xl:p-14 text-white">
           {/* Top: Logo */}
@@ -94,38 +93,32 @@ const Login = () => {
             <h1 className="font-display text-4xl sm:text-5xl xl:text-6xl font-medium leading-[1.1] tracking-tight">
               One place for your
               <br />
-              <span className="text-[#c9a84c]">leave, payslips &amp; announcements</span>
+              <span className="text-white">leave, payslips &amp; announcements</span>
             </h1>
             <p className="mt-5 text-lg text-white/80 max-w-md leading-relaxed">
-              Secure access to schedules, time off, payslips, and company updates —
+              Secure access to time off, payslips, and company updates —
               built for every Le Monet team member.
             </p>
 
             {/* Feature highlights */}
             <div className="mt-8 flex flex-wrap gap-3" role="list" aria-label="Portal features">
               <div className="flex items-center gap-2 text-white/90 text-sm animate-fade-in-up" style={{ animationDelay: '200ms' }}>
-                <svg className="h-5 w-5 text-[#c9a84c] flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <svg className="h-5 w-5 text-white flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
                 <span>Instant leave requests</span>
               </div>
               <div className="flex items-center gap-2 text-white/90 text-sm animate-fade-in-up" style={{ animationDelay: '280ms' }}>
-                <svg className="h-5 w-5 text-[#c9a84c] flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <svg className="h-5 w-5 text-white flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
                 <span>Digital payslips</span>
               </div>
               <div className="flex items-center gap-2 text-white/90 text-sm animate-fade-in-up" style={{ animationDelay: '360ms' }}>
-                <svg className="h-5 w-5 text-[#c9a84c] flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <svg className="h-5 w-5 text-white flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
                 <span>Company announcements</span>
-              </div>
-              <div className="flex items-center gap-2 text-white/90 text-sm animate-fade-in-up" style={{ animationDelay: '440ms' }}>
-                <svg className="h-5 w-5 text-[#c9a84c] flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
-                <span>Shift schedules</span>
               </div>
             </div>
           </div>
@@ -159,8 +152,6 @@ const Login = () => {
 
           {/* Form Card - Elevated with glassmorphism */}
           <div className="relative rounded-2xl bg-white dark:bg-neutral-900 shadow-xl dark:shadow-[0_25px_50px_-12px_rgba(0,0,0,0.5)] border border-neutral-200 dark:border-neutral-800 p-8 sm:p-10 transition-all duration-300">
-            {/* Subtle top accent bar */}
-            <div className="absolute top-0 left-1/2 -translate-x-1/2 w-24 h-1 bg-gradient-to-r from-[#800080] to-[#c9a84c] rounded-b-full" aria-hidden="true" />
 
             <div className="space-y-6">
               {/* Header */}
@@ -263,7 +254,7 @@ const Login = () => {
                   <button
                     type="button"
                     className="text-sm font-medium text-[#800080] dark:text-[#d86fd8] hover:text-[#660066] dark:hover:text-[#e07bff] underline-offset-2 hover:underline transition-colors"
-                    onClick={() => alert('Password reset: Email mis@lemonet.ph or visit IT office in 2F Finance')}
+                    onClick={() => alert('Password reset: Email ianemina.artstream@gmail.com or visit Admin office')}
                   >
                     Forgot password?
                   </button>
@@ -311,12 +302,12 @@ const Login = () => {
               <button
                 type="button"
                 className="w-full flex items-center justify-center gap-2 text-sm text-neutral-600 dark:text-neutral-400 hover:text-[#800080] dark:hover:text-[#d86fd8] transition-colors"
-                onClick={() => alert('Contact MIS: mis@lemonet.ph or visit IT office, 2F Finance Building')}
+                onClick={() => alert('Contact Support: ianemina.artstream@gmail.com or visit Admin office')}
               >
                 <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M18.364 5.636l-3.536 3.536m0 5.656l3.536 3.536M9.172 9.172L5.636 5.636m5.656 5.656l-3.536 3.536M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
-                Contact MIS Support
+                Contact Support
               </button>
             </div>
           </div>
