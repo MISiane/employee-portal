@@ -8,7 +8,8 @@ import {
   EyeSlashIcon,
   ExclamationCircleIcon
 } from '@heroicons/react/24/outline';
-import heroImg from '../assets/hero.png';
+
+const HERO_IMAGE = "https://d384rxa9e2cak.cloudfront.net/public/venuebanner/venues_1456269174_1844_6117.jpg";
 
 const Login = () => {
   const [email, setEmail] = useState('');
@@ -60,7 +61,7 @@ const Login = () => {
         <div
           className="absolute inset-0 bg-cover bg-center bg-no-repeat"
           style={{
-            backgroundImage: `url(${heroImg})`
+            backgroundImage: `url('${HERO_IMAGE}')`
           }}
         >
           {/* Neutral scrim so white text reads; no color wash */}
