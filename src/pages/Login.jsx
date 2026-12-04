@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -7,23 +7,11 @@ import {
   EyeIcon,
   EyeSlashIcon,
   ExclamationCircleIcon,
-  CheckCircleIcon,
   ChevronRightIcon,
 } from '@heroicons/react/24/outline';
 
 const HERO_IMAGE = "https://d384rxa9e2cak.cloudfront.net/public/venuebanner/venues_1456269174_1844_6117.jpg";
 const LOGO_URL = "https://lemonethotel.ph/wp-content/uploads/2025/12/le-monet-logo-1024x909.png";
-
-// Semantic color tokens as CSS custom properties (defined in :root via index.css)
-// --color-primary: #800080
-// --color-primary-hover: #660066
-// --color-primary-light: #d86fd8
-// --color-surface: #ffffff / #1a1520
-// --color-on-surface: #0f0c14 / #e6e0ea
-// --color-surface-variant: #f5f5f5 / #2c2431
-// --color-border: #e5e5e5 / #3d3440
-// --color-error: #dc2626 / #ef4444
-// --color-success: #16a34a / #22c55e
 
 const Login = () => {
   const [email, setEmail] = useState('');
@@ -32,67 +20,10 @@ const Login = () => {
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(false);
-  const [emailTouched, setEmailTouched] = useState(false);
-  const [passwordTouched, setPasswordTouched] = useState(false);
-  const [emailError, setEmailError] = useState('');
-  const [passwordError, setPasswordError] = useState('');
-  const [formSubmitted, setFormSubmitted] = useState(false);
 
   const emailRef = useRef(null);
-  const passwordRef = useRef(null);
-  const formRef = useRef(null);
   const { login } = useAuth();
   const navigate = useNavigate();
-
-  // Email validation
-  const validateEmail = useCallback((value) => {
-    if (!value) return 'Email is required';
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(value)) return 'Enter a valid email address';
-    if (!value.endsWith('@lemonet.ph')) return 'Use your @lemonet.ph email';
-    return '';
-  }, []);
-
-  // Password validation
-  const validatePassword = useCallback((value) => {
-    if (!value) return 'Password is required';
-    if (value.length < 8) return 'Password must be at least 8 characters';
-    return '';
-  }, []);
-
-  // Real-time validation on blur
-  const handleEmailBlur = () => {
-    setEmailTouched(true);
-    const err = validateEmail(email);
-    setEmailError(err);
-  };
-
-  const handlePasswordBlur = () => {
-    setPasswordTouched(true);
-    const err = validatePassword(password);
-    setPasswordError(err);
-  };
-
-  // Clear error on input change
-  const handleEmailChange = (e) => {
-    const value = e.target.value.trimStart();
-    setEmail(value);
-    if (emailTouched) {
-      const err = validateEmail(value);
-      setEmailError(err);
-    }
-    if (formSubmitted && error) setError('');
-  };
-
-  const handlePasswordChange = (e) => {
-    const value = e.target.value;
-    setPassword(value);
-    if (passwordTouched) {
-      const err = validatePassword(value);
-      setPasswordError(err);
-    }
-    if (formSubmitted && error) setError('');
-  };
 
   useEffect(() => {
     localStorage.removeItem('token');
@@ -107,21 +38,6 @@ const Login = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setFormSubmitted(true);
-    setEmailTouched(true);
-    setPasswordTouched(true);
-
-    const emailErr = validateEmail(email);
-    const passwordErr = validatePassword(password);
-    setEmailError(emailErr);
-    setPasswordError(passwordErr);
-
-    if (emailErr || passwordErr) {
-      // Focus first invalid field
-      if (emailErr) emailRef.current?.focus();
-      else passwordRef.current?.focus();
-      return;
-    }
 
     setError('');
     setLoading(true);
@@ -144,15 +60,8 @@ const Login = () => {
     setLoading(false);
   };
 
-  // Keyboard shortcut: Enter on password submits form
-  const handleKeyDown = (e) => {
-    if (e.key === 'Enter' && !loading) {
-      handleSubmit(e);
-    }
-  };
-
   return (
-    <div className="flex min-h-screen flex-col lg:flex-row bg-neutral-50 dark:bg-neutral-950" role="main">
+    <div className="flex min-h-screen flex-col lg:flex-row bg-neutral-50 dark:bg-neutral-900" role="main">
       {/* Left Panel - Brand Hero */}
       <div className="relative hidden lg:block lg:w-[55%] min-h-screen">
         {/* Hero Background */}
@@ -194,17 +103,30 @@ const Login = () => {
 
             {/* Feature highlights */}
             <div className="mt-8 flex flex-wrap gap-3" role="list" aria-label="Portal features">
-              {[
-                { icon: CheckCircleIcon, label: 'Instant leave requests' },
-                { icon: CheckCircleIcon, label: 'Digital payslips' },
-                { icon: CheckCircleIcon, label: 'Company announcements' },
-                { icon: CheckCircleIcon, label: 'Shift schedules' },
-              ].map((item, i) => (
-                <div key={i} className="flex items-center gap-2 text-white/90 text-sm animate-fade-in-up" style={{ animationDelay: `${200 + i * 80}ms` }}>
-                  <item.icon className="h-5 w-5 text-[#c9a84c] flex-shrink-0" aria-hidden="true" />
-                  <span>{item.label}</span>
-                </div>
-              ))}
+              <div className="flex items-center gap-2 text-white/90 text-sm animate-fade-in-up" style={{ animationDelay: '200ms' }}>
+                <svg className="h-5 w-5 text-[#c9a84c] flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                <span>Instant leave requests</span>
+              </div>
+              <div className="flex items-center gap-2 text-white/90 text-sm animate-fade-in-up" style={{ animationDelay: '280ms' }}>
+                <svg className="h-5 w-5 text-[#c9a84c] flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                <span>Digital payslips</span>
+              </div>
+              <div className="flex items-center gap-2 text-white/90 text-sm animate-fade-in-up" style={{ animationDelay: '360ms' }}>
+                <svg className="h-5 w-5 text-[#c9a84c] flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                <span>Company announcements</span>
+              </div>
+              <div className="flex items-center gap-2 text-white/90 text-sm animate-fade-in-up" style={{ animationDelay: '440ms' }}>
+                <svg className="h-5 w-5 text-[#c9a84c] flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                <span>Shift schedules</span>
+              </div>
             </div>
           </div>
 
@@ -213,7 +135,9 @@ const Login = () => {
             <span>© {new Date().getFullYear()} Le Monet Hotel</span>
             <div className="flex items-center gap-4 text-white/40">
               <span className="hidden sm:inline">Secure &amp; encrypted</span>
-              <ChevronRightIcon className="h-4 w-4" aria-hidden="true" />
+              <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+              </svg>
               <span>Privacy Policy</span>
             </div>
           </div>
@@ -221,7 +145,7 @@ const Login = () => {
       </div>
 
       {/* Right Panel - Login Form */}
-      <div className="flex w-full flex-1 items-center justify-center bg-neutral-50 dark:bg-neutral-950 p-6 sm:p-8 lg:w-[45%] min-h-screen">
+      <div className="flex w-full flex-1 items-center justify-center bg-neutral-50 dark:bg-neutral-900 p-6 sm:p-8 lg:w-[45%] min-h-screen">
         <div className="w-full max-w-md animate-fade-in" style={{ animationDelay: '150ms' }}>
           {/* Mobile Logo */}
           <div className="mb-8 text-center lg:hidden animate-fade-in-down">
@@ -264,23 +188,15 @@ const Login = () => {
                 </div>
               )}
 
-              <form onSubmit={handleSubmit} onKeyDown={handleKeyDown} ref={formRef} className="space-y-5" noValidate>
+              <form onSubmit={handleSubmit} className="space-y-5" noValidate>
                 {/* Email Field */}
                 <div className="relative">
-                  <label
-                    htmlFor="email"
-                    className={`block text-sm font-medium transition-colors duration-200 ${
-                      email || emailTouched ? 'text-[#800080] -translate-y-6 scale-75 origin-top-left' : 'text-neutral-600 dark:text-neutral-400'
-                    }`}
-                  >
+                  <label htmlFor="email" className="block text-sm font-medium text-neutral-700 dark:text-neutral-200">
                     Email address
                   </label>
                   <div className="relative mt-1">
-                    <div className="absolute inset-0 rounded-lg bg-neutral-50 dark:bg-neutral-800/50" aria-hidden="true" />
                     <EnvelopeIcon
-                      className={`absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 transition-colors duration-200 ${
-                        emailError ? 'text-red-500' : email ? 'text-[#800080]' : 'text-neutral-400 dark:text-neutral-500'
-                      }`}
+                      className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-neutral-400 dark:text-neutral-500"
                       aria-hidden="true"
                     />
                     <input
@@ -288,90 +204,36 @@ const Login = () => {
                       id="email"
                       type="email"
                       value={email}
-                      onChange={handleEmailChange}
-                      onBlur={handleEmailBlur}
-                      onKeyDown={handleKeyDown}
-                      className={`block w-full rounded-lg border-2 bg-white dark:bg-neutral-800 py-3 pl-11 pr-4 text-base text-neutral-900 dark:text-neutral-100 placeholder-neutral-400 dark:placeholder-neutral-500 transition-all duration-200 outline-none ${
-                        emailError
-                          ? 'border-red-500 focus:border-red-500 focus:ring-2 focus:ring-red-500/20'
-                          : email || emailTouched
-                          ? 'border-[#800080] focus:border-[#800080] focus:ring-2 focus:ring-[#800080]/20'
-                          : 'border-neutral-200 dark:border-neutral-700 hover:border-neutral-300 dark:hover:border-neutral-600 focus:border-[#800080] focus:ring-2 focus:ring-[#800080]/20'
-                      }`}
+                      onChange={(e) => setEmail(e.target.value.trimStart())}
+                      className="block w-full rounded-lg border-2 border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 py-3 pl-11 pr-4 text-base text-neutral-900 dark:text-neutral-100 placeholder-neutral-400 dark:placeholder-neutral-500 transition-all duration-200 outline-none hover:border-neutral-300 dark:hover:border-neutral-600 focus:border-[#800080] focus:ring-2 focus:ring-[#800080]/20"
                       placeholder="you@lemonet.ph"
                       autoComplete="email"
                       autoCapitalize="none"
                       spellCheck={false}
                       required
-                      aria-invalid={emailError ? 'true' : 'false'}
-                      aria-describedby={emailError ? 'email-error' : emailTouched ? 'email-success' : undefined}
                     />
-                    {/* Validation Icon */}
-                    {(emailTouched && !emailError && email) && (
-                      <CheckCircleIcon
-                        className="absolute right-3 top-1/2 h-5 w-5 -translate-y-1/2 text-green-500 animate-pop-in"
-                        aria-hidden="true"
-                      />
-                    )}
-                    {(emailTouched && emailError) && (
-                      <span
-                        id="email-error"
-                        className="absolute bottom-[-20px] left-3 text-xs text-red-500 animate-fade-in"
-                        role="alert"
-                      >
-                        {emailError}
-                      </span>
-                    )}
-                    {(emailTouched && !emailError && email) && (
-                      <span
-                        id="email-success"
-                        className="absolute bottom-[-20px] left-3 text-xs text-green-500 animate-fade-in"
-                        aria-live="polite"
-                      >
-                        Valid email
-                      </span>
-                    )}
                   </div>
                 </div>
 
                 {/* Password Field */}
                 <div className="relative">
-                  <label
-                    htmlFor="password"
-                    className={`block text-sm font-medium transition-colors duration-200 ${
-                      password || passwordTouched ? 'text-[#800080] -translate-y-6 scale-75 origin-top-left' : 'text-neutral-600 dark:text-neutral-400'
-                    }`}
-                  >
+                  <label htmlFor="password" className="block text-sm font-medium text-neutral-700 dark:text-neutral-200">
                     Password
                   </label>
                   <div className="relative mt-1">
-                    <div className="absolute inset-0 rounded-lg bg-neutral-50 dark:bg-neutral-800/50" aria-hidden="true" />
                     <LockClosedIcon
-                      className={`absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 transition-colors duration-200 ${
-                        passwordError ? 'text-red-500' : password ? 'text-[#800080]' : 'text-neutral-400 dark:text-neutral-500'
-                      }`}
+                      className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-neutral-400 dark:text-neutral-500"
                       aria-hidden="true"
                     />
                     <input
-                      ref={passwordRef}
                       id="password"
                       type={showPassword ? 'text' : 'password'}
                       value={password}
-                      onChange={handlePasswordChange}
-                      onBlur={handlePasswordBlur}
-                      onKeyDown={handleKeyDown}
-                      className={`block w-full rounded-lg border-2 bg-white dark:bg-neutral-800 py-3 pl-11 pr-12 text-base text-neutral-900 dark:text-neutral-100 placeholder-neutral-400 dark:placeholder-neutral-500 transition-all duration-200 outline-none ${
-                        passwordError
-                          ? 'border-red-500 focus:border-red-500 focus:ring-2 focus:ring-red-500/20'
-                          : password || passwordTouched
-                          ? 'border-[#800080] focus:border-[#800080] focus:ring-2 focus:ring-[#800080]/20'
-                          : 'border-neutral-200 dark:border-neutral-700 hover:border-neutral-300 dark:hover:border-neutral-600 focus:border-[#800080] focus:ring-2 focus:ring-[#800080]/20'
-                      }`}
+                      onChange={(e) => setPassword(e.target.value)}
+                      className="block w-full rounded-lg border-2 border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 py-3 pl-11 pr-12 text-base text-neutral-900 dark:text-neutral-100 placeholder-neutral-400 dark:placeholder-neutral-500 transition-all duration-200 outline-none hover:border-neutral-300 dark:hover:border-neutral-600 focus:border-[#800080] focus:ring-2 focus:ring-[#800080]/20"
                       placeholder="••••••••"
                       autoComplete="current-password"
                       required
-                      aria-invalid={passwordError ? 'true' : 'false'}
-                      aria-describedby={passwordError ? 'password-error' : passwordTouched ? 'password-success' : undefined}
                     />
                     {/* Show/Hide Toggle */}
                     <button
@@ -384,31 +246,6 @@ const Login = () => {
                       {showPassword ? 'Hide' : 'Show'}
                       {showPassword ? <EyeSlashIcon className="h-5 w-5" /> : <EyeIcon className="h-5 w-5" />}
                     </button>
-                    {/* Validation Icon */}
-                    {(passwordTouched && !passwordError && password) && (
-                      <CheckCircleIcon
-                        className="absolute right-10 top-1/2 h-5 w-5 -translate-y-1/2 text-green-500 animate-pop-in"
-                        aria-hidden="true"
-                      />
-                    )}
-                    {(passwordTouched && passwordError) && (
-                      <span
-                        id="password-error"
-                        className="absolute bottom-[-20px] left-3 text-xs text-red-500 animate-fade-in"
-                        role="alert"
-                      >
-                        {passwordError}
-                      </span>
-                    )}
-                    {(passwordTouched && !passwordError && password) && (
-                      <span
-                        id="password-success"
-                        className="absolute bottom-[-20px] left-3 text-xs text-green-500 animate-fade-in"
-                        aria-live="polite"
-                      >
-                        Password entered
-                      </span>
-                    )}
                   </div>
                 </div>
 
@@ -420,11 +257,9 @@ const Login = () => {
                       checked={rememberMe}
                       onChange={(e) => setRememberMe(e.target.checked)}
                       className="h-4 w-4 rounded border-neutral-300 dark:border-neutral-600 text-[#800080] focus:ring-2 focus:ring-[#800080] focus:ring-offset-2 dark:focus:ring-offset-neutral-900 transition-colors cursor-pointer"
-                      aria-describedby="remember-me-hint"
                     />
                     <span className="text-sm text-neutral-600 dark:text-neutral-300">Remember me</span>
                   </label>
-                  <span id="remember-me-hint" className="sr-only">Saves your email on this device for next time</span>
                   <button
                     type="button"
                     className="text-sm font-medium text-[#800080] dark:text-[#d86fd8] hover:text-[#660066] dark:hover:text-[#e07bff] underline-offset-2 hover:underline transition-colors"
@@ -452,7 +287,9 @@ const Login = () => {
                   ) : (
                     <span className="flex items-center justify-center gap-2">
                       Sign in
-                      <ChevronRightIcon className="h-5 w-5 group-hover:translate-x-1 transition-transform" aria-hidden="true" />
+                      <svg className="h-5 w-5 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                      </svg>
                     </span>
                   )}
                 </button>
@@ -477,7 +314,7 @@ const Login = () => {
                 onClick={() => alert('Contact MIS: mis@lemonet.ph or visit IT office, 2F Finance Building')}
               >
                 <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M18.364 5.636l-3.536 3.536m0 5.656l3.536 3.536M9.172 9.172L5.636 5.636m5.656 5.656l-3.536 3.536m7.072 0l-3.536-3.536M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M18.364 5.636l-3.536 3.536m0 5.656l3.536 3.536M9.172 9.172L5.636 5.636m5.656 5.656l-3.536 3.536M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
                 Contact MIS Support
               </button>
