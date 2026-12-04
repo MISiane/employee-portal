@@ -9,6 +9,7 @@ import {
   ExclamationCircleIcon
 } from '@heroicons/react/24/outline';
 import heroImg from '../assets/hero.png';
+import logoImg from '../assets/lemonet.png';
 
 const Login = () => {
   const [email, setEmail] = useState('');
@@ -71,7 +72,7 @@ const Login = () => {
           <div className="flex items-center gap-3">
             <div className="flex h-14 w-14 items-center justify-center rounded-xl bg-white">
               <img
-                src="https://lemonethotel.ph/wp-content/uploads/2025/12/le-monet-logo-1024x909.png"
+                src={logoImg}
                 alt="Le Monet"
                 className="h-10 w-10 object-contain"
               />
@@ -99,7 +100,7 @@ const Login = () => {
           {/* Mobile logo */}
           <div className="mb-8 text-center lg:hidden">
             <img
-              src="https://lemonethotel.ph/wp-content/uploads/2025/12/le-monet-logo-1024x909.png"
+              src={logoImg}
               alt="Le Monet"
               className="mx-auto h-20 w-20 object-contain"
             />
