@@ -32,3 +32,10 @@ export const deleteAvatar = async () => {
   const response = await api.delete('/delete-avatar');
   return response.data;
 };
+
+// "Forgot password?": asks the Admin office for a new temporary password.
+// The server always answers the same way, whether or not the email has an account.
+export const requestPasswordReset = async (email, note = '') => {
+  const response = await api.post('/auth/forgot-password', { email, note });
+  return response.data;
+};

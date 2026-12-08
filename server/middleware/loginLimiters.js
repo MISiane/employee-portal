@@ -36,4 +36,25 @@ const loginPerIpLimiter = rateLimit({
   keyGenerator: (req) => ipKey(req.ip),
 });
 
-module.exports = { loginPerAccountLimiter, loginPerIpLimiter };
+// Reset requests: a few per hour per email and per IP, so the Admin office is not flooded
+const resetMessage = { error: 'Too many requests. Please wait a while, or contact the Admin office directly.' };
+const resetRequestLimiters = [
+  rateLimit({
+    windowMs: 60 * 60 * 1000,
+    limit: 3,
+    standardHeaders: true,
+    legacyHeaders: false,
+    message: resetMessage,
+    keyGenerator: (req) => `${ipKey(req.ip)}|${emailOf(req)}`,
+  }),
+  rateLimit({
+    windowMs: 60 * 60 * 1000,
+    limit: 30,
+    standardHeaders: true,
+    legacyHeaders: false,
+    message: resetMessage,
+    keyGenerator: (req) => ipKey(req.ip),
+  }),
+];
+
+module.exports = { loginPerAccountLimiter, loginPerIpLimiter, resetRequestLimiters };

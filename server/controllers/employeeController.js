@@ -990,6 +990,7 @@ const resetEmployeePassword = async (req, res) => {
       [hashedPassword, id]
     );
     await setMustChangePassword(pool, id, true);
+    await require('./passwordRequestController').markDone(id, req.user.id);
     
     res.json({
       success: true,

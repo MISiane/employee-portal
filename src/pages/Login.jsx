@@ -418,7 +418,7 @@ const Login = () => {
         </div>
       </div>
 
-      {help && <HelpDialog kind={help} onClose={() => setHelp(null)} />}
+      {help && <HelpDialog kind={help} initialEmail={email} onClose={() => setHelp(null)} />}
     </div>
   );
 };
