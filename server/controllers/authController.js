@@ -13,10 +13,15 @@ const sanitizeValue = (value) => {
 // that "no such account" takes as long as "wrong password" and cannot be told apart by timing.
 const DUMMY_HASH = bcrypt.hashSync(require('crypto').randomBytes(16).toString('hex'), 10);
 
+// How long a sign-in lasts: a normal session, or "Keep me signed in" on the login page
+const SESSION_LENGTH = '24h';
+const KEEP_SIGNED_IN_FOR = '14d';
+
 // Login user
 const login = async (req, res) => {
   const rawEmail = req.body && req.body.email;
   const password = req.body && req.body.password;
+  const keepSignedIn = !!(req.body && req.body.remember === true);
 
   // Missing or non-text input is a bad request, not a server error
   if (typeof rawEmail !== 'string' || typeof password !== 'string' || !rawEmail.trim() || !password) {
@@ -58,7 +63,7 @@ const login = async (req, res) => {
     const token = jwt.sign(
       { id: user.id, email: user.email, role: user.role },
       process.env.JWT_SECRET,
-      { expiresIn: '24h' }
+      { expiresIn: keepSignedIn ? KEEP_SIGNED_IN_FOR : SESSION_LENGTH }
     );
     
     const { password_hash, ...userWithoutPassword } = user;

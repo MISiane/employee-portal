@@ -41,9 +41,9 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
-  const login = async (email, password) => {
+  const login = async (email, password, remember = false) => {
     try {
-      const data = await apiLogin(email, password);
+      const data = await apiLogin(email, password, remember);
       localStorage.setItem('token', data.token);
       setToken(data.token);
       // The login response does not carry supervised_departments; load the full profile

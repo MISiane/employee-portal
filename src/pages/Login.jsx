@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { useAuth } from '../context/AuthContext';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation, Navigate } from 'react-router-dom';
 import {
   EnvelopeIcon,
   LockClosedIcon,
@@ -27,11 +27,16 @@ const Login = () => {
   const [slow, setSlow] = useState(false); // sign-in is taking a while (server waking up)
 
   const emailRef = useRef(null);
-  const { login } = useAuth();
+  const { login, isAuthenticated, loading: authLoading } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
+
+  // Where to go after signing in: the page they were trying to open, else the dashboard
+  const from = location.state?.from;
+  const destination =
+    from && from.pathname && from.pathname !== '/login' ? `${from.pathname}${from.search || ''}` : '/dashboard';
 
   useEffect(() => {
-    localStorage.removeItem('token');
     const rememberedEmail = localStorage.getItem('rememberedEmail');
     if (rememberedEmail) {
       setEmail(rememberedEmail);
@@ -57,7 +62,7 @@ const Login = () => {
     setError('');
     setLoading(true);
 
-    const result = await login(email, password);
+    const result = await login(email, password, rememberMe);
 
     if (result.success) {
       if (rememberMe) {
@@ -65,7 +70,7 @@ const Login = () => {
       } else {
         localStorage.removeItem('rememberedEmail');
       }
-      navigate('/dashboard');
+      navigate(destination, { replace: true });
     } else {
       setError(result.error);
       // Focus first field on error
@@ -74,6 +79,10 @@ const Login = () => {
 
     setLoading(false);
   };
+
+  // Already signed in: skip the login page instead of silently signing the user out
+  if (authLoading) return null;
+  if (isAuthenticated) return <Navigate to={destination} replace />;
 
   return (
     <div className="flex min-h-screen flex-col lg:flex-row bg-neutral-50 dark:bg-neutral-900" role="main">
@@ -279,7 +288,7 @@ const Login = () => {
                       onChange={(e) => setRememberMe(e.target.checked)}
                       className="h-4 w-4 rounded border-neutral-300 dark:border-neutral-600 text-[#800080] focus:ring-2 focus:ring-[#800080] focus:ring-offset-2 dark:focus:ring-offset-neutral-900 transition-colors cursor-pointer"
                     />
-                    <span className="text-sm text-neutral-600 dark:text-neutral-300">Remember me</span>
+                    <span className="text-sm text-neutral-600 dark:text-neutral-300">Keep me signed in <span className="text-neutral-400 dark:text-neutral-500">(14 days)</span></span>
                   </label>
                   <button
                     type="button"
