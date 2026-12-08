@@ -1,4 +1,4 @@
-import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import Login from './pages/Login';
 import Dashboard from './pages/Dashboard';
@@ -31,6 +31,7 @@ import ForcePasswordChange from './components/Profile/ForcePasswordChange';
 // Private Route Component
 const PrivateRoute = ({ children }) => {
   const { isAuthenticated, loading, user } = useAuth();
+  const location = useLocation();
   
   if (loading) {
     return (
@@ -42,7 +43,8 @@ const PrivateRoute = ({ children }) => {
   
   if (isAuthenticated && user?.must_change_password) return <ForcePasswordChange />;
 
-  return isAuthenticated ? children : <Navigate to="/login" />;
+  // Remember the page they were heading to, so login can take them back to it
+  return isAuthenticated ? children : <Navigate to="/login" state={{ from: location }} replace />;
 };
 
 // Role-based Dashboard Component

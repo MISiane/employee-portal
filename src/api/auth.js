@@ -4,8 +4,8 @@ import api from './config';
 // close to a minute, so give the first login more time than the default.
 const LOGIN_TIMEOUT_MS = 90000;
 
-export const login = async (email, password) => {
-  const response = await api.post('/auth/login', { email, password }, { timeout: LOGIN_TIMEOUT_MS });
+export const login = async (email, password, remember = false) => {
+  const response = await api.post('/auth/login', { email, password, remember }, { timeout: LOGIN_TIMEOUT_MS });
   return response.data;
 };
 
