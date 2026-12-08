@@ -24,6 +24,7 @@ const Login = () => {
   const [rememberMe, setRememberMe] = useState(false);
   const [help, setHelp] = useState(null); // 'password' | 'support' | null
   const [logoFailed, setLogoFailed] = useState(false);
+  const [slow, setSlow] = useState(false); // sign-in is taking a while (server waking up)
 
   const emailRef = useRef(null);
   const { login } = useAuth();
@@ -39,6 +40,16 @@ const Login = () => {
     // Focus email on mount
     setTimeout(() => emailRef.current?.focus(), 100);
   }, []);
+
+  // After a few seconds of waiting, explain why instead of leaving a silent spinner
+  useEffect(() => {
+    if (!loading) {
+      setSlow(false);
+      return undefined;
+    }
+    const t = setTimeout(() => setSlow(true), 5000);
+    return () => clearTimeout(t);
+  }, [loading]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -303,6 +314,11 @@ const Login = () => {
                     </span>
                   )}
                 </button>
+                {slow && (
+                  <p role="status" className="text-center text-sm text-neutral-600 dark:text-neutral-400">
+                    Waking up the server… this can take up to a minute the first time. Please don&apos;t close this page.
+                  </p>
+                )}
               </form>
 
               {/* Divider */}

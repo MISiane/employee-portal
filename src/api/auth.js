@@ -1,7 +1,11 @@
 import api from './config';
 
+// The free hosting plan puts the server to sleep when it is idle; waking it can take
+// close to a minute, so give the first login more time than the default.
+const LOGIN_TIMEOUT_MS = 90000;
+
 export const login = async (email, password) => {
-  const response = await api.post('/auth/login', { email, password });
+  const response = await api.post('/auth/login', { email, password }, { timeout: LOGIN_TIMEOUT_MS });
   return response.data;
 };
 
