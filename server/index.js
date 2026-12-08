@@ -11,6 +11,7 @@ const feedbackRoutes = require('./routes/feedback');
 const pollRoutes = require('./routes/polls');
 const triviaRoutes = require('./routes/trivia');
 const dashboardRoutes = require('./routes/dashboard');
+const { loginPerAccountLimiter, loginPerIpLimiter } = require('./middleware/loginLimiters');
 const errorHandler = require('./middleware/errorHandler');
 const authMiddleware = require('./middleware/auth');
 const { isOriginAllowed } = require('./utils/cors');
@@ -72,7 +73,7 @@ const authLimiter = rateLimit({
 });
 
 app.use('/api/', apiLimiter);
-app.use('/api/auth/login', authLimiter);
+app.use('/api/auth/login', loginPerIpLimiter, loginPerAccountLimiter);
 app.use('/api/auth/register', authLimiter);
 
 // ============ SECURITY HEADERS ============

@@ -1,6 +1,7 @@
 
 import React, { createContext, useState, useContext, useEffect } from 'react';
 import { login as apiLogin, getCurrentUser } from '../api/auth';
+import { loginErrorMessage } from '../utils/loginErrors';
 
 const AuthContext = createContext();
 
@@ -58,7 +59,7 @@ export const AuthProvider = ({ children }) => {
       console.error('Login error:', error);
       return { 
         success: false, 
-        error: error.response?.data?.error || 'Login failed' 
+        error: loginErrorMessage(error)
       };
     }
   };

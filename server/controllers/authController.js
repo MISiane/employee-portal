@@ -9,10 +9,21 @@ const sanitizeValue = (value) => {
   return value;
 };
 
+// A real bcrypt hash of a random string. Compared against when the email is unknown so
+// that "no such account" takes as long as "wrong password" and cannot be told apart by timing.
+const DUMMY_HASH = bcrypt.hashSync(require('crypto').randomBytes(16).toString('hex'), 10);
+
 // Login user
 const login = async (req, res) => {
-  const { email, password } = req.body;
-  
+  const rawEmail = req.body && req.body.email;
+  const password = req.body && req.body.password;
+
+  // Missing or non-text input is a bad request, not a server error
+  if (typeof rawEmail !== 'string' || typeof password !== 'string' || !rawEmail.trim() || !password) {
+    return res.status(400).json({ error: 'Please enter your email and password.' });
+  }
+  const email = rawEmail.trim().toLowerCase();
+
   try {
     const result = await pool.query(
       `SELECT u.*, 
@@ -21,23 +32,22 @@ const login = async (req, res) => {
        FROM users u
        LEFT JOIN employee_profiles ep ON u.id = ep.user_id
        WHERE u.email = $1`,
-      [email.toLowerCase()]
+      [email]
     );
     
     const user = result.rows[0];
-    
-    if (!user) {
+
+    // Always run one bcrypt comparison, whether or not the account exists
+    const isValidPassword = await bcrypt.compare(password, user ? user.password_hash : DUMMY_HASH);
+
+    if (!user || !isValidPassword) {
       return res.status(401).json({ error: 'Invalid credentials' });
     }
-    
+
+    // Only someone who knows the right password learns the account is disabled,
+    // so strangers cannot use this message to find out which emails exist.
     if (!user.is_active) {
       return res.status(401).json({ error: 'Account is disabled. Please contact administrator.' });
-    }
-    
-    const isValidPassword = await bcrypt.compare(password, user.password_hash);
-    
-    if (!isValidPassword) {
-      return res.status(401).json({ error: 'Invalid credentials' });
     }
     
     await pool.query(
