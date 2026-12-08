@@ -25,8 +25,11 @@ const Login = () => {
   const [help, setHelp] = useState(null); // 'password' | 'support' | null
   const [logoFailed, setLogoFailed] = useState(false);
   const [slow, setSlow] = useState(false); // sign-in is taking a while (server waking up)
+  const [fieldErrors, setFieldErrors] = useState({ email: '', password: '' });
+  const [capsLock, setCapsLock] = useState(false);
 
   const emailRef = useRef(null);
+  const passwordRef = useRef(null);
   const { login, isAuthenticated, loading: authLoading } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
@@ -42,8 +45,10 @@ const Login = () => {
       setEmail(rememberedEmail);
       setRememberMe(true);
     }
-    // Focus email on mount
-    setTimeout(() => emailRef.current?.focus(), 100);
+    // Focus email on mount, but not on phones/tablets where it would pop the keyboard up
+    // and cover half the form before the person has even seen the page
+    const hasFinePointer = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+    if (hasFinePointer) setTimeout(() => emailRef.current?.focus(), 100);
   }, []);
 
   // After a few seconds of waiting, explain why instead of leaving a silent spinner
@@ -56,29 +61,50 @@ const Login = () => {
     return () => clearTimeout(t);
   }, [loading]);
 
+  const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
   const handleSubmit = async (e) => {
     e.preventDefault();
 
+    const cleanEmail = email.trim();
+    const errors = { email: '', password: '' };
+    if (!cleanEmail) errors.email = 'Enter your email address.';
+    else if (!EMAIL_PATTERN.test(cleanEmail)) errors.email = 'This does not look like an email address (name@example.com).';
+    if (!password) errors.password = 'Enter your password.';
+    setFieldErrors(errors);
+    if (errors.email || errors.password) {
+      setError('');
+      (errors.email ? emailRef : passwordRef).current?.focus();
+      return;
+    }
+
+    setEmail(cleanEmail);
     setError('');
     setLoading(true);
 
-    const result = await login(email, password, rememberMe);
+    const result = await login(cleanEmail, password, rememberMe);
 
     if (result.success) {
       if (rememberMe) {
-        localStorage.setItem('rememberedEmail', email);
+        localStorage.setItem('rememberedEmail', cleanEmail);
       } else {
         localStorage.removeItem('rememberedEmail');
       }
       navigate(destination, { replace: true });
     } else {
       setError(result.error);
-      // Focus first field on error
-      setTimeout(() => emailRef.current?.focus(), 100);
+      // The email is usually right and the password wrong: put the cursor on the
+      // password with its text selected, so the next try simply replaces it.
+      setTimeout(() => {
+        passwordRef.current?.focus();
+        passwordRef.current?.select();
+      }, 100);
     }
 
     setLoading(false);
   };
+
+  const trackCapsLock = (e) => setCapsLock(e.getModifierState && e.getModifierState('CapsLock'));
 
   // Already signed in: skip the login page instead of silently signing the user out
   if (authLoading) return null;
@@ -234,7 +260,12 @@ const Login = () => {
                       id="email"
                       type="email"
                       value={email}
-                      onChange={(e) => setEmail(e.target.value.trimStart())}
+                      onChange={(e) => {
+                        setEmail(e.target.value.trimStart());
+                        if (fieldErrors.email) setFieldErrors((f) => ({ ...f, email: '' }));
+                      }}
+                      aria-invalid={!!fieldErrors.email}
+                      aria-describedby={fieldErrors.email ? 'email-error' : undefined}
                       className="block w-full rounded-lg border-2 border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 py-3 pl-11 pr-4 text-base text-neutral-900 dark:text-neutral-100 placeholder-neutral-400 dark:placeholder-neutral-500 transition-all duration-200 outline-none hover:border-neutral-300 dark:hover:border-neutral-600 focus:border-[#800080] focus:ring-2 focus:ring-[#800080]/20"
                       placeholder="Your work email"
                       autoComplete="email"
@@ -243,6 +274,11 @@ const Login = () => {
                       required
                     />
                   </div>
+                  {fieldErrors.email && (
+                    <p id="email-error" className="mt-1.5 text-sm text-red-600 dark:text-red-400">
+                      {fieldErrors.email}
+                    </p>
+                  )}
                 </div>
 
                 {/* Password Field */}
@@ -256,10 +292,19 @@ const Login = () => {
                       aria-hidden="true"
                     />
                     <input
+                      ref={passwordRef}
                       id="password"
                       type={showPassword ? 'text' : 'password'}
                       value={password}
-                      onChange={(e) => setPassword(e.target.value)}
+                      onChange={(e) => {
+                        setPassword(e.target.value);
+                        if (fieldErrors.password) setFieldErrors((f) => ({ ...f, password: '' }));
+                      }}
+                      onKeyDown={trackCapsLock}
+                      onKeyUp={trackCapsLock}
+                      onBlur={() => setCapsLock(false)}
+                      aria-invalid={!!fieldErrors.password}
+                      aria-describedby={fieldErrors.password ? 'password-error' : capsLock ? 'caps-warning' : undefined}
                       className="block w-full rounded-lg border-2 border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 py-3 pl-11 pr-12 text-base text-neutral-900 dark:text-neutral-100 placeholder-neutral-400 dark:placeholder-neutral-500 transition-all duration-200 outline-none hover:border-neutral-300 dark:hover:border-neutral-600 focus:border-[#800080] focus:ring-2 focus:ring-[#800080]/20"
                       placeholder="••••••••"
                       autoComplete="current-password"
@@ -277,6 +322,16 @@ const Login = () => {
                       {showPassword ? <EyeSlashIcon className="h-5 w-5" /> : <EyeIcon className="h-5 w-5" />}
                     </button>
                   </div>
+                  {fieldErrors.password && (
+                    <p id="password-error" className="mt-1.5 text-sm text-red-600 dark:text-red-400">
+                      {fieldErrors.password}
+                    </p>
+                  )}
+                  {capsLock && !fieldErrors.password && (
+                    <p id="caps-warning" role="status" className="mt-1.5 text-sm text-amber-600 dark:text-amber-400">
+                      Caps Lock is on
+                    </p>
+                  )}
                 </div>
 
                 {/* Remember Me & Forgot Password */}
