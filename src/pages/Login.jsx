@@ -9,6 +9,8 @@ import {
   ExclamationCircleIcon,
   ChevronRightIcon,
 } from '@heroicons/react/24/outline';
+import HelpDialog from '../components/Login/HelpDialog';
+import { PRIVACY_URL } from '../config/support';
 
 const HERO_IMAGE = "https://d384rxa9e2cak.cloudfront.net/public/venuebanner/venues_1456269174_1844_6117.jpg";
 const LOGO_URL = "https://lemonethotel.ph/wp-content/uploads/2025/12/le-monet-logo-1024x909.png";
@@ -20,6 +22,8 @@ const Login = () => {
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(false);
+  const [help, setHelp] = useState(null); // 'password' | 'support' | null
+  const [logoFailed, setLogoFailed] = useState(false);
 
   const emailRef = useRef(null);
   const { login } = useAuth();
@@ -63,7 +67,7 @@ const Login = () => {
   return (
     <div className="flex min-h-screen flex-col lg:flex-row bg-neutral-50 dark:bg-neutral-900" role="main">
       {/* Left Panel - Brand Hero */}
-      <div className="relative hidden lg:block lg:w-[55%] min-h-screen">
+      <div className="relative hidden lg:block lg:w-[55%] min-h-screen bg-gradient-to-br from-[#4d004d] to-[#800080]">
         {/* Hero Background */}
         <div
           className="absolute inset-0 bg-cover bg-center bg-no-repeat transition-opacity duration-700"
@@ -83,7 +87,11 @@ const Login = () => {
           {/* Top: Logo */}
           <div className="flex items-center gap-3 animate-fade-in-down">
             <div className="flex h-14 w-14 items-center justify-center rounded-xl bg-white/10 backdrop-blur-sm border border-white/20">
-              <img src={LOGO_URL} alt="Le Monet" className="h-10 w-10 object-contain" />
+              {logoFailed ? (
+                <span className="text-lg font-semibold">LM</span>
+              ) : (
+                <img src={LOGO_URL} alt="Le Monet" className="h-10 w-10 object-contain" onError={() => setLogoFailed(true)} />
+              )}
             </div>
             <span className="font-display text-lg font-medium tracking-tight">Employee Portal</span>
           </div>
@@ -131,7 +139,11 @@ const Login = () => {
               <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
               </svg>
-              <span>Privacy Policy</span>
+              {PRIVACY_URL && (
+                <a href={PRIVACY_URL} target="_blank" rel="noopener noreferrer" className="hover:text-white/80 underline-offset-2 hover:underline">
+                  Privacy Policy
+                </a>
+              )}
             </div>
           </div>
         </div>
@@ -142,11 +154,18 @@ const Login = () => {
         <div className="w-full max-w-md animate-fade-in" style={{ animationDelay: '150ms' }}>
           {/* Mobile Logo */}
           <div className="mb-8 text-center lg:hidden animate-fade-in-down">
-            <img
-              src={LOGO_URL}
-              alt="Le Monet"
-              className="mx-auto h-20 w-20 object-contain drop-shadow-lg"
-            />
+            {logoFailed ? (
+              <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-2xl bg-[#800080] text-2xl font-semibold text-white">
+                LM
+              </div>
+            ) : (
+              <img
+                src={LOGO_URL}
+                alt="Le Monet"
+                className="mx-auto h-20 w-20 object-contain drop-shadow-lg"
+                onError={() => setLogoFailed(true)}
+              />
+            )}
             <p className="mt-3 text-sm text-neutral-500 dark:text-neutral-400">Employee Portal</p>
           </div>
 
@@ -197,7 +216,7 @@ const Login = () => {
                       value={email}
                       onChange={(e) => setEmail(e.target.value.trimStart())}
                       className="block w-full rounded-lg border-2 border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 py-3 pl-11 pr-4 text-base text-neutral-900 dark:text-neutral-100 placeholder-neutral-400 dark:placeholder-neutral-500 transition-all duration-200 outline-none hover:border-neutral-300 dark:hover:border-neutral-600 focus:border-[#800080] focus:ring-2 focus:ring-[#800080]/20"
-                      placeholder="you@lemonet.ph"
+                      placeholder="Your work email"
                       autoComplete="email"
                       autoCapitalize="none"
                       spellCheck={false}
@@ -254,7 +273,7 @@ const Login = () => {
                   <button
                     type="button"
                     className="text-sm font-medium text-[#800080] dark:text-[#d86fd8] hover:text-[#660066] dark:hover:text-[#e07bff] underline-offset-2 hover:underline transition-colors"
-                    onClick={() => alert('Password reset: Email ianemina.artstream@gmail.com or visit Admin office')}
+                    onClick={() => setHelp('password')}
                   >
                     Forgot password?
                   </button>
@@ -302,7 +321,7 @@ const Login = () => {
               <button
                 type="button"
                 className="w-full flex items-center justify-center gap-2 text-sm text-neutral-600 dark:text-neutral-400 hover:text-[#800080] dark:hover:text-[#d86fd8] transition-colors"
-                onClick={() => alert('Contact Support: ianemina.artstream@gmail.com or visit Admin office')}
+                onClick={() => setHelp('support')}
               >
                 <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M18.364 5.636l-3.536 3.536m0 5.656l3.536 3.536M9.172 9.172L5.636 5.636m5.656 5.656l-3.536 3.536M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -318,6 +337,8 @@ const Login = () => {
           </p>
         </div>
       </div>
+
+      {help && <HelpDialog kind={help} onClose={() => setHelp(null)} />}
     </div>
   );
 };
