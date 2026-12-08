@@ -42,7 +42,7 @@ const Employees = () => {
   const [employees, setEmployees] = useState([]);
   const [departments, setDepartments] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [searchTerm, setSearchTerm] = useState('');
+  const [searchTerm, setSearchTerm] = useState(searchParams.get('search') || '');
   const [selectedDepartment, setSelectedDepartment] = useState(searchParams.get('department') || '');
   // The list opens on Active employees; admins can switch to Inactive or All.
   const [selectedStatus, setSelectedStatus] = useState(() => {

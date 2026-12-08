@@ -16,6 +16,7 @@ import {
   UserPlusIcon,
   LightBulbIcon,
   InboxIcon,
+  KeyIcon,
 } from '@heroicons/react/24/outline';
 import api from '../api/config';
 import { getLatestAnnouncements } from '../api/announcements';
@@ -165,6 +166,7 @@ const Dashboard = () => {
 
   const pendingCount = summary?.pendingApprovals ?? 0;
   const onLeave = summary?.onLeaveToday || [];
+  const resetRequests = summary?.passwordRequests || [];
   const oldestDays = summary?.oldestPendingDays ?? 0;
 
   // Activity feed: leave events + announcements, newest first
@@ -348,6 +350,34 @@ const Dashboard = () => {
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
             {/* Column 1: what needs a decision */}
             <div className="space-y-6">
+              {resetRequests.length > 0 && (
+                <div className={CARD}>
+                  <CardHeader icon={KeyIcon} title="Password Resets" count={resetRequests.length} />
+                  <div className="space-y-1">
+                    {resetRequests.map((r) => (
+                      <div
+                        key={r.id}
+                        className="flex cursor-pointer items-center justify-between gap-3 rounded-lg p-2.5 transition hover:bg-[#f9f1fa]"
+                        onClick={() =>
+                          navigate(`/employees?search=${encodeURIComponent(r.employee_code || fullName(r))}`)
+                        }
+                      >
+                        <div className="min-w-0">
+                          <p className="truncate font-medium text-gray-800">{fullName(r) || 'Employee'}</p>
+                          <p className="truncate text-sm text-gray-500">
+                            {[r.employee_code, r.department].filter(Boolean).join(' · ') || 'Asked for a new password'}
+                          </p>
+                        </div>
+                        <span className="flex-shrink-0 text-xs text-gray-400">{timeAgo(r.created_at)}</span>
+                      </div>
+                    ))}
+                  </div>
+                  <p className="mt-2 px-2.5 text-xs text-gray-400">
+                    Tap a name, then use the employee's menu → Reset password.
+                  </p>
+                </div>
+              )}
+
               <div className={CARD}>
                 <CardHeader
                   icon={CalendarIcon}

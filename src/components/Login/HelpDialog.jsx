@@ -1,12 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 import { XMarkIcon, EnvelopeIcon, BuildingOfficeIcon, PhoneIcon } from '@heroicons/react/24/outline';
 import { SUPPORT } from '../../config/support';
+import { requestPasswordReset } from '../../api/auth';
+import { loginErrorMessage } from '../../utils/loginErrors';
 
 const COPY = {
   password: {
     title: 'Forgot your password?',
     intro:
-      "Passwords are reset by the Admin office. Send us your full name and employee ID, or visit the office, and we'll give you a new temporary password.",
+      "Passwords are reset by the Admin office. Send a request below and we'll give you a new temporary password, usually the same working day.",
     subject: 'Password reset request',
   },
   support: {
@@ -17,9 +19,11 @@ const COPY = {
 };
 
 // Replaces the old browser alert() pop-ups on the login page.
-const HelpDialog = ({ kind, onClose }) => {
+const HelpDialog = ({ kind, onClose, initialEmail = '' }) => {
   const closeRef = useRef(null);
   const [copied, setCopied] = useState(false);
+  const [resetEmail, setResetEmail] = useState(initialEmail);
+  const [resetState, setResetState] = useState({ status: 'idle', message: '' }); // idle | sending | sent | error
   const copy = COPY[kind] || COPY.support;
 
   useEffect(() => {
@@ -39,6 +43,22 @@ const HelpDialog = ({ kind, onClose }) => {
     }
   };
 
+  const sendResetRequest = async (e) => {
+    e.preventDefault();
+    const email = resetEmail.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      setResetState({ status: 'error', message: 'Enter the email address you sign in with.' });
+      return;
+    }
+    setResetState({ status: 'sending', message: '' });
+    try {
+      const data = await requestPasswordReset(email);
+      setResetState({ status: 'sent', message: data.message });
+    } catch (error) {
+      setResetState({ status: 'error', message: loginErrorMessage(error) });
+    }
+  };
+
   const mailto = `mailto:${SUPPORT.email}?subject=${encodeURIComponent(copy.subject)}`;
 
   return (
@@ -50,7 +70,7 @@ const HelpDialog = ({ kind, onClose }) => {
         role="dialog"
         aria-modal="true"
         aria-labelledby="help-dialog-title"
-        className="relative w-full max-w-md rounded-2xl bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 p-6 shadow-2xl"
+        className="relative max-h-[90vh] w-full max-w-md overflow-y-auto rounded-2xl bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 p-6 shadow-2xl"
       >
         <button
           ref={closeRef}
@@ -67,7 +87,43 @@ const HelpDialog = ({ kind, onClose }) => {
         </h2>
         <p className="mt-2 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">{copy.intro}</p>
 
-        <ul className="mt-5 space-y-3 text-sm text-neutral-700 dark:text-neutral-200">
+        {kind === 'password' && (
+          <div className="mt-5 rounded-xl border border-neutral-200 dark:border-neutral-700 p-4">
+            {resetState.status === 'sent' ? (
+              <p role="status" className="text-sm text-green-700 dark:text-green-400">{resetState.message}</p>
+            ) : (
+              <form onSubmit={sendResetRequest} noValidate>
+                <label htmlFor="reset-email" className="block text-sm font-medium text-neutral-700 dark:text-neutral-200">
+                  Ask the Admin office to reset it
+                </label>
+                <input
+                  id="reset-email"
+                  type="email"
+                  value={resetEmail}
+                  onChange={(e) => setResetEmail(e.target.value)}
+                  placeholder="Your work email"
+                  autoComplete="email"
+                  className="mt-2 block w-full rounded-lg border-2 border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 px-3 py-2.5 text-sm text-neutral-900 dark:text-neutral-100 outline-none focus:border-[#800080] focus:ring-2 focus:ring-[#800080]/20"
+                />
+                {resetState.status === 'error' && (
+                  <p role="alert" className="mt-2 text-sm text-red-600 dark:text-red-400">{resetState.message}</p>
+                )}
+                <button
+                  type="submit"
+                  disabled={resetState.status === 'sending'}
+                  className="mt-3 w-full rounded-xl bg-[#800080] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#660066] disabled:opacity-60"
+                >
+                  {resetState.status === 'sending' ? 'Sending…' : 'Request password reset'}
+                </button>
+              </form>
+            )}
+          </div>
+        )}
+
+        <p className="mt-5 text-xs font-medium uppercase tracking-wide text-neutral-400">
+          {kind === 'password' ? 'Or contact us directly' : 'Contact'}
+        </p>
+        <ul className="mt-2 space-y-3 text-sm text-neutral-700 dark:text-neutral-200">
           <li className="flex items-center gap-3">
             <EnvelopeIcon className="h-5 w-5 flex-shrink-0 text-[#800080]" aria-hidden="true" />
             <a href={mailto} className="break-all font-medium text-[#800080] hover:underline">

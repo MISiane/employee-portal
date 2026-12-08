@@ -34,10 +34,20 @@ const getAdminSummary = async (req, res) => {
       ORDER BY GREATEST(lr.created_at, COALESCE(lr.updated_at, lr.created_at)) DESC
       LIMIT 8`;
 
-    const [pending, onLeave, recent] = await Promise.all([
+    // Open "forgot password" requests. Empty (not an error) if the table is not there yet.
+    const resetSql = `
+      SELECT r.id, r.user_id, r.created_at, ep.first_name, ep.last_name, ep.employee_code, ep.department
+      FROM password_reset_requests r
+      LEFT JOIN employee_profiles ep ON ep.user_id = r.user_id
+      WHERE r.status = 'pending'
+      ORDER BY r.created_at ASC
+      LIMIT 10`;
+
+    const [pending, onLeave, recent, resets] = await Promise.all([
       pool.query(pendingSql),
       pool.query(onLeaveSql),
       pool.query(recentSql),
+      pool.query(resetSql).catch(() => ({ rows: [] })),
     ]);
 
     const oldest = pending.rows[0].oldest;
@@ -48,6 +58,7 @@ const getAdminSummary = async (req, res) => {
         : 0,
       onLeaveToday: onLeave.rows,
       recentLeave: recent.rows,
+      passwordRequests: resets.rows,
     });
   } catch (error) {
     console.error('Error building admin dashboard summary:', error);
