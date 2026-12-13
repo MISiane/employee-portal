@@ -32,16 +32,16 @@ const Row = ({ row, isMe }) => (
         {row.name}
         {isMe && <span className="ml-2 rounded-full bg-[#800080] px-2 py-0.5 text-[10px] font-semibold text-white">You</span>}
       </p>
-      <p className="truncate text-xs text-gray-500">{row.department || 'General'}</p>
+      <p className="truncate text-xs text-gray-500">
+        {row.department || 'General'}
+        {row.best_streak > 1 && (
+          <span title="Longest run of days answered in a row"> · 🔥 {row.best_streak}-day streak</span>
+        )}
+      </p>
     </div>
     <div className="flex-shrink-0 text-right">
       <p className="text-sm font-bold text-gray-900">{row.correct}</p>
-      <p className="whitespace-nowrap text-[11px] text-gray-500">
-        correct
-        {row.best_streak > 1 && (
-          <span title="Longest streak of days answered in a row"> · 🔥{row.best_streak}</span>
-        )}
-      </p>
+      <p className="whitespace-nowrap text-[11px] text-gray-500">correct</p>
     </div>
   </li>
 );
@@ -98,7 +98,7 @@ const TriviaLeaderboard = ({ bare = false }) => {
       )}
       {data && data.leaders.length > 0 && (
         <>
-          <p className="mb-2 text-xs text-gray-500">Ranked by correct answers. Ties are broken by longest streak (🔥), then fewest wrong answers.</p>
+          <p className="mb-2 text-xs text-gray-500">Ranked by correct answers. Ties are broken by daily streak (🔥), then fewest wrong answers.</p>
           {/* Only the list scrolls; the tabs above and "Your position" below stay in view */}
           <ul
             className={`space-y-1.5 overflow-y-auto overscroll-contain pr-1 ${bare ? 'max-h-[48vh]' : 'max-h-[60vh]'}`}
