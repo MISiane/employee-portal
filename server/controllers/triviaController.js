@@ -5,13 +5,15 @@ const TZ = 'Asia/Manila';
 const TODAY_SQL = `(now() AT TIME ZONE '${TZ}')::date`;
 const LEADERBOARD_LIMIT = 20;
 
-// Points: 1 per correct answer, plus a one-time bonus each time a run of consecutive
-// answered days reaches a milestone. [days in a row, bonus points]. Change them here.
+// Points: 1 per correct answer, plus streak bonuses. Each milestone can be earned once per
+// calendar month. [correct days in the streak, bonus points]. Change them here.
 const STREAK_BONUSES = [
   [3, 1],
   [7, 3],
   [14, 5],
   [30, 10],
+  [60, 15],
+  [100, 25],
 ];
 // Nothing is shown to staff before this day, even if HR has already imported and scheduled
 // questions. Override with the TRIVIA_START_DATE environment variable (YYYY-MM-DD).
@@ -121,33 +123,43 @@ const periodStartDate = (period, today) => {
   return null; // all time
 };
 
-// Total streak bonus over every run of consecutive answered question days.
-// `answered` maps each day the person answered to whether the answer was right.
-// Only CORRECT answers count toward a milestone: a wrong answer keeps the run alive (the
-// streak is not reset) but adds nothing, so guessing every day cannot farm bonuses.
-// Each run earns every milestone its correct answers reach (7 correct in one run earns the
-// 3 and 7 bonuses); after a missed day a new run starts and can earn them again.
-const streakBonus = (days, answered) => {
-  const sorted = [...days].sort();
-  let total = 0;
-  let correctInRun = 0;
-  let inRun = false;
-  const closeRun = () => {
-    for (const [length, bonus] of STREAK_BONUSES) if (correctInRun >= length) total += bonus;
-    correctInRun = 0;
-    inRun = false;
-  };
-  for (const d of sorted) {
-    if (answered.has(d)) {
-      inRun = true;
-      if (answered.get(d)) correctInRun += 1;
-    } else if (inRun) {
-      closeRun();
+// Streak bonuses, as a list of { d, points } credited on the day they were earned.
+// `days` are the question days, `answered` maps each day the person answered to whether it
+// was right. Rules:
+//  - a streak is consecutive question days answered; a skipped day starts a new one
+//  - a wrong answer keeps the streak alive but adds nothing toward a milestone, so only
+//    CORRECT days in the streak count (guessing every day cannot farm bonuses)
+//  - each milestone is earned at most once per calendar month, on the first answered day
+//    that month where the streak stands at or above it
+//  - a streak carries across months, so a long streak earns the lower milestones again on
+//    the first answer of the new month and keeps climbing toward the higher ones
+const streakBonusEvents = (days, answered) => {
+  const events = [];
+  const earned = new Set(); // `${month}:${milestone}`
+  let correctInStreak = 0;
+  for (const d of [...days].sort()) {
+    if (!answered.has(d)) {
+      correctInStreak = 0;
+      continue;
+    }
+    if (answered.get(d)) correctInStreak += 1;
+    const month = d.slice(0, 7);
+    for (const [length, points] of STREAK_BONUSES) {
+      const key = `${month}:${length}`;
+      if (correctInStreak >= length && !earned.has(key)) {
+        earned.add(key);
+        events.push({ d, points });
+      }
     }
   }
-  closeRun();
-  return total;
+  return events;
 };
+
+// Sum of the bonuses earned on or after `from` (YYYY-MM-DD, or null for all time).
+const streakBonus = (days, answered, from = null) =>
+  streakBonusEvents(days, answered)
+    .filter((e) => !from || e.d >= from)
+    .reduce((sum, e) => sum + e.points, 0);
 
 const questionDays = async (today) => {
   const r = await pool.query(
@@ -309,7 +321,8 @@ const getLeaderboard = async (req, res) => {
       const { current } = computeStreaks(days, answeredDays, today);
       const periodDays = periodStart ? days.filter((d) => d >= periodStart) : days;
       const { best } = computeStreaks(periodDays, answeredDays, today);
-      const bonus = streakBonus(periodDays, new Map(mine.map((a) => [a.d, a.ok])));
+      // bonuses depend on the streak before the period too (it carries across months)
+      const bonus = streakBonus(days, new Map(mine.map((a) => [a.d, a.ok])), periodStart);
       const correct = inPeriod.filter((a) => a.ok).length;
       rows.push({
         user_id: p.id,
@@ -584,6 +597,7 @@ const scheduleQuestions = async (req, res) => {
 module.exports = {
   periodStartDate,
   streakBonus,
+  streakBonusEvents,
   STREAK_BONUSES,
   getTodayQuestion,
   submitAnswer,
