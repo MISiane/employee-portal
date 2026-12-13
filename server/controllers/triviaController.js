@@ -4,6 +4,15 @@ const pool = require('../config/database');
 const TZ = 'Asia/Manila';
 const TODAY_SQL = `(now() AT TIME ZONE '${TZ}')::date`;
 const LEADERBOARD_LIMIT = 20;
+
+// Points: 1 per correct answer, plus a one-time bonus each time a run of consecutive
+// answered days reaches a milestone. [days in a row, bonus points]. Change them here.
+const STREAK_BONUSES = [
+  [3, 1],
+  [7, 3],
+  [14, 5],
+  [30, 10],
+];
 // Nothing is shown to staff before this day, even if HR has already imported and scheduled
 // questions. Override with the TRIVIA_START_DATE environment variable (YYYY-MM-DD).
 const startDate = () => {
@@ -99,6 +108,45 @@ const computeStreaks = (questionDays, answeredSet, today) => {
     else break;
   }
   return { current, best };
+};
+
+// First day (YYYY-MM-DD) counted in a leaderboard period. Weeks start on Monday.
+const periodStartDate = (period, today) => {
+  if (period === 'month') return `${today.slice(0, 7)}-01`;
+  if (period === 'week') {
+    const d = new Date(`${today}T00:00:00Z`);
+    d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7));
+    return d.toISOString().slice(0, 10);
+  }
+  return null; // all time
+};
+
+// Total streak bonus over every run of consecutive answered question days.
+// `answered` maps each day the person answered to whether the answer was right.
+// Only CORRECT answers count toward a milestone: a wrong answer keeps the run alive (the
+// streak is not reset) but adds nothing, so guessing every day cannot farm bonuses.
+// Each run earns every milestone its correct answers reach (7 correct in one run earns the
+// 3 and 7 bonuses); after a missed day a new run starts and can earn them again.
+const streakBonus = (days, answered) => {
+  const sorted = [...days].sort();
+  let total = 0;
+  let correctInRun = 0;
+  let inRun = false;
+  const closeRun = () => {
+    for (const [length, bonus] of STREAK_BONUSES) if (correctInRun >= length) total += bonus;
+    correctInRun = 0;
+    inRun = false;
+  };
+  for (const d of sorted) {
+    if (answered.has(d)) {
+      inRun = true;
+      if (answered.get(d)) correctInRun += 1;
+    } else if (inRun) {
+      closeRun();
+    }
+  }
+  closeRun();
+  return total;
 };
 
 const questionDays = async (today) => {
@@ -229,10 +277,10 @@ const submitAnswer = async (req, res) => {
 };
 
 const getLeaderboard = async (req, res) => {
-  const period = req.query.period === 'month' ? 'month' : 'all';
+  const period = ['week', 'month'].includes(req.query.period) ? req.query.period : 'all';
   try {
     const today = await getToday();
-    const monthStart = `${today.slice(0, 7)}-01`;
+    const periodStart = periodStartDate(period, today);
     const days = await questionDays(today);
 
     const people = await pool.query(
@@ -254,35 +302,53 @@ const getLeaderboard = async (req, res) => {
     const rows = [];
     for (const p of people.rows) {
       const mine = byUser.get(p.id) || [];
-      const inPeriod = period === 'month' ? mine.filter((a) => a.d >= monthStart) : mine;
+      const inPeriod = periodStart ? mine.filter((a) => a.d >= periodStart) : mine;
       if (inPeriod.length === 0) continue;
-      const { current } = computeStreaks(days, new Set(mine.map((a) => a.d)), today);
+      const answeredDays = new Set(mine.map((a) => a.d));
+      // "current" is live, whatever the tab; "best" is the longest run inside this period
+      const { current } = computeStreaks(days, answeredDays, today);
+      const periodDays = periodStart ? days.filter((d) => d >= periodStart) : days;
+      const { best } = computeStreaks(periodDays, answeredDays, today);
+      const bonus = streakBonus(periodDays, new Map(mine.map((a) => [a.d, a.ok])));
+      const correct = inPeriod.filter((a) => a.ok).length;
       rows.push({
         user_id: p.id,
         name: `${p.first_name || ''} ${p.last_name || ''}`.trim(),
         department: p.department,
         avatar_url: p.avatar_url,
-        correct: inPeriod.filter((a) => a.ok).length,
+        correct,
+        bonus,
+        points: correct + bonus,
         answered: inPeriod.length,
         current_streak: current,
+        best_streak: best,
       });
     }
 
+    // Order: most points (correct answers + streak bonuses), then the longest streak in the
+    // period, then the fewest total answers (same score with fewer misses), then name.
+    // Only people equal on all three share a rank (1, 2, 2, 4); those rows are flagged `tied`.
     rows.sort(
       (a, b) =>
-        b.correct - a.correct ||
-        b.current_streak - a.current_streak ||
+        b.points - a.points ||
+        b.best_streak - a.best_streak ||
+        a.answered - b.answered ||
         a.name.localeCompare(b.name)
     );
-    // Equal scores share a rank (1, 2, 2, 4)
+    const sameScore = (a, b) =>
+      a.points === b.points && a.best_streak === b.best_streak && a.answered === b.answered;
     rows.forEach((r, i) => {
-      r.rank = i > 0 && rows[i - 1].correct === r.correct ? rows[i - 1].rank : i + 1;
+      r.rank = i > 0 && sameScore(rows[i - 1], r) ? rows[i - 1].rank : i + 1;
+    });
+    rows.forEach((r, i) => {
+      r.tied = (i > 0 && rows[i - 1].rank === r.rank) || (i < rows.length - 1 && rows[i + 1].rank === r.rank);
     });
 
     const me = rows.find((r) => r.user_id === req.user.id) || null;
     res.json({
       period,
       total_players: rows.length,
+      streak_bonuses: STREAK_BONUSES.map(([days, points]) => ({ days, points })),
       leaders: rows.slice(0, LEADERBOARD_LIMIT),
       me,
     });
@@ -326,12 +392,21 @@ const listQuestions = async (req, res) => {
   }
 };
 
+// A question must never be put on a day that has already passed: nobody could have answered
+// it, so that day would count as a missed day and reset everyone's streak.
+const todayInPast = (date, today) => date && date < today;
+const pastDateMessage = "A question can't be scheduled for a day that has already passed. Pick today or a later date.";
+const movedAnsweredMessage = 'Staff have already answered this question, so its date cannot be changed.';
+
 const dateTakenMessage = 'Another question is already scheduled for that date';
 
 const createQuestion = async (req, res) => {
   const { error, value } = normalizeQuestion(req.body);
   if (error) return res.status(400).json({ error });
   try {
+    if (todayInPast(value.scheduled_date, await getToday())) {
+      return res.status(400).json({ error: pastDateMessage });
+    }
     const r = await pool.query(
       `INSERT INTO trivia_questions
          (question, options, correct_index, explanation, source, status, scheduled_date, created_by)
@@ -356,12 +431,22 @@ const updateQuestion = async (req, res) => {
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
-    const cur = await client.query('SELECT options FROM trivia_questions WHERE id = $1 FOR UPDATE', [id]);
+    const cur = await client.query('SELECT options, scheduled_date FROM trivia_questions WHERE id = $1 FOR UPDATE', [id]);
     if (cur.rows.length === 0) {
       await client.query('ROLLBACK');
       return res.status(404).json({ error: 'Question not found' });
     }
     const answers = await client.query('SELECT COUNT(*)::int AS n FROM trivia_answers WHERE question_id = $1', [id]);
+    const today = await getToday(client);
+    const dateChanged = dateStr(cur.rows[0].scheduled_date) !== (value.scheduled_date || null);
+    if (answers.rows[0].n > 0 && dateChanged) {
+      await client.query('ROLLBACK');
+      return res.status(400).json({ error: movedAnsweredMessage });
+    }
+    if (answers.rows[0].n === 0 && todayInPast(value.scheduled_date, today)) {
+      await client.query('ROLLBACK');
+      return res.status(400).json({ error: pastDateMessage });
+    }
     // Once people have answered, the number of options is fixed so their picks stay meaningful.
     if (answers.rows[0].n > 0 && cur.rows[0].options.length !== value.options.length) {
       await client.query('ROLLBACK');
@@ -458,6 +543,7 @@ const importQuestions = async (req, res) => {
 const scheduleQuestions = async (req, res) => {
   const start = req.body?.start_date;
   if (!isDateStr(start)) return res.status(400).json({ error: 'Pick a start date' });
+  if (todayInPast(start, await getToday())) return res.status(400).json({ error: pastDateMessage });
 
   const client = await pool.connect();
   try {
@@ -496,6 +582,9 @@ const scheduleQuestions = async (req, res) => {
 };
 
 module.exports = {
+  periodStartDate,
+  streakBonus,
+  STREAK_BONUSES,
   getTodayQuestion,
   submitAnswer,
   getLeaderboard,

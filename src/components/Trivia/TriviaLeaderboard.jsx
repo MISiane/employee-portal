@@ -16,7 +16,10 @@ const Row = ({ row, isMe }) => (
   <li
     className={`flex items-center gap-3 rounded-xl px-3 py-2.5 ${isMe ? 'bg-purple-50 ring-1 ring-[#800080]/30' : 'bg-white'}`}
   >
-    <span className="w-8 flex-shrink-0 text-center text-sm font-bold text-gray-700">{medal(row.rank) || row.rank}</span>
+    <span className="w-8 flex-shrink-0 text-center text-sm font-bold text-gray-700">
+      {medal(row.rank) || row.rank}
+      {row.tied && <span className="block text-[9px] font-medium leading-none text-gray-400">tied</span>}
+    </span>
     {row.avatar_url ? (
       <img src={row.avatar_url} alt="" className="h-9 w-9 flex-shrink-0 rounded-full object-cover" />
     ) : (
@@ -29,12 +32,21 @@ const Row = ({ row, isMe }) => (
         {row.name}
         {isMe && <span className="ml-2 rounded-full bg-[#800080] px-2 py-0.5 text-[10px] font-semibold text-white">You</span>}
       </p>
-      <p className="truncate text-xs text-gray-500">{row.department || 'General'}</p>
+      <p className="truncate text-xs text-gray-500">
+        {row.department || 'General'}
+        {row.best_streak > 1 && (
+          <span title="Longest run of days answered in a row"> · 🔥 {row.best_streak}-day streak</span>
+        )}
+      </p>
     </div>
     <div className="flex-shrink-0 text-right">
-      <p className="text-sm font-bold text-gray-900">{row.correct}</p>
-      <p className="whitespace-nowrap text-[11px] text-gray-500">
-        correct{row.current_streak > 1 ? ` · 🔥${row.current_streak}` : ''}
+      <p className="text-sm font-bold text-gray-900">{row.points}</p>
+      <p
+        className="whitespace-nowrap text-[11px] text-gray-500"
+        title={`${row.correct} correct answers${row.bonus > 0 ? ` + ${row.bonus} streak bonus` : ''}`}
+      >
+        {row.points === 1 ? 'point' : 'points'}
+        {row.bonus > 0 && <span className="font-medium text-amber-600"> (+{row.bonus})</span>}
       </p>
     </div>
   </li>
@@ -58,6 +70,7 @@ const TriviaLeaderboard = ({ bare = false }) => {
   }, [period]);
 
   const tabs = [
+    { id: 'week', label: 'This week' },
     { id: 'month', label: 'This month' },
     { id: 'all', label: 'All time' },
   ];
@@ -87,11 +100,24 @@ const TriviaLeaderboard = ({ bare = false }) => {
       {error && <p className="text-sm text-red-600">Could not load the leaderboard.</p>}
       {!error && !data && <p className="text-sm text-gray-500">Loading…</p>}
       {data && data.leaders.length === 0 && (
-        <p className="text-sm text-gray-600">No scores yet {period === 'month' ? 'this month' : ''}. Be the first on the board!</p>
+        <p className="text-sm text-gray-600">No scores yet{period === 'week' ? ' this week' : period === 'month' ? ' this month' : ''}. Be the first on the board!</p>
       )}
       {data && data.leaders.length > 0 && (
         <>
-          <p className="mb-2 text-xs text-gray-500">Ranked by correct answers. Ties share the same rank.</p>
+          <details className="mb-2 text-xs text-gray-500">
+            <summary className="cursor-pointer select-none font-medium text-[#800080]">How points work</summary>
+            <div className="mt-1.5 space-y-1 rounded-lg bg-gray-50 p-2.5 leading-relaxed">
+              <p>1 point for every correct answer.</p>
+              {data.streak_bonuses?.length > 0 && (
+                <p>
+                  Streak bonus: answer correctly on consecutive days and earn{' '}
+                  {data.streak_bonuses.map((b) => `+${b.points} at ${b.days} correct days`).join(', ')}. A wrong
+                  answer doesn't break your run, it just doesn't add to the bonus. A missed day starts a new run.
+                </p>
+              )}
+              <p>The number in brackets is the bonus. 🔥 shows your longest run of days answered. Ties are broken by that streak, then fewest wrong answers.</p>
+            </div>
+          </details>
           {/* Only the list scrolls; the tabs above and "Your position" below stay in view */}
           <ul
             className={`space-y-1.5 overflow-y-auto overscroll-contain pr-1 ${bare ? 'max-h-[48vh]' : 'max-h-[60vh]'}`}
