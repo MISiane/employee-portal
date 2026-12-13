@@ -41,7 +41,7 @@ const Row = ({ row, isMe }) => (
     </div>
     <div className="flex-shrink-0 text-right">
       <p className="text-sm font-bold text-gray-900">{row.correct}</p>
-      <p className="whitespace-nowrap text-[11px] text-gray-500">correct</p>
+      <p className="whitespace-nowrap text-[11px] text-gray-500">{row.correct === 1 ? 'point' : 'points'}</p>
     </div>
   </li>
 );
@@ -98,7 +98,7 @@ const TriviaLeaderboard = ({ bare = false }) => {
       )}
       {data && data.leaders.length > 0 && (
         <>
-          <p className="mb-2 text-xs text-gray-500">Ranked by correct answers. Ties are broken by daily streak (🔥), then fewest wrong answers.</p>
+          <p className="mb-2 text-xs text-gray-500">Ranked by points (1 point per correct answer). Ties are broken by daily streak (🔥), then fewest wrong answers.</p>
           {/* Only the list scrolls; the tabs above and "Your position" below stay in view */}
           <ul
             className={`space-y-1.5 overflow-y-auto overscroll-contain pr-1 ${bare ? 'max-h-[48vh]' : 'max-h-[60vh]'}`}
