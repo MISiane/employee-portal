@@ -107,24 +107,42 @@ const TriviaLeaderboard = ({ bare = false }) => {
           <details className="mb-3 text-xs text-gray-600">
             <summary className="cursor-pointer select-none font-medium text-[#800080]">How points work</summary>
             <div className="mt-2 space-y-3 rounded-xl bg-gray-50 p-3">
-              <ul className="space-y-1.5">
-                <li>✅ <strong>Correct answer:</strong> 1 point</li>
-                <li>❌ <strong>Wrong answer:</strong> 0 points. Your streak keeps going, but that day doesn't count toward the streak bonus.</li>
-                <li>⏭️ <strong>Skip a day:</strong> your streak starts over.</li>
-              </ul>
+              <div className="grid grid-cols-3 gap-1.5 text-center">
+                <div className="rounded-lg bg-white px-1.5 py-2 ring-1 ring-gray-200">
+                  <p className="text-base font-bold text-green-600">+1</p>
+                  <p className="font-semibold text-gray-700">Correct</p>
+                  <p className="text-[11px] text-gray-500">1 point</p>
+                </div>
+                <div className="rounded-lg bg-white px-1.5 py-2 ring-1 ring-gray-200">
+                  <p className="text-base font-bold text-gray-400">0</p>
+                  <p className="font-semibold text-gray-700">Wrong</p>
+                  <p className="text-[11px] text-gray-500">Streak stays alive</p>
+                </div>
+                <div className="rounded-lg bg-white px-1.5 py-2 ring-1 ring-gray-200">
+                  <p className="text-base font-bold text-red-500">Skip</p>
+                  <p className="font-semibold text-gray-700">A day</p>
+                  <p className="text-[11px] text-gray-500">Streak restarts</p>
+                </div>
+              </div>
               {data.streak_bonuses?.length > 0 && (
                 <div>
-                  <p className="mb-1.5 font-semibold text-gray-700">🔥 Streak bonus (one-time)</p>
-                  <p className="mb-1.5">Answer every day without skipping. Once your streak has this many correct answers, you earn:</p>
-                  <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4">
+                  <p className="mb-1 font-semibold text-gray-700">🔥 Streak bonus</p>
+                  <p className="mb-1.5">
+                    Reach these many <strong>correct</strong> days in a streak to earn a bonus. Each one can be
+                    earned once a month.
+                  </p>
+                  <div className="grid grid-cols-3 gap-1.5">
                     {data.streak_bonuses.map((b) => (
-                      <div key={b.days} className="rounded-lg bg-white px-2 py-1.5 text-center ring-1 ring-gray-200">
-                        <p className="text-[11px] text-gray-500">{b.days} correct days</p>
-                        <p className="text-sm font-bold text-amber-600">+{b.points}</p>
+                      <div key={b.days} className="rounded-lg bg-white px-1.5 py-2 text-center ring-1 ring-gray-200">
+                        <p className="text-base font-bold text-amber-600">+{b.points}</p>
+                        <p className="text-[11px] text-gray-500">{b.days} days</p>
                       </div>
                     ))}
                   </div>
-                  <p className="mt-1.5 text-[11px] text-gray-500">Bonuses add up: a 7-day streak earns +1 and +3.</p>
+                  <p className="mt-1.5 text-[11px] text-gray-500">
+                    A wrong answer doesn't break your streak, but it doesn't count toward a bonus. Streaks carry over
+                    to the next month, so a long streak earns the bonuses again each month.
+                  </p>
                 </div>
               )}
               <p className="text-[11px] text-gray-500">
