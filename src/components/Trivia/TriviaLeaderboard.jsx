@@ -104,18 +104,32 @@ const TriviaLeaderboard = ({ bare = false }) => {
       )}
       {data && data.leaders.length > 0 && (
         <>
-          <details className="mb-2 text-xs text-gray-500">
+          <details className="mb-3 text-xs text-gray-600">
             <summary className="cursor-pointer select-none font-medium text-[#800080]">How points work</summary>
-            <div className="mt-1.5 space-y-1 rounded-lg bg-gray-50 p-2.5 leading-relaxed">
-              <p>1 point for every correct answer.</p>
+            <div className="mt-2 space-y-3 rounded-xl bg-gray-50 p-3">
+              <ul className="space-y-1.5">
+                <li>✅ <strong>Correct answer:</strong> 1 point</li>
+                <li>❌ <strong>Wrong answer:</strong> 0 points. Your streak keeps going, but that day doesn't count toward the streak bonus.</li>
+                <li>⏭️ <strong>Skip a day:</strong> your streak starts over.</li>
+              </ul>
               {data.streak_bonuses?.length > 0 && (
-                <p>
-                  Streak bonus: answer correctly on consecutive days and earn{' '}
-                  {data.streak_bonuses.map((b) => `+${b.points} at ${b.days} correct days`).join(', ')}. A wrong
-                  answer doesn't break your run, it just doesn't add to the bonus. A missed day starts a new run.
-                </p>
+                <div>
+                  <p className="mb-1.5 font-semibold text-gray-700">🔥 Streak bonus (one-time)</p>
+                  <p className="mb-1.5">Answer every day without skipping. Once your streak has this many correct answers, you earn:</p>
+                  <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4">
+                    {data.streak_bonuses.map((b) => (
+                      <div key={b.days} className="rounded-lg bg-white px-2 py-1.5 text-center ring-1 ring-gray-200">
+                        <p className="text-[11px] text-gray-500">{b.days} correct days</p>
+                        <p className="text-sm font-bold text-amber-600">+{b.points}</p>
+                      </div>
+                    ))}
+                  </div>
+                  <p className="mt-1.5 text-[11px] text-gray-500">Bonuses add up: a 7-day streak earns +1 and +3.</p>
+                </div>
               )}
-              <p>The number in brackets is the bonus. 🔥 shows your longest run of days answered. Ties are broken by that streak, then fewest wrong answers.</p>
+              <p className="text-[11px] text-gray-500">
+                The (+number) next to a score is the bonus. Tied? The longer streak ranks higher, then fewer wrong answers.
+              </p>
             </div>
           </details>
           {/* Only the list scrolls; the tabs above and "Your position" below stay in view */}

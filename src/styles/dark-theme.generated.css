@@ -167,6 +167,7 @@ html[data-theme="dark"] .hover\:text-red-800:hover { color: #e7a1a6; }
 html[data-theme="dark"] .hover\:text-yellow-600:hover { color: #e6c588; }
 html[data-theme="dark"] .hover\:text-yellow-800:hover { color: #edd0ac; }
 html[data-theme="dark"] .ring-gray-100 { --tw-ring-color: #2b242e; }
+html[data-theme="dark"] .ring-gray-200 { --tw-ring-color: #362d39; }
 html[data-theme="dark"] .ring-pink-100 { --tw-ring-color: #3a1c2d; }
 html[data-theme="dark"] .ring-pink-200 { --tw-ring-color: #4b2139; }
 html[data-theme="dark"] .ring-purple-200 { --tw-ring-color: #311e46; }
