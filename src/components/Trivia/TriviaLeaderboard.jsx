@@ -110,11 +110,12 @@ const TriviaLeaderboard = ({ bare = false }) => {
               <p>1 point for every correct answer.</p>
               {data.streak_bonuses?.length > 0 && (
                 <p>
-                  Streak bonus: answer on consecutive days and earn{' '}
-                  {data.streak_bonuses.map((b) => `+${b.points} at ${b.days} days`).join(', ')}.
+                  Streak bonus: answer correctly on consecutive days and earn{' '}
+                  {data.streak_bonuses.map((b) => `+${b.points} at ${b.days} correct days`).join(', ')}. A wrong
+                  answer doesn't break your run, it just doesn't add to the bonus. A missed day starts a new run.
                 </p>
               )}
-              <p>The number in brackets is the bonus. Ties are broken by streak, then fewest wrong answers.</p>
+              <p>The number in brackets is the bonus. 🔥 shows your longest run of days answered. Ties are broken by that streak, then fewest wrong answers.</p>
             </div>
           </details>
           {/* Only the list scrolls; the tabs above and "Your position" below stay in view */}
