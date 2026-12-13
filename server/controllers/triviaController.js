@@ -101,6 +101,17 @@ const computeStreaks = (questionDays, answeredSet, today) => {
   return { current, best };
 };
 
+// First day (YYYY-MM-DD) counted in a leaderboard period. Weeks start on Monday.
+const periodStartDate = (period, today) => {
+  if (period === 'month') return `${today.slice(0, 7)}-01`;
+  if (period === 'week') {
+    const d = new Date(`${today}T00:00:00Z`);
+    d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7));
+    return d.toISOString().slice(0, 10);
+  }
+  return null; // all time
+};
+
 const questionDays = async (today) => {
   const r = await pool.query(
     `SELECT scheduled_date AS d FROM trivia_questions
@@ -229,10 +240,10 @@ const submitAnswer = async (req, res) => {
 };
 
 const getLeaderboard = async (req, res) => {
-  const period = req.query.period === 'month' ? 'month' : 'all';
+  const period = ['week', 'month'].includes(req.query.period) ? req.query.period : 'all';
   try {
     const today = await getToday();
-    const monthStart = `${today.slice(0, 7)}-01`;
+    const periodStart = periodStartDate(period, today);
     const days = await questionDays(today);
 
     const people = await pool.query(
@@ -254,9 +265,12 @@ const getLeaderboard = async (req, res) => {
     const rows = [];
     for (const p of people.rows) {
       const mine = byUser.get(p.id) || [];
-      const inPeriod = period === 'month' ? mine.filter((a) => a.d >= monthStart) : mine;
+      const inPeriod = periodStart ? mine.filter((a) => a.d >= periodStart) : mine;
       if (inPeriod.length === 0) continue;
-      const { current } = computeStreaks(days, new Set(mine.map((a) => a.d)), today);
+      const answeredDays = new Set(mine.map((a) => a.d));
+      // "current" is live, whatever the tab; "best" is the longest run inside this period
+      const { current } = computeStreaks(days, answeredDays, today);
+      const { best } = computeStreaks(periodStart ? days.filter((d) => d >= periodStart) : days, answeredDays, today);
       rows.push({
         user_id: p.id,
         name: `${p.first_name || ''} ${p.last_name || ''}`.trim(),
@@ -265,18 +279,27 @@ const getLeaderboard = async (req, res) => {
         correct: inPeriod.filter((a) => a.ok).length,
         answered: inPeriod.length,
         current_streak: current,
+        best_streak: best,
       });
     }
 
+    // Order: most correct answers, then the longest streak in the period, then the fewest
+    // total answers (same score with fewer misses), then name. Only people equal on all
+    // three share a rank (1, 2, 2, 4), and those rows are flagged `tied`.
     rows.sort(
       (a, b) =>
         b.correct - a.correct ||
-        b.current_streak - a.current_streak ||
+        b.best_streak - a.best_streak ||
+        a.answered - b.answered ||
         a.name.localeCompare(b.name)
     );
-    // Equal scores share a rank (1, 2, 2, 4)
+    const sameScore = (a, b) =>
+      a.correct === b.correct && a.best_streak === b.best_streak && a.answered === b.answered;
     rows.forEach((r, i) => {
-      r.rank = i > 0 && rows[i - 1].correct === r.correct ? rows[i - 1].rank : i + 1;
+      r.rank = i > 0 && sameScore(rows[i - 1], r) ? rows[i - 1].rank : i + 1;
+    });
+    rows.forEach((r, i) => {
+      r.tied = (i > 0 && rows[i - 1].rank === r.rank) || (i < rows.length - 1 && rows[i + 1].rank === r.rank);
     });
 
     const me = rows.find((r) => r.user_id === req.user.id) || null;
@@ -496,6 +519,7 @@ const scheduleQuestions = async (req, res) => {
 };
 
 module.exports = {
+  periodStartDate,
   getTodayQuestion,
   submitAnswer,
   getLeaderboard,

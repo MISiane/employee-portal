@@ -16,7 +16,10 @@ const Row = ({ row, isMe }) => (
   <li
     className={`flex items-center gap-3 rounded-xl px-3 py-2.5 ${isMe ? 'bg-purple-50 ring-1 ring-[#800080]/30' : 'bg-white'}`}
   >
-    <span className="w-8 flex-shrink-0 text-center text-sm font-bold text-gray-700">{medal(row.rank) || row.rank}</span>
+    <span className="w-8 flex-shrink-0 text-center text-sm font-bold text-gray-700">
+      {medal(row.rank) || row.rank}
+      {row.tied && <span className="block text-[9px] font-medium leading-none text-gray-400">tied</span>}
+    </span>
     {row.avatar_url ? (
       <img src={row.avatar_url} alt="" className="h-9 w-9 flex-shrink-0 rounded-full object-cover" />
     ) : (
@@ -34,7 +37,10 @@ const Row = ({ row, isMe }) => (
     <div className="flex-shrink-0 text-right">
       <p className="text-sm font-bold text-gray-900">{row.correct}</p>
       <p className="whitespace-nowrap text-[11px] text-gray-500">
-        correct{row.current_streak > 1 ? ` · 🔥${row.current_streak}` : ''}
+        correct
+        {row.best_streak > 1 && (
+          <span title="Longest streak of days answered in a row"> · 🔥{row.best_streak}</span>
+        )}
       </p>
     </div>
   </li>
@@ -58,6 +64,7 @@ const TriviaLeaderboard = ({ bare = false }) => {
   }, [period]);
 
   const tabs = [
+    { id: 'week', label: 'This week' },
     { id: 'month', label: 'This month' },
     { id: 'all', label: 'All time' },
   ];
@@ -87,11 +94,11 @@ const TriviaLeaderboard = ({ bare = false }) => {
       {error && <p className="text-sm text-red-600">Could not load the leaderboard.</p>}
       {!error && !data && <p className="text-sm text-gray-500">Loading…</p>}
       {data && data.leaders.length === 0 && (
-        <p className="text-sm text-gray-600">No scores yet {period === 'month' ? 'this month' : ''}. Be the first on the board!</p>
+        <p className="text-sm text-gray-600">No scores yet{period === 'week' ? ' this week' : period === 'month' ? ' this month' : ''}. Be the first on the board!</p>
       )}
       {data && data.leaders.length > 0 && (
         <>
-          <p className="mb-2 text-xs text-gray-500">Ranked by correct answers. Ties share the same rank.</p>
+          <p className="mb-2 text-xs text-gray-500">Ranked by correct answers. Ties are broken by longest streak (🔥), then fewest wrong answers.</p>
           {/* Only the list scrolls; the tabs above and "Your position" below stay in view */}
           <ul
             className={`space-y-1.5 overflow-y-auto overscroll-contain pr-1 ${bare ? 'max-h-[48vh]' : 'max-h-[60vh]'}`}
