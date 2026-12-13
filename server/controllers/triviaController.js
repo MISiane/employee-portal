@@ -4,6 +4,15 @@ const pool = require('../config/database');
 const TZ = 'Asia/Manila';
 const TODAY_SQL = `(now() AT TIME ZONE '${TZ}')::date`;
 const LEADERBOARD_LIMIT = 20;
+
+// Points: 1 per correct answer, plus a one-time bonus each time a run of consecutive
+// answered days reaches a milestone. [days in a row, bonus points]. Change them here.
+const STREAK_BONUSES = [
+  [3, 1],
+  [7, 3],
+  [14, 5],
+  [30, 10],
+];
 // Nothing is shown to staff before this day, even if HR has already imported and scheduled
 // questions. Override with the TRIVIA_START_DATE environment variable (YYYY-MM-DD).
 const startDate = () => {
@@ -110,6 +119,25 @@ const periodStartDate = (period, today) => {
     return d.toISOString().slice(0, 10);
   }
   return null; // all time
+};
+
+// Total streak bonus over every run of consecutive answered question days.
+// Each run earns the bonus of every milestone it reaches (a 7-day run earns the 3-day and
+// 7-day bonuses); a person who breaks a streak and starts again can earn them again.
+const streakBonus = (days, answeredSet) => {
+  const sorted = [...days].sort();
+  let total = 0;
+  let run = 0;
+  const closeRun = () => {
+    for (const [length, bonus] of STREAK_BONUSES) if (run >= length) total += bonus;
+    run = 0;
+  };
+  for (const d of sorted) {
+    if (answeredSet.has(d)) run += 1;
+    else closeRun();
+  }
+  closeRun();
+  return total;
 };
 
 const questionDays = async (today) => {
@@ -270,31 +298,36 @@ const getLeaderboard = async (req, res) => {
       const answeredDays = new Set(mine.map((a) => a.d));
       // "current" is live, whatever the tab; "best" is the longest run inside this period
       const { current } = computeStreaks(days, answeredDays, today);
-      const { best } = computeStreaks(periodStart ? days.filter((d) => d >= periodStart) : days, answeredDays, today);
+      const periodDays = periodStart ? days.filter((d) => d >= periodStart) : days;
+      const { best } = computeStreaks(periodDays, answeredDays, today);
+      const bonus = streakBonus(periodDays, answeredDays);
+      const correct = inPeriod.filter((a) => a.ok).length;
       rows.push({
         user_id: p.id,
         name: `${p.first_name || ''} ${p.last_name || ''}`.trim(),
         department: p.department,
         avatar_url: p.avatar_url,
-        correct: inPeriod.filter((a) => a.ok).length,
+        correct,
+        bonus,
+        points: correct + bonus,
         answered: inPeriod.length,
         current_streak: current,
         best_streak: best,
       });
     }
 
-    // Order: most correct answers, then the longest streak in the period, then the fewest
-    // total answers (same score with fewer misses), then name. Only people equal on all
-    // three share a rank (1, 2, 2, 4), and those rows are flagged `tied`.
+    // Order: most points (correct answers + streak bonuses), then the longest streak in the
+    // period, then the fewest total answers (same score with fewer misses), then name.
+    // Only people equal on all three share a rank (1, 2, 2, 4); those rows are flagged `tied`.
     rows.sort(
       (a, b) =>
-        b.correct - a.correct ||
+        b.points - a.points ||
         b.best_streak - a.best_streak ||
         a.answered - b.answered ||
         a.name.localeCompare(b.name)
     );
     const sameScore = (a, b) =>
-      a.correct === b.correct && a.best_streak === b.best_streak && a.answered === b.answered;
+      a.points === b.points && a.best_streak === b.best_streak && a.answered === b.answered;
     rows.forEach((r, i) => {
       r.rank = i > 0 && sameScore(rows[i - 1], r) ? rows[i - 1].rank : i + 1;
     });
@@ -306,6 +339,7 @@ const getLeaderboard = async (req, res) => {
     res.json({
       period,
       total_players: rows.length,
+      streak_bonuses: STREAK_BONUSES.map(([days, points]) => ({ days, points })),
       leaders: rows.slice(0, LEADERBOARD_LIMIT),
       me,
     });
@@ -520,6 +554,8 @@ const scheduleQuestions = async (req, res) => {
 
 module.exports = {
   periodStartDate,
+  streakBonus,
+  STREAK_BONUSES,
   getTodayQuestion,
   submitAnswer,
   getLeaderboard,

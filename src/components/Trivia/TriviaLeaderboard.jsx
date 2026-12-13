@@ -40,8 +40,14 @@ const Row = ({ row, isMe }) => (
       </p>
     </div>
     <div className="flex-shrink-0 text-right">
-      <p className="text-sm font-bold text-gray-900">{row.correct}</p>
-      <p className="whitespace-nowrap text-[11px] text-gray-500">{row.correct === 1 ? 'point' : 'points'}</p>
+      <p className="text-sm font-bold text-gray-900">{row.points}</p>
+      <p
+        className="whitespace-nowrap text-[11px] text-gray-500"
+        title={`${row.correct} correct answers${row.bonus > 0 ? ` + ${row.bonus} streak bonus` : ''}`}
+      >
+        {row.points === 1 ? 'point' : 'points'}
+        {row.bonus > 0 && <span className="font-medium text-amber-600"> (+{row.bonus})</span>}
+      </p>
     </div>
   </li>
 );
@@ -98,7 +104,19 @@ const TriviaLeaderboard = ({ bare = false }) => {
       )}
       {data && data.leaders.length > 0 && (
         <>
-          <p className="mb-2 text-xs text-gray-500">Ranked by points (1 point per correct answer). Ties are broken by daily streak (🔥), then fewest wrong answers.</p>
+          <details className="mb-2 text-xs text-gray-500">
+            <summary className="cursor-pointer select-none font-medium text-[#800080]">How points work</summary>
+            <div className="mt-1.5 space-y-1 rounded-lg bg-gray-50 p-2.5 leading-relaxed">
+              <p>1 point for every correct answer.</p>
+              {data.streak_bonuses?.length > 0 && (
+                <p>
+                  Streak bonus: answer on consecutive days and earn{' '}
+                  {data.streak_bonuses.map((b) => `+${b.points} at ${b.days} days`).join(', ')}.
+                </p>
+              )}
+              <p>The number in brackets is the bonus. Ties are broken by streak, then fewest wrong answers.</p>
+            </div>
+          </details>
           {/* Only the list scrolls; the tabs above and "Your position" below stay in view */}
           <ul
             className={`space-y-1.5 overflow-y-auto overscroll-contain pr-1 ${bare ? 'max-h-[48vh]' : 'max-h-[60vh]'}`}
