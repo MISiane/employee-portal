@@ -261,7 +261,7 @@ const EmployeeDashboard = () => {
       )}
       {/* Urgent Announcements Banner */}
       {urgentAnnouncements.length > 0 && (
-        <div className="rounded-xl sm:rounded-[20px] border-l-4 border-orange-500 bg-orange-50 p-3 sm:p-4 shadow-sm">
+        <div className="rounded-xl sm:rounded-[20px] border border-orange-200 bg-orange-50 p-3 sm:p-4 shadow-sm">
           <div className="flex flex-col sm:flex-row sm:items-start gap-2 sm:gap-0">
             <div className="flex items-start">
               <ExclamationTriangleIcon className="mr-2 sm:mr-3 mt-0.5 h-4 w-4 sm:h-5 sm:w-5 flex-shrink-0 text-orange-500" />
@@ -647,36 +647,6 @@ const EmployeeDashboard = () => {
 
         </>
       )}
-
-      {/* Quick Links Footer */}
-      <div className="rounded-xl sm:rounded-[24px] border border-[#e6cce6] bg-white p-3 sm:p-4 shadow-sm">
-        <div className="flex flex-wrap justify-center gap-3 sm:gap-6">
-          <button
-            onClick={() => navigate("/announcements")}
-            className="text-xs sm:text-sm text-gray-600 hover:text-[#800080]"
-          >
-            All Announcements
-          </button>
-          <button
-            onClick={() => navigate("/my-profile")}
-            className="text-xs sm:text-sm text-gray-600 hover:text-[#800080]"
-          >
-            My Profile
-          </button>
-          <button
-            onClick={() => navigate("/my-leave-requests")}
-            className="text-xs sm:text-sm text-gray-600 hover:text-[#800080]"
-          >
-            Leave Requests
-          </button>
-          <button
-            onClick={() => navigate("/my-payslips")}
-            className="text-xs sm:text-sm text-gray-600 hover:text-[#800080]"
-          >
-            Payslips
-          </button>
-        </div>
-      </div>
     </div>
   );
 };

@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useEffect } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import SantaHat from './SantaHat';
@@ -10,7 +10,6 @@ import {
   MegaphoneIcon,
   UserCircleIcon,
   XMarkIcon,
-  Bars3Icon,
   BookOpenIcon,
   ChatBubbleLeftIcon, 
   QuestionMarkCircleIcon,
@@ -24,10 +23,9 @@ import {
 } from '@heroicons/react/24/solid';
 
 
-const Sidebar = () => {
+const Sidebar = ({ isMobileMenuOpen, setIsMobileMenuOpen }) => {
   const { user } = useAuth();
   const location = useLocation();
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const isAdmin = user?.role === 'admin';
 
   // Close mobile menu when route changes
@@ -183,15 +181,6 @@ const employeeNavigation = [
 
   return (
     <>
-      {/* Mobile Hamburger Button */}
-      <button
-        onClick={() => setIsMobileMenuOpen(true)}
-        className="fixed left-4 top-4 z-50 rounded-xl bg-[#800080] p-2 text-white shadow-lg lg:hidden transition-all hover:bg-[#660066] active:scale-95"
-        aria-label="Open menu"
-      >
-        <Bars3Icon className="h-6 w-6" />
-      </button>
-
       {/* Desktop Sidebar - Static, not fixed */}
       <div className="hidden lg:block w-64 bg-[#fbf7fc] border-r border-[#e6cce6] shadow-sm overflow-y-auto shrink-0">
         <SidebarContent />
