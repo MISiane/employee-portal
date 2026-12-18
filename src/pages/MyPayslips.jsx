@@ -127,8 +127,8 @@ const MyPayslips = () => {
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 mb-3">
           <div className="flex items-center space-x-3">
-            <div className="p-2 bg-blue-100 rounded-lg group-hover:bg-blue-200 transition-colors flex-shrink-0">
-              <DocumentTextIcon className="h-5 w-5 sm:h-6 sm:w-6 text-blue-600" />
+            <div className="p-2 bg-purple-100 rounded-lg group-hover:bg-purple-200 transition-colors flex-shrink-0">
+              <DocumentTextIcon className="h-5 w-5 sm:h-6 sm:w-6 text-[#800080]" />
             </div>
             <div>
               <h3 className="text-sm sm:text-base font-semibold text-gray-800">
@@ -142,7 +142,7 @@ const MyPayslips = () => {
           <div className="flex items-center space-x-2 self-end sm:self-auto">
             <button
               onClick={(e) => handleDownload(e, payslip.id)}
-              className="p-1.5 text-gray-400 hover:text-blue-600 transition-colors rounded-lg hover:bg-blue-50"
+              className="p-1.5 text-gray-400 hover:text-[#800080] transition-colors rounded-lg hover:bg-purple-50"
               title="Download PDF"
             >
               <ArrowDownTrayIcon className="h-4 w-4 sm:h-5 sm:w-5" />
@@ -174,7 +174,7 @@ const MyPayslips = () => {
           <div className="text-xs text-gray-500">
             Days Present: {payslip.days_present || 0}
           </div>
-          <button className="text-blue-600 group-hover:text-blue-700 text-xs sm:text-sm font-medium">
+          <button className="text-[#800080] group-hover:text-[#660066] text-xs sm:text-sm font-medium">
             View Details →
           </button>
         </div>
@@ -186,7 +186,7 @@ const MyPayslips = () => {
     return (
       <div className="flex items-center justify-center h-96">
         <div className="text-center">
-          <ArrowPathIcon className="h-10 w-10 sm:h-12 sm:w-12 text-blue-500 animate-spin mx-auto mb-4" />
+          <ArrowPathIcon className="h-10 w-10 sm:h-12 sm:w-12 text-[#800080] animate-spin mx-auto mb-4" />
           <p className="text-sm sm:text-base text-gray-500">Loading your payslips...</p>
         </div>
       </div>
@@ -213,13 +213,13 @@ const MyPayslips = () => {
 
       {/* Summary Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 gap-4 sm:gap-6">
-        <div className="rounded-xl sm:rounded-2xl bg-gradient-to-r from-blue-50 to-blue-100 p-4 sm:p-6">
+        <div className="rounded-xl sm:rounded-2xl bg-gradient-to-r from-purple-50 to-purple-100 p-4 sm:p-6">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-xs sm:text-sm text-blue-600 font-medium">Total Payslips</p>
-              <p className="text-xl sm:text-2xl font-bold text-blue-700 mt-1">{pagination.total}</p>
+              <p className="text-xs sm:text-sm text-[#800080] font-medium">Total Payslips</p>
+              <p className="text-xl sm:text-2xl font-bold text-[#660066] mt-1">{pagination.total}</p>
             </div>
-            <CalendarIcon className="h-6 w-6 sm:h-8 sm:w-8 text-blue-500" />
+            <CalendarIcon className="h-6 w-6 sm:h-8 sm:w-8 text-[#800080]" />
           </div>
         </div>
         
@@ -252,7 +252,7 @@ const MyPayslips = () => {
             <select
               value={selectedYear}
               onChange={(e) => setSelectedYear(e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm"
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#800080] text-sm"
             >
               {years.map(year => (
                 <option key={year || 'all'} value={year}>{year || 'All Years'}</option>
@@ -264,7 +264,7 @@ const MyPayslips = () => {
             <select
               value={selectedMonth}
               onChange={(e) => setSelectedMonth(e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm"
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#800080] text-sm"
             >
               {months.map(month => (
                 <option key={month.value} value={month.value}>{month.label}</option>
@@ -298,7 +298,7 @@ const MyPayslips = () => {
           {hasActiveFilters && (
             <button
               onClick={resetFilters}
-              className="mt-4 text-blue-600 hover:text-blue-700 text-sm"
+              className="mt-4 text-[#800080] hover:text-[#660066] text-sm"
             >
               Clear Filters
             </button>

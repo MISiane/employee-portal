@@ -280,6 +280,12 @@ const LeaveRequestModal = ({ isOpen, onClose, onSuccess }) => {
                     {probationaryMessage ||
                       "As a probationary employee, admin will decide your pay type upon approval."}
                   </p>
+                  {formData.start_date && formData.end_date && (
+                    <p className="text-xs text-yellow-800 font-medium mt-1.5">
+                      You are requesting {daysRequested} day
+                      {daysRequested !== 1 ? "s" : ""} of leave.
+                    </p>
+                  )}
                 </div>
               </div>
             </div>
@@ -296,7 +302,7 @@ const LeaveRequestModal = ({ isOpen, onClose, onSuccess }) => {
                 value={formData.leave_type}
                 onChange={handleChange}
                 required
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#800080]"
               >
                 <option value="">Select leave type</option>
                 <option value="Vacation Leave">Vacation Leave</option>
@@ -319,7 +325,7 @@ const LeaveRequestModal = ({ isOpen, onClose, onSuccess }) => {
                           medical_certificate_file: null,
                         }));
                       }}
-                      className="h-4 w-4 text-blue-600 rounded"
+                      className="h-4 w-4 text-[#800080] rounded"
                     />
                     <span className="ml-2 text-sm text-gray-700">
                       I will provide a medical certificate
@@ -341,7 +347,7 @@ const LeaveRequestModal = ({ isOpen, onClose, onSuccess }) => {
                       name="medical_certificate"
                       onChange={handleFileChange}
                       accept=".jpg,.jpeg,.png,.pdf"
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100"
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#800080] file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-purple-50 file:text-[#800080] hover:file:bg-purple-100"
                     />
                     {selectedFile && (
                       <div className="mt-2 text-sm text-gray-600">
@@ -367,7 +373,7 @@ const LeaveRequestModal = ({ isOpen, onClose, onSuccess }) => {
             {/* Leave Balance Display - Informational only */}
             {fetchingBalance ? (
               <div className="bg-gray-50 rounded-lg p-3 flex items-center justify-center">
-                <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-blue-600 mr-2"></div>
+                <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-[#800080] mr-2"></div>
                 <span className="text-sm text-gray-500">
                   Loading balance...
                 </span>
@@ -376,27 +382,27 @@ const LeaveRequestModal = ({ isOpen, onClose, onSuccess }) => {
               leaveBalances &&
               formData.leave_type && (
                 <div
-                  className={`rounded-lg p-3 ${sufficientBalance ? "bg-blue-50" : "bg-yellow-50"}`}
+                  className={`rounded-lg p-3 ${sufficientBalance ? "bg-purple-50" : "bg-yellow-50"}`}
                 >
                   <div className="flex items-start space-x-2">
                     <InformationCircleIcon
-                      className={`h-5 w-5 mt-0.5 ${sufficientBalance ? "text-blue-500" : "text-yellow-500"}`}
+                      className={`h-5 w-5 mt-0.5 ${sufficientBalance ? "text-[#800080]" : "text-yellow-500"}`}
                     />
                     <div className="flex-1">
                       <p
-                        className={`text-sm font-medium ${sufficientBalance ? "text-blue-800" : "text-yellow-800"}`}
+                        className={`text-sm font-medium ${sufficientBalance ? "text-purple-900" : "text-yellow-800"}`}
                       >
                         Current {formData.leave_type} Balance
                       </p>
                       <p
-                        className={`text-lg font-bold ${sufficientBalance ? "text-blue-600" : "text-yellow-600"}`}
+                        className={`text-lg font-bold ${sufficientBalance ? "text-[#800080]" : "text-yellow-600"}`}
                       >
                         {currentBalance} days
                       </p>
                       {formData.start_date && formData.end_date && (
                         <>
                           <p
-                            className={`text-sm mt-2 ${sufficientBalance ? "text-blue-700" : "text-yellow-700"}`}
+                            className={`text-sm mt-2 ${sufficientBalance ? "text-purple-800" : "text-yellow-700"}`}
                           >
                             You are requesting:{" "}
                             <strong>{daysRequested} days</strong>
@@ -419,32 +425,6 @@ const LeaveRequestModal = ({ isOpen, onClose, onSuccess }) => {
               )
             )}
 
-            {/* For probationary employees, show a different message */}
-            {isProbationary && (
-              <div className="bg-green-50 rounded-lg p-3">
-                <div className="flex items-start space-x-2">
-                  <InformationCircleIcon className="h-5 w-5 text-green-500 mt-0.5" />
-                  <div className="flex-1">
-                    <p className="text-sm font-medium text-green-800">
-                      Probationary Employee
-                    </p>
-                    <p className="text-xs text-green-700 mt-1">
-                      As a probationary employee, admin will decide if your
-                      leave is with or without pay upon approval.
-                    </p>
-                    {formData.start_date && formData.end_date && (
-                      <p className="text-xs text-green-600 mt-2">
-                        You are requesting {daysRequested} day
-                        {daysRequested !== 1 ? "s" : ""} of leave.
-                      </p>
-                    )}
-                  </div>
-                </div>
-              </div>
-            )}
-
-           
-
             {/* Date Selection */}
             <div className="grid grid-cols-2 gap-4">
               <div>
@@ -457,8 +437,19 @@ const LeaveRequestModal = ({ isOpen, onClose, onSuccess }) => {
                   value={formData.start_date}
                   onChange={handleChange}
                   required
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  aria-invalid={Boolean(dateErrors.start_date)}
+                  aria-describedby={dateErrors.start_date ? "start-date-error" : undefined}
+                  className={`w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 ${
+                    dateErrors.start_date
+                      ? "border-red-400 focus:ring-red-500"
+                      : "border-gray-300 focus:ring-[#800080]"
+                  }`}
                 />
+                {dateErrors.start_date && (
+                  <p id="start-date-error" className="mt-1 text-xs text-red-600">
+                    {dateErrors.start_date}
+                  </p>
+                )}
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
@@ -470,9 +461,20 @@ const LeaveRequestModal = ({ isOpen, onClose, onSuccess }) => {
                   value={formData.end_date}
                   onChange={handleChange}
                   required
+                  aria-invalid={Boolean(dateErrors.end_date)}
+                  aria-describedby={dateErrors.end_date ? "end-date-error" : undefined}
                   // min={formData.start_date || new Date().toISOString().split('T')[0]}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className={`w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 ${
+                    dateErrors.end_date
+                      ? "border-red-400 focus:ring-red-500"
+                      : "border-gray-300 focus:ring-[#800080]"
+                  }`}
                 />
+                {dateErrors.end_date && (
+                  <p id="end-date-error" className="mt-1 text-xs text-red-600">
+                    {dateErrors.end_date}
+                  </p>
+                )}
               </div>
             </div>
 
@@ -487,7 +489,7 @@ const LeaveRequestModal = ({ isOpen, onClose, onSuccess }) => {
                 value={formData.regular_days_off || ""}
                 onChange={handleChange}
                 placeholder="e.g. 05/15/2026 or May 15, 2026; separate multiple days with commas"
-                className="w-full rounded-lg border border-gray-300 p-2.5 focus:ring-2 focus:ring-blue-500"
+                className="w-full rounded-lg border border-gray-300 p-2.5 focus:outline-none focus:ring-2 focus:ring-[#800080]"
                 required
               />
             </div>
@@ -504,7 +506,7 @@ const LeaveRequestModal = ({ isOpen, onClose, onSuccess }) => {
                 required
                 rows="3"
                 placeholder="Please provide a reason for your leave request..."
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#800080]"
               />
             </div>
           </div>
@@ -533,7 +535,7 @@ const LeaveRequestModal = ({ isOpen, onClose, onSuccess }) => {
                 !formData.end_date ||
                 !formData.reason
                   ? "bg-gray-400 cursor-not-allowed"
-                  : "bg-blue-600 hover:bg-blue-700"
+                  : "bg-[#800080] hover:bg-[#660066]"
               }`}
             >
               {loading ? "Submitting..." : "Submit Request"}

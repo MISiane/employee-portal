@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Outlet } from 'react-router-dom';
 import Sidebar from './Sidebar';
 import Header from './Header';
@@ -7,16 +8,21 @@ import FestiveLights from './FestiveLights';
 import './festive.css';
 
 const Layout = () => {
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+
   return (
     <div className="portal-root flex h-screen bg-gradient-to-br from-violet-50 via-purple-50 to-indigo-100 overflow-hidden">
       {/* Sidebar - static on desktop, hidden on mobile */}
-      <Sidebar />
+      <Sidebar
+        isMobileMenuOpen={isMobileMenuOpen}
+        setIsMobileMenuOpen={setIsMobileMenuOpen}
+      />
 
       {/* Main Content Area */}
       <div className="flex-1 flex flex-col overflow-hidden">
         {/* Header - stays at top */}
         <div className="festive-header sticky top-0 z-30 backdrop-blur-md bg-white/70 border-b border-purple-100 shadow-sm">
-          <Header />
+          <Header onOpenMobileMenu={() => setIsMobileMenuOpen(true)} />
         </div>
 
         {/* Scrollable Main Content */}

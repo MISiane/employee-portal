@@ -16,7 +16,7 @@ import {
 import api from '../../api/config';
 import ThemeToggle from './ThemeToggle';
 
-const Header = () => {
+const Header = ({ onOpenMobileMenu }) => {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const [showDropdown, setShowDropdown] = useState(false);
@@ -253,8 +253,13 @@ const handleSearch = async (e) => {
     <>
       <header className="sticky top-0 z-10 border-b border-[#e6cce6] bg-white/95 backdrop-blur-sm">
         <div className="flex items-center justify-between px-3 sm:px-6 py-2 sm:py-3">
-          {/* Mobile Menu Button - Will be used by Sidebar */}
-          <button className="lg:hidden mr-2 p-2 text-[#800080] hover:bg-[#f5e6f7] rounded-xl transition-colors">
+          {/* Mobile Menu Button */}
+          <button
+            type="button"
+            onClick={onOpenMobileMenu}
+            aria-label="Open navigation menu"
+            className="lg:hidden mr-2 p-2 text-[#800080] hover:bg-[#f5e6f7] rounded-xl transition-colors"
+          >
             <Bars3Icon className="h-6 w-6" />
           </button>
 
@@ -424,7 +429,7 @@ const handleSearch = async (e) => {
                       className="h-full w-full object-cover"
                     />
                   ) : (
-                    <div className="h-full w-full bg-gradient-to-r from-blue-500 to-blue-600 flex items-center justify-center">
+                    <div className="h-full w-full bg-gradient-to-r from-[#800080] to-[#660066] flex items-center justify-center">
                       <span className="text-xs sm:text-sm font-semibold text-white">
                         {getInitials()}
                       </span>
@@ -453,7 +458,7 @@ const handleSearch = async (e) => {
                             className="h-full w-full object-cover"
                           />
                         ) : (
-                          <div className="h-full w-full bg-gradient-to-r from-blue-500 to-blue-600 flex items-center justify-center">
+                          <div className="h-full w-full bg-gradient-to-r from-[#800080] to-[#660066] flex items-center justify-center">
                             <span className="text-sm sm:text-base font-bold text-white">
                               {getInitials()}
                             </span>

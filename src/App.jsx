@@ -15,7 +15,6 @@ import LeaveRequestsAdmin from './pages/LeaveRequestsAdmin';
 import AttendanceAdmin from './pages/AttendanceAdmin';
 import AdminPayslips from './pages/AdminPayslips';
 import Reports from './pages/Reports';
-import Settings from './pages/Settings';
 import Layout from './components/Layout/Layout';
 import ErrorBoundary from './components/ErrorBoundary';
 import NotFound from './pages/NotFound';
@@ -99,7 +98,6 @@ function App() {
               {/* Shared Routes */}
               <Route path="announcements" element={<Announcements />} />
               <Route path="trivia" element={<Trivia />} />
-              <Route path="settings" element={<Settings />} />
               <Route path="/policies" element={<CompanyPolicies />} />
               <Route path="/support" element={<Support />} />
               <Route path="/directory" element={<EmployeeDirectory />} />
