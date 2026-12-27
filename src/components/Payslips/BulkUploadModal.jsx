@@ -122,14 +122,14 @@ const handleUpload = async () => {
           )}
 
           {/* Template Download */}
-          <div className="bg-blue-50 rounded-lg p-4 mb-6">
+          <div className="bg-purple-50 rounded-lg p-4 mb-6">
             <h3 className="font-semibold text-gray-800 mb-2">Step 1: Download Template</h3>
             <p className="text-sm text-gray-600 mb-3">
               Download the Excel template to see the required format. Fill in the payslip data for all employees.
             </p>
             <button
               onClick={downloadTemplate}
-              className="inline-flex items-center px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+              className="inline-flex items-center px-4 py-2 bg-[#800080] text-white rounded-lg hover:bg-[#660066]"
             >
               <DocumentArrowDownIcon className="h-5 w-5 mr-2" />
               Download Template
@@ -206,7 +206,7 @@ const handleUpload = async () => {
               </div>
               <div className="w-full bg-gray-200 rounded-full h-2">
                 <div
-                  className="bg-blue-600 h-2 rounded-full transition-all duration-300"
+                  className="bg-[#800080] h-2 rounded-full transition-all duration-300"
                   style={{ width: `${uploadProgress}%` }}
                 />
               </div>
@@ -225,7 +225,7 @@ const handleUpload = async () => {
             <button
               onClick={handleUpload}
               disabled={!file || loading}
-              className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50"
+              className="flex-1 px-4 py-2 bg-[#800080] text-white rounded-lg hover:bg-[#660066] disabled:opacity-50"
             >
               {loading ? 'Uploading...' : 'Upload & Create Payslips'}
             </button>
@@ -235,12 +235,12 @@ const handleUpload = async () => {
           <div className="mt-6 p-4 bg-yellow-50 rounded-lg">
             <h4 className="font-medium text-yellow-800 mb-2">Important Notes:</h4>
             <ul className="text-sm text-yellow-700 space-y-1">
-              <li>• Employee Code must match existing employees in the system</li>
-              <li>• Date format: YYYY-MM-DD (e.g., 2024-03-15)</li>
-              <li>• Leave amount fields empty to use zero (0)</li>
-              <li>• Amount Subject to Tax and other totals are calculated automatically</li>
-              <li>• Status can be: generated, sent, or paid</li>
-              <li>• The system will validate each row and report any errors</li>
+              <li>â€¢ Employee Code must match existing employees in the system</li>
+              <li>â€¢ Date format: YYYY-MM-DD (e.g., 2024-03-15)</li>
+              <li>â€¢ Leave amount fields empty to use zero (0)</li>
+              <li>â€¢ Amount Subject to Tax and other totals are calculated automatically</li>
+              <li>â€¢ Status can be: generated, sent, or paid</li>
+              <li>â€¢ The system will validate each row and report any errors</li>
             </ul>
           </div>
         </div>

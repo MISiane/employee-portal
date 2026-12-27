@@ -228,7 +228,7 @@ const InfoField = ({
           value={formData[editField] || ""}
           onChange={onInputChange}
           rows="2"
-          className="mt-1 w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+          className="mt-1 w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#800080]"
         />
       ) : type === "date" ? (
         <input
@@ -236,7 +236,7 @@ const InfoField = ({
           name={editField}
           value={formData[editField] || ""}
           onChange={onInputChange}
-          className="mt-1 w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+          className="mt-1 w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#800080]"
         />
       ) : (
         <input
@@ -244,7 +244,7 @@ const InfoField = ({
           name={editField}
           value={formData[editField] || ""}
           onChange={onInputChange}
-          className="mt-1 w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+          className="mt-1 w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#800080]"
         />
       )
     ) : (
@@ -383,7 +383,7 @@ const MyProfile = () => {
     try {
       const response = await uploadAvatar(formData);
       setProfile((prev) => ({ ...prev, avatar_url: response.avatarUrl }));
-      setSuccessMessage("Profile picture updated! 🎉");
+      setSuccessMessage("Profile picture updated! ðŸŽ‰");
       setTimeout(() => setSuccessMessage(""), 3000);
     } catch (error) {
       setErrorMessage("Error uploading picture");
@@ -523,7 +523,7 @@ const MyProfile = () => {
     return (
       <div className="flex items-center justify-center h-96">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-10 w-10 sm:h-12 sm:w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
+          <div className="animate-spin rounded-full h-10 w-10 sm:h-12 sm:w-12 border-b-2 border-[#800080] mx-auto mb-4"></div>
           <p className="text-sm sm:text-base text-gray-500">
             Loading profile...
           </p>
@@ -701,13 +701,13 @@ const MyProfile = () => {
                               onClick={() => {
                                 setAvatarColor(color.value);
                                 setSuccessMessage(
-                                  `Avatar color changed to ${color.name}! 🎨`,
+                                  `Avatar color changed to ${color.name}! ðŸŽ¨`,
                                 );
                                 setTimeout(() => setSuccessMessage(""), 2000);
                               }}
                               className={`h-12 w-12 rounded-full ${color.bg} hover:scale-110 transition-transform mx-auto ${
                                 avatarColor === color.value
-                                  ? "ring-2 ring-offset-2 ring-blue-500"
+                                  ? "ring-2 ring-offset-2 ring-[#800080]"
                                   : ""
                               }`}
                               title={color.name}
@@ -745,10 +745,11 @@ const MyProfile = () => {
                           <div className="relative inline-block">
                             {uploadingAvatar ? (
                               <div className="h-24 w-24 mx-auto rounded-full bg-gray-100 flex items-center justify-center shadow-lg">
-                                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+                                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#800080]"></div>
                               </div>
                             ) : profile?.avatar_url ? (
                               <img
+                                loading="lazy"
                                 src={profile.avatar_url}
                                 alt="Profile"
                                 className="h-24 w-24 mx-auto rounded-full object-cover shadow-lg"
@@ -785,11 +786,11 @@ const MyProfile = () => {
                             <button
                               onClick={() => fileInputRef.current?.click()}
                               disabled={uploadingAvatar}
-                              className="w-full py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition disabled:opacity-50"
+                              className="w-full py-2 bg-[#800080] text-white rounded-lg hover:bg-[#660066] transition disabled:opacity-50"
                             >
                               {uploadingAvatar
                                 ? "Uploading..."
-                                : "📸 Choose Picture"}
+                                : "ðŸ“¸ Choose Picture"}
                             </button>
                           </label>
 
@@ -800,7 +801,7 @@ const MyProfile = () => {
                               disabled={uploadingAvatar}
                               className="w-full py-2 bg-red-100 text-red-700 rounded-lg hover:bg-red-200 transition"
                             >
-                              🗑️ Remove Picture
+                              ðŸ—‘ï¸ Remove Picture
                             </button>
                           )}
 
@@ -843,13 +844,13 @@ const MyProfile = () => {
                               onClick={() => {
                                 setCurrentTheme(themeOption.value);
                                 setSuccessMessage(
-                                  `Theme changed to ${themeOption.name}! 🎨`,
+                                  `Theme changed to ${themeOption.name}! ðŸŽ¨`,
                                 );
                                 setTimeout(() => setSuccessMessage(""), 2000);
                               }}
                               className={`p-3 rounded-xl border-2 transition-all hover:scale-105 text-left ${
                                 currentTheme === themeOption.value
-                                  ? "border-blue-500 ring-2 ring-offset-2 ring-blue-500"
+                                  ? "border-[#800080] ring-2 ring-offset-2 ring-[#800080]"
                                   : "border-gray-200"
                               }`}
                             >
@@ -891,7 +892,7 @@ const MyProfile = () => {
                         onClick={() => {
                           setShowCustomizationModal(false);
                           setSuccessMessage(
-                            "Your customization has been saved! 🎉",
+                            "Your customization has been saved! ðŸŽ‰",
                           );
                           setTimeout(() => setSuccessMessage(""), 2000);
                         }}
@@ -1065,7 +1066,7 @@ const MyProfile = () => {
                 <ul className="mt-2 space-y-1 pl-4">
                   {completion.missingFields.map((field, index) => (
                     <li key={index} className="list-disc">
-                      • {field}
+                      â€¢ {field}
                     </li>
                   ))}
                 </ul>
@@ -1079,7 +1080,7 @@ const MyProfile = () => {
             onClick={() => setEditing(true)}
             className={`mt-3 w-full text-center text-xs sm:text-sm font-medium ${theme.iconColor} hover:opacity-80 transition`}
           >
-            Complete Your Profile Now →
+            Complete Your Profile Now â†’
           </button>
         )}
       </div>
@@ -1115,7 +1116,7 @@ const MyProfile = () => {
         {/* Personal Information */}
         <div className="bg-white rounded-xl sm:rounded-2xl shadow-sm p-4 sm:p-6">
           <h2 className="text-base sm:text-lg font-semibold text-gray-800 mb-3 sm:mb-4 flex items-center">
-            <UserCircleIcon className="h-5 w-5 mr-2 text-blue-600" />
+            <UserCircleIcon className="h-5 w-5 mr-2 text-[#800080]" />
             Personal Information
           </h2>
           <div className="space-y-3 sm:space-y-4">
@@ -1167,7 +1168,7 @@ const MyProfile = () => {
         {/* Employment Information */}
         <div className="bg-white rounded-xl sm:rounded-2xl shadow-sm p-4 sm:p-6">
           <h2 className="text-base sm:text-lg font-semibold text-gray-800 mb-3 sm:mb-4 flex items-center">
-            <BriefcaseIcon className="h-5 w-5 mr-2 text-blue-600" />
+            <BriefcaseIcon className="h-5 w-5 mr-2 text-[#800080]" />
             Employment Information
           </h2>
           <div className="space-y-3 sm:space-y-4">
@@ -1253,7 +1254,7 @@ const MyProfile = () => {
         {/* Address Information */}
         <div className="bg-white rounded-xl sm:rounded-2xl shadow-sm p-4 sm:p-6">
           <h2 className="text-base sm:text-lg font-semibold text-gray-800 mb-3 sm:mb-4 flex items-center">
-            <MapPinIcon className="h-5 w-5 mr-2 text-blue-600" />
+            <MapPinIcon className="h-5 w-5 mr-2 text-[#800080]" />
             Address Information
           </h2>
           <div className="space-y-3 sm:space-y-4">
@@ -1301,7 +1302,7 @@ const MyProfile = () => {
         {/* Emergency Contact */}
         <div className="bg-white rounded-xl sm:rounded-2xl shadow-sm p-4 sm:p-6">
           <h2 className="text-base sm:text-lg font-semibold text-gray-800 mb-3 sm:mb-4 flex items-center">
-            <UserGroupIcon className="h-5 w-5 mr-2 text-blue-600" />
+            <UserGroupIcon className="h-5 w-5 mr-2 text-[#800080]" />
             Emergency Contact
           </h2>
           <div className="space-y-3 sm:space-y-4">
@@ -1331,7 +1332,7 @@ const MyProfile = () => {
       {/* Government IDs Section - Read-only for employees */}
       <div className="bg-white rounded-xl sm:rounded-2xl shadow-sm p-4 sm:p-6">
         <h2 className="text-base sm:text-lg font-semibold text-gray-800 mb-3 sm:mb-4 flex items-center">
-          <IdentificationIcon className="h-5 w-5 mr-2 text-blue-600" />
+          <IdentificationIcon className="h-5 w-5 mr-2 text-[#800080]" />
           Government IDs
         </h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
@@ -1349,7 +1350,7 @@ const MyProfile = () => {
                 value={formData.sss_number || ""}
                 onChange={handleInputChange}
                 placeholder="XX-XXXXXXX-X"
-                className="mt-1 w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="mt-1 w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#800080]"
               />
             ) : (
               <p className="text-gray-800 font-medium mt-1 text-sm sm:text-base">
@@ -1372,7 +1373,7 @@ const MyProfile = () => {
                 value={formData.philhealth_number || ""}
                 onChange={handleInputChange}
                 placeholder="XX-XXXXXXXXX-X"
-                className="mt-1 w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="mt-1 w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#800080]"
               />
             ) : (
               <p className="text-gray-800 font-medium mt-1 text-sm sm:text-base">
@@ -1395,7 +1396,7 @@ const MyProfile = () => {
                 value={formData.pagibig_number || ""}
                 onChange={handleInputChange}
                 placeholder="XXXXXXXXXXXX"
-                className="mt-1 w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="mt-1 w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#800080]"
               />
             ) : (
               <p className="text-gray-800 font-medium mt-1 text-sm sm:text-base">
@@ -1418,7 +1419,7 @@ const MyProfile = () => {
                 value={formData.tin_number || ""}
                 onChange={handleInputChange}
                 placeholder="XXX-XXX-XXX-XXX"
-                className="mt-1 w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="mt-1 w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#800080]"
               />
             ) : (
               <p className="text-gray-800 font-medium mt-1 text-sm sm:text-base">

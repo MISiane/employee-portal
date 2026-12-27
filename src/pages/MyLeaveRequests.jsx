@@ -16,6 +16,7 @@ import {
 } from "@heroicons/react/24/outline";
 import LeaveRequestModal from "../components/LeaveRequests/LeaveRequestModal";
 import EditLeaveRequestModal from "../components/LeaveRequests/EditLeaveRequestModal";
+import Modal from "../components/Common/Modal";
 import api from "../api/config";
 
 const getFileUrl = (fileUrl) => {
@@ -69,6 +70,8 @@ const MyLeaveRequests = () => {
   const [showEditModal, setShowEditModal] = useState(false);
   const [selectedRequest, setSelectedRequest] = useState(null);
   const [showDetailsModal, setShowDetailsModal] = useState(false);
+  const [statusFilter, setStatusFilter] = useState("all");
+  const [feedback, setFeedback] = useState(null);
   const [stats, setStats] = useState({
     pending: 0,
     approved: 0,
@@ -111,7 +114,8 @@ const MyLeaveRequests = () => {
     setShowEditModal(false);
     setSelectedRequest(null);
     fetchLeaveRequests();
-    alert("Leave request updated successfully!");
+    setFeedback({ type: "success", message: "Leave request updated successfully!" });
+    setTimeout(() => setFeedback(null), 5000);
   };
 
   // A request can still be edited while it is waiting for the supervisor or the admin
@@ -202,6 +206,14 @@ const MyLeaveRequests = () => {
     return request.approved_by ? "Admin" : "N/A";
   };
 
+  const filteredRequests = leaveRequests.filter((r) => {
+    if (statusFilter === "all") return true;
+    if (statusFilter === "pending") {
+      return r.status === "pending" || r.status === "pending_supervisor";
+    }
+    return r.status === statusFilter;
+  });
+
   if (loading) {
     return (
       <div className="flex h-96 items-center justify-center rounded-[28px] bg-[#f5e6f7]">
@@ -234,9 +246,38 @@ const MyLeaveRequests = () => {
         </button>
       </div>
 
-      {/* Stats Cards */}
+      {/* Inline Feedback Banner */}
+      {feedback && (
+        <div
+          role="status"
+          className={`flex items-center justify-between rounded-xl border px-4 py-3 text-sm ${
+            feedback.type === "error"
+              ? "border-red-200 bg-red-50 text-red-800"
+              : "border-green-200 bg-green-50 text-green-800"
+          }`}
+        >
+          <span>{feedback.message}</span>
+          <button
+            type="button"
+            onClick={() => setFeedback(null)}
+            aria-label="Dismiss message"
+            className="ml-3 rounded p-1 hover:bg-black/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#800080]"
+          >
+            <XMarkIcon className="h-4 w-4" />
+          </button>
+        </div>
+      )}
+
+      {/* Stats Cards (interactive status filters) */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
-        <div className="rounded-2xl border border-[#d9def1] bg-[#eaf0ff] p-4 md:p-6 shadow-sm">
+        <button
+          type="button"
+          onClick={() => setStatusFilter("all")}
+          aria-pressed={statusFilter === "all"}
+          className={`rounded-2xl border border-[#d9def1] bg-[#eaf0ff] p-4 md:p-6 text-left shadow-sm transition hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#800080] ${
+            statusFilter === "all" ? "ring-2 ring-[#800080]" : ""
+          }`}
+        >
           <div className="flex items-center justify-between">
             <div>
               <p className="text-xs md:text-sm font-medium text-[#800080]">
@@ -248,9 +289,16 @@ const MyLeaveRequests = () => {
             </div>
             <CalendarIcon className="h-6 w-6 md:h-8 md:w-8 text-[#800080]" />
           </div>
-        </div>
+        </button>
 
-        <div className="rounded-2xl border border-[#ede3b2] bg-[#f8f1c9] p-4 md:p-6 shadow-sm">
+        <button
+          type="button"
+          onClick={() => setStatusFilter(statusFilter === "pending" ? "all" : "pending")}
+          aria-pressed={statusFilter === "pending"}
+          className={`rounded-2xl border border-[#ede3b2] bg-[#f8f1c9] p-4 md:p-6 text-left shadow-sm transition hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#800080] ${
+            statusFilter === "pending" ? "ring-2 ring-yellow-600" : ""
+          }`}
+        >
           <div className="flex items-center justify-between">
             <div>
               <p className="text-xs md:text-sm font-medium text-yellow-700">
@@ -262,9 +310,16 @@ const MyLeaveRequests = () => {
             </div>
             <ClockIcon className="h-6 w-6 md:h-8 md:w-8 text-yellow-500" />
           </div>
-        </div>
+        </button>
 
-        <div className="rounded-2xl border border-[#cfe8d6] bg-[#dff1e4] p-4 md:p-6 shadow-sm">
+        <button
+          type="button"
+          onClick={() => setStatusFilter(statusFilter === "approved" ? "all" : "approved")}
+          aria-pressed={statusFilter === "approved"}
+          className={`rounded-2xl border border-[#cfe8d6] bg-[#dff1e4] p-4 md:p-6 text-left shadow-sm transition hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#800080] ${
+            statusFilter === "approved" ? "ring-2 ring-green-600" : ""
+          }`}
+        >
           <div className="flex items-center justify-between">
             <div>
               <p className="text-xs md:text-sm font-medium text-green-700">
@@ -276,9 +331,16 @@ const MyLeaveRequests = () => {
             </div>
             <CheckCircleIcon className="h-6 w-6 md:h-8 md:w-8 text-green-500" />
           </div>
-        </div>
+        </button>
 
-        <div className="rounded-2xl border border-[#f0d5d8] bg-[#fae6e7] p-4 md:p-6 shadow-sm">
+        <button
+          type="button"
+          onClick={() => setStatusFilter(statusFilter === "rejected" ? "all" : "rejected")}
+          aria-pressed={statusFilter === "rejected"}
+          className={`rounded-2xl border border-[#f0d5d8] bg-[#fae6e7] p-4 md:p-6 text-left shadow-sm transition hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#800080] ${
+            statusFilter === "rejected" ? "ring-2 ring-red-600" : ""
+          }`}
+        >
           <div className="flex items-center justify-between">
             <div>
               <p className="text-xs md:text-sm font-medium text-red-700">
@@ -290,40 +352,78 @@ const MyLeaveRequests = () => {
             </div>
             <XCircleIcon className="h-6 w-6 md:h-8 md:w-8 text-red-500" />
           </div>
-        </div>
+        </button>
       </div>
 
       {/* Leave Requests Section */}
       <div className="overflow-hidden rounded-2xl border border-[#e6cce6] bg-white shadow-sm">
-        <div className="border-b border-[#eee5ef] bg-[#faf5fb] px-4 md:px-6 py-3 md:py-4">
+        <div className="flex items-center justify-between border-b border-[#eee5ef] bg-[#faf5fb] px-4 md:px-6 py-3 md:py-4">
           <h2 className="text-base md:text-lg font-semibold text-gray-800">
             Leave Request History
+            {statusFilter !== "all" && (
+              <span className="ml-2 text-xs font-normal text-gray-500">
+                ({statusFilter})
+              </span>
+            )}
           </h2>
+          {statusFilter !== "all" && (
+            <button
+              type="button"
+              onClick={() => setStatusFilter("all")}
+              className="text-xs font-medium text-[#800080] hover:text-[#660066] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#800080] rounded"
+            >
+              Show all
+            </button>
+          )}
         </div>
 
-        {leaveRequests.length === 0 ? (
+        {filteredRequests.length === 0 ? (
           <div className="py-8 md:py-12 text-center">
             <CalendarIcon className="mx-auto mb-3 md:mb-4 h-10 w-10 md:h-12 md:w-12 text-[#caa5cf]" />
             <p className="text-sm md:text-base text-gray-500">
-              No leave requests found
+              {leaveRequests.length === 0
+                ? "No leave requests found"
+                : `No ${statusFilter} leave requests found`}
             </p>
-            <button
-              onClick={() => setShowModal(true)}
-              className="mt-3 md:mt-4 font-medium text-[#800080] hover:text-[#660066] text-sm md:text-base"
-            >
-              Create your first leave request
-            </button>
+            {leaveRequests.length === 0 ? (
+              <button
+                type="button"
+                onClick={() => setShowModal(true)}
+                className="mt-3 md:mt-4 font-medium text-[#800080] hover:text-[#660066] text-sm md:text-base"
+              >
+                Create your first leave request
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setStatusFilter("all")}
+                className="mt-3 md:mt-4 font-medium text-[#800080] hover:text-[#660066] text-sm md:text-base"
+              >
+                Show all requests
+              </button>
+            )}
           </div>
         ) : (
           <>
             {/* Mobile view - Card layout */}
             <div className="block md:hidden divide-y divide-[#f1e7f2]">
-              {leaveRequests.map((request) => (
+              {filteredRequests.map((request) => (
                 <div
                   key={request.id}
                   className="p-4 hover:bg-[#fcf8fc] transition-colors"
                 >
-                  <div onClick={() => handleViewDetails(request)}>
+                  <div
+                    role="button"
+                    tabIndex={0}
+                    onClick={() => handleViewDetails(request)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        handleViewDetails(request);
+                      }
+                    }}
+                    className="cursor-pointer rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#800080]"
+                  >
                     {/* Header with Leave Type, Pay Type (if approved), and Status */}
                     <div className="flex items-start justify-between mb-3">
                       <div className="flex items-center flex-wrap gap-1">
@@ -411,25 +511,29 @@ const MyLeaveRequests = () => {
                   {/* Action Buttons - Outside the clickable area */}
                   <div className="flex justify-end space-x-2 pt-2 border-t border-[#f1e7f2] mt-2">
                     <button
+                      type="button"
                       onClick={(e) => {
                         e.stopPropagation();
                         handleViewDetails(request);
                       }}
-                      className="p-2 text-blue-600 hover:text-blue-800 hover:bg-blue-50 rounded-lg transition"
+                      className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center p-2 text-blue-600 hover:text-blue-800 hover:bg-blue-50 rounded-lg transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#800080]"
                       title="View Details"
+                      aria-label={`View details for ${request.leave_type}`}
                     >
-                      <EyeIcon className="h-4 w-4" />
+                      <EyeIcon className="h-5 w-5" />
                     </button>
                     {isEditable(request.status) && (
                       <button
+                        type="button"
                         onClick={(e) => {
                           e.stopPropagation();
                           handleEdit(request);
                         }}
-                        className="p-2 text-green-600 hover:text-green-800 hover:bg-green-50 rounded-lg transition"
+                        className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center p-2 text-green-600 hover:text-green-800 hover:bg-green-50 rounded-lg transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#800080]"
                         title="Edit Request"
+                        aria-label={`Edit ${request.leave_type} request`}
                       >
-                        <PencilIcon className="h-4 w-4" />
+                        <PencilIcon className="h-5 w-5" />
                       </button>
                     )}
                   </div>
@@ -461,11 +565,18 @@ const MyLeaveRequests = () => {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#f1e7f2] bg-white">
-                  {leaveRequests.map((request) => (
+                  {filteredRequests.map((request) => (
                     <tr
                       key={request.id}
-                      className="transition hover:bg-[#fcf8fc] cursor-pointer group"
+                      tabIndex={0}
+                      className="transition hover:bg-[#fcf8fc] cursor-pointer group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#800080]"
                       onClick={() => handleViewDetails(request)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter" || e.key === " ") {
+                          e.preventDefault();
+                          handleViewDetails(request);
+                        }
+                      }}
                     >
                       {/* Leave Details - Combined Type + Reason */}
                       <td className="px-4 py-4">
@@ -576,23 +687,27 @@ const MyLeaveRequests = () => {
                       {/* Actions */}
                       <td className="px-4 py-4 text-right whitespace-nowrap">
                         <button
+                          type="button"
                           onClick={(e) => {
                             e.stopPropagation();
                             handleViewDetails(request);
                           }}
-                          className="p-1.5 text-blue-600 hover:text-blue-800 hover:bg-blue-50 rounded-lg transition mx-0.5"
+                          className="p-1.5 text-blue-600 hover:text-blue-800 hover:bg-blue-50 rounded-lg transition mx-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#800080]"
                           title="View Details"
+                          aria-label={`View details for ${request.leave_type}`}
                         >
                           <EyeIcon className="h-4 w-4" />
                         </button>
                         {isEditable(request.status) && (
                           <button
+                            type="button"
                             onClick={(e) => {
                               e.stopPropagation();
                               handleEdit(request);
                             }}
-                            className="p-1.5 text-green-600 hover:text-green-800 hover:bg-green-50 rounded-lg transition mx-0.5"
+                            className="p-1.5 text-green-600 hover:text-green-800 hover:bg-green-50 rounded-lg transition mx-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#800080]"
                             title="Edit Request"
+                            aria-label={`Edit ${request.leave_type} request`}
                           >
                             <PencilIcon className="h-4 w-4" />
                           </button>
@@ -629,20 +744,14 @@ const MyLeaveRequests = () => {
       />
 
       {/* Details Modal for Mobile/Desktop View */}
-      {showDetailsModal && selectedRequest && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm">
-          <div className="w-full max-w-lg rounded-2xl border border-[#e6cce6] bg-white p-6 shadow-2xl">
-            <div className="mb-4 flex items-center justify-between">
-              <h3 className="text-lg font-bold text-gray-800">
-                Leave Request Details
-              </h3>
-              <button
-                onClick={() => setShowDetailsModal(false)}
-                className="text-gray-500 transition hover:text-[#800080]"
-              >
-                <XMarkIcon className="h-6 w-6" />
-              </button>
-            </div>
+      <Modal
+        isOpen={showDetailsModal && !!selectedRequest}
+        onClose={() => setShowDetailsModal(false)}
+        title="Leave Request Details"
+        size="lg"
+      >
+        {selectedRequest && (
+          <div className="p-6">
 
             <div className="space-y-4">
               <div className="grid grid-cols-2 gap-3 text-sm">
@@ -899,15 +1008,16 @@ const MyLeaveRequests = () => {
                 </button>
               )}
               <button
+                type="button"
                 onClick={() => setShowDetailsModal(false)}
-                className="rounded-lg bg-[#800080] px-4 py-2 text-white transition hover:bg-[#660066]"
+                className="rounded-lg bg-[#800080] px-4 py-2 text-white transition hover:bg-[#660066] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#800080] focus-visible:ring-offset-1"
               >
                 Close
               </button>
             </div>
           </div>
-        </div>
-      )}
+        )}
+      </Modal>
     </div>
   );
 };

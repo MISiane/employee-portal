@@ -136,18 +136,18 @@
   animation: slideUp 0.3s ease-out;
 }
 
-/* Bounce animation for cake */
-@keyframes bounce {
+/* Smooth float/bob animation for cake */
+@keyframes float-bob {
   0%, 100% {
     transform: translateY(0);
   }
   50% {
-    transform: translateY(-10px);
+    transform: translateY(-6px);
   }
 }
 
-.animate-bounce {
-  animation: bounce 1s ease-in-out infinite;
+.animate-float-bob {
+  animation: float-bob 2.4s ease-out infinite;
 }
 
 /* Floating animations for confetti */

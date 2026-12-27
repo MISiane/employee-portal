@@ -74,13 +74,13 @@ const HighFiveButton = ({ employeeId, employeeName, onHighFiveSuccess }) => {
         <div className="animate-spin rounded-full h-3 w-3 border-b-2 border-white"></div>
       ) : hasHighFived ? (
         <>
-          <span>👏</span>
+          <span>Ã°Å¸â€˜Â</span>
           <span>sent!</span>
         </>
       ) : (
         <>
           <span>Send a</span>
-          <span>👏</span>
+          <span>Ã°Å¸â€˜Â</span>
         </>
       )}
     </button>
@@ -129,13 +129,13 @@ const LeaderboardModal = ({ isOpen, onClose }) => {
       
       if (position === 1) {
         medal = 1;
-        medalIcon = '👑';
+        medalIcon = 'Ã°Å¸â€˜â€˜';
       } else if (position === 2) {
         medal = 2;
-        medalIcon = '🥈';
+        medalIcon = 'Ã°Å¸Â¥Ë†';
       } else if (position === 3) {
         medal = 3;
-        medalIcon = '🥉';
+        medalIcon = 'Ã°Å¸Â¥â€°';
       }
       
       return {
@@ -157,11 +157,11 @@ const LeaderboardModal = ({ isOpen, onClose }) => {
         <div className="bg-gradient-to-r from-purple-600 to-pink-600 p-4 text-white">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <span className="text-2xl">🏆</span>
+              <span className="text-2xl">Ã°Å¸Ââ€ </span>
               <h3 className="text-xl font-bold">Leaderboard</h3>
             </div>
             <button onClick={onClose} className="text-white/80 hover:text-white text-2xl leading-none">
-              ×
+              Ãƒâ€”
             </button>
           </div>
           <p className="text-white/80 text-sm mt-1">
@@ -176,7 +176,7 @@ const LeaderboardModal = ({ isOpen, onClose }) => {
             </div>
           ) : rankedLeaderboard.length === 0 ? (
             <div className="text-center py-8 text-gray-500">
-              <span className="text-4xl mb-2 block">✋</span>
+              <span className="text-4xl mb-2 block">Ã¢Å“â€¹</span>
               <p>No props given yet</p>
               <p className="text-sm mt-1">Be the first to give a props to a colleague!</p>
             </div>
@@ -204,7 +204,7 @@ const LeaderboardModal = ({ isOpen, onClose }) => {
                         )}
                       </div>
                       {person.avatar_url ? (
-                        <img src={person.avatar_url} className="h-10 w-10 rounded-full object-cover" />
+                        <img loading="lazy" src={person.avatar_url} className="h-10 w-10 rounded-full object-cover" />
                       ) : (
                         <div className={`h-10 w-10 rounded-full bg-gradient-to-r ${medalBg} flex items-center justify-center`}>
                           <span className="text-sm font-bold text-gray-700">
@@ -214,16 +214,16 @@ const LeaderboardModal = ({ isOpen, onClose }) => {
                       )}
                       <div>
                         <p className="font-semibold text-gray-800">{person.first_name} {person.last_name}</p>
-                        <p className="text-xs text-gray-500">{person.department} • {person.position}</p>
+                        <p className="text-xs text-gray-500">{person.department} Ã¢â‚¬Â¢ {person.position}</p>
                         {person.hire_date && (
                           <p className="text-xs text-gray-400 mt-0.5">
-                            📅 Joined {new Date(person.hire_date).toLocaleDateString('en-US', { year: 'numeric', month: 'short' })}
+                            Ã°Å¸â€œâ€¦ Joined {new Date(person.hire_date).toLocaleDateString('en-US', { year: 'numeric', month: 'short' })}
                           </p>
                         )}
                       </div>
                     </div>
                     <div className="flex items-center gap-1 bg-white/50 rounded-full px-3 py-1">
-                      <span className="text-purple-500">✋</span>
+                      <span className="text-purple-500">Ã¢Å“â€¹</span>
                       <span className="font-bold text-gray-700">{person.high_five_count}</span>
                     </div>
                   </div>
@@ -235,9 +235,9 @@ const LeaderboardModal = ({ isOpen, onClose }) => {
         
         <div className="p-4 border-t bg-gray-50">
           <p className="text-xs text-center text-gray-500">
-            ✨ Each props is unique. You can only give someone once!<br />
+            Ã¢Å“Â¨ Each props is unique. You can only give someone once!<br />
             {rankedLeaderboard.length > 0 && rankedLeaderboard[0]?.high_five_count === rankedLeaderboard[1]?.high_five_count && (
-              <span className="text-purple-500">🏆 Ties broken by hire date (tenure)</span>
+              <span className="text-purple-500">Ã°Å¸Ââ€  Ties broken by hire date (tenure)</span>
             )}
           </p>
         </div>
@@ -497,15 +497,15 @@ const getTodayAnniversariesFromData = (employeesList) => {
 
   const getDepartmentIcon = (department) => {
     const icons = {
-      IT: "💻",
-      HR: "🤝",
-      Sales: "📈",
-      Marketing: "📢",
-      Finance: "💰",
-      Operations: "⚙️",
-      Admin: "📋",
-      Frontoffice: "🏨",
-      Default: "👥",
+      IT: "Ã°Å¸â€™Â»",
+      HR: "Ã°Å¸Â¤Â",
+      Sales: "Ã°Å¸â€œË†",
+      Marketing: "Ã°Å¸â€œÂ¢",
+      Finance: "Ã°Å¸â€™Â°",
+      Operations: "Ã¢Å¡â„¢Ã¯Â¸Â",
+      Admin: "Ã°Å¸â€œâ€¹",
+      Frontoffice: "Ã°Å¸ÂÂ¨",
+      Default: "Ã°Å¸â€˜Â¥",
     };
     return icons[department] || icons.Default;
   };
@@ -555,7 +555,7 @@ const getTodayAnniversariesFromData = (employeesList) => {
       // 10+ years
       return {
         title: "Cornerstone",
-        emoji: "💎",
+        emoji: "Ã°Å¸â€™Å½",
         color: "from-yellow-400 to-amber-600",
         bgColor: "bg-gradient-to-r from-yellow-100 to-amber-100",
         textColor: "text-amber-700",
@@ -565,7 +565,7 @@ const getTodayAnniversariesFromData = (employeesList) => {
       // 5-9 years
       return {
         title: "Pillar",
-        emoji: "🏛️",
+        emoji: "Ã°Å¸Ââ€ºÃ¯Â¸Â",
         color: "from-purple-400 to-indigo-600",
         bgColor: "bg-gradient-to-r from-purple-100 to-indigo-100",
         textColor: "text-indigo-700",
@@ -575,9 +575,9 @@ const getTodayAnniversariesFromData = (employeesList) => {
       // 3-4 years
       return {
         title: "Veteran",
-        emoji: "🚀",
-        color: "from-blue-400 to-cyan-600",
-        bgColor: "bg-gradient-to-r from-blue-100 to-cyan-100",
+        emoji: "Ã°Å¸Å¡â‚¬",
+        color: "from-[#800080] to-purple-600",
+        bgColor: "bg-gradient-to-r from-purple-100 to-purple-50",
         textColor: "text-cyan-700",
         description: "Paving the way forward",
       };
@@ -585,7 +585,7 @@ const getTodayAnniversariesFromData = (employeesList) => {
       // 1-2 years
       return {
         title: "Expert",
-        emoji: "⭐",
+        emoji: "Ã¢Â­Â",
         color: "from-green-400 to-emerald-600",
         bgColor: "bg-gradient-to-r from-green-100 to-emerald-100",
         textColor: "text-emerald-700",
@@ -595,7 +595,7 @@ const getTodayAnniversariesFromData = (employeesList) => {
       // 6-11 months
       return {
         title: "Rising Star",
-        emoji: "📈",
+        emoji: "Ã°Å¸â€œË†",
         color: "from-teal-400 to-green-500",
         bgColor: "bg-gradient-to-r from-teal-100 to-green-100",
         textColor: "text-teal-700",
@@ -605,7 +605,7 @@ const getTodayAnniversariesFromData = (employeesList) => {
       // 3-5 months
       return {
         title: "Rookie",
-        emoji: "⚡",
+        emoji: "Ã¢Å¡Â¡",
         color: "from-orange-400 to-yellow-500",
         bgColor: "bg-gradient-to-r from-orange-100 to-yellow-100",
         textColor: "text-orange-700",
@@ -615,7 +615,7 @@ const getTodayAnniversariesFromData = (employeesList) => {
       // Less than 3 months
       return {
         title: "Newbie",
-        emoji: "🌱",
+        emoji: "Ã°Å¸Å’Â±",
         color: "from-gray-400 to-gray-500",
         bgColor: "bg-gradient-to-r from-gray-100 to-gray-100",
         textColor: "text-gray-600",
@@ -643,11 +643,11 @@ const getTop3Rank = (employeeId) => {
   
   // Only top 3 positions get medals
   if (position === 1) {
-    return { rank: 1, icon: '👑', color: 'text-yellow-500', label: 'High-Five Champion!' };
+    return { rank: 1, icon: 'Ã°Å¸â€˜â€˜', color: 'text-yellow-500', label: 'High-Five Champion!' };
   } else if (position === 2) {
-    return { rank: 2, icon: '🥈', color: 'text-gray-400', label: '2nd Place' };
+    return { rank: 2, icon: 'Ã°Å¸Â¥Ë†', color: 'text-gray-400', label: '2nd Place' };
   } else if (position === 3) {
-    return { rank: 3, icon: '🥉', color: 'text-amber-600', label: '3rd Place' };
+    return { rank: 3, icon: 'Ã°Å¸Â¥â€°', color: 'text-amber-600', label: '3rd Place' };
   }
   
   return null;
@@ -672,9 +672,9 @@ const getTop3Rank = (employeeId) => {
             setDepartmentFilter("");
             setSearchTerm("");
           }}
-          className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-xl p-3 text-center hover:scale-105 transition cursor-pointer"
+          className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-xl p-3 text-center hover:scale-105 transition cursor-pointer"
         >
-          <p className="text-2xl font-bold text-blue-600">{stats.total}</p>
+          <p className="text-2xl font-bold text-[#800080]">{stats.total}</p>
           <p className="text-xs text-gray-600">Members</p>
         </div>
       </div>
@@ -683,7 +683,7 @@ const getTop3Rank = (employeeId) => {
 {(todayBirthdaysList.length > 0 || todayAnniversariesList.length > 0) && (
   <div className="bg-gradient-to-r from-green-50 to-emerald-50 rounded-xl p-4 border-2 border-green-200 shadow-md">
     <div className="flex items-center gap-2 mb-3">
-      <span className="text-xl">🎉</span>
+      <span className="text-xl">Ã°Å¸Å½â€°</span>
       <h3 className="font-semibold text-gray-800">Today's Celebrations!</h3>
       <span className="text-xs bg-green-200 text-green-700 px-2 py-0.5 rounded-full animate-pulse">
         Happening Now
@@ -697,7 +697,7 @@ const getTop3Rank = (employeeId) => {
           <div className="flex items-center gap-2 mb-2">
             <CakeIcon className="h-4 w-4 text-pink-500" />
             <span className="text-sm font-medium text-gray-700">
-              Birthdays 🎂
+              Birthdays Ã°Å¸Å½â€š
             </span>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -711,8 +711,7 @@ const getTop3Rank = (employeeId) => {
                 }}
               >
                 {emp.avatar_url ? (
-                  <img
-                    src={emp.avatar_url}
+                  <img loading="lazy" src={emp.avatar_url}
                     className="h-8 w-8 rounded-full object-cover"
                   />
                 ) : (
@@ -727,7 +726,7 @@ const getTop3Rank = (employeeId) => {
                     {emp.first_name} {emp.last_name}
                   </p>
                   <p className="text-xs text-green-600 font-medium">
-                    🎉 Celebrating today! Wish them well 🎉
+                    Ã°Å¸Å½â€° Celebrating today! Wish them well Ã°Å¸Å½â€°
                   </p>
                 </div>
               </div>
@@ -740,9 +739,9 @@ const getTop3Rank = (employeeId) => {
       {todayAnniversariesList.length > 0 && (
         <div>
           <div className="flex items-center gap-2 mb-2">
-            <BuildingOfficeIcon className="h-4 w-4 text-blue-500" />
+            <BuildingOfficeIcon className="h-4 w-4 text-[#800080]" />
             <span className="text-sm font-medium text-gray-700">
-              Work Anniversaries 🏆
+              Work Anniversaries Ã°Å¸Ââ€ 
             </span>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -754,16 +753,15 @@ const getTop3Rank = (employeeId) => {
               return (
                 <div
                   key={`today-anniv-${emp.id}`}
-                  className="flex items-center gap-2 bg-white rounded-lg px-3 py-2 shadow-md hover:shadow-lg transition cursor-pointer border-l-4 border-blue-400"
+                  className="flex items-center gap-2 bg-white rounded-lg px-3 py-2 shadow-md hover:shadow-lg transition cursor-pointer border-l-4 border-purple-400"
                   onClick={() => setSelectedEmployee(emp)}
                 >
                   {emp.avatar_url ? (
-                    <img
-                      src={emp.avatar_url}
+                    <img loading="lazy" src={emp.avatar_url}
                       className="h-8 w-8 rounded-full object-cover"
                     />
                   ) : (
-                    <div className="h-8 w-8 rounded-full bg-gradient-to-r from-blue-400 to-cyan-400 flex items-center justify-center">
+                    <div className="h-8 w-8 rounded-full bg-gradient-to-r from-[#800080] to-purple-500 flex items-center justify-center">
                       <span className="text-xs font-bold text-white">
                         {emp.first_name?.charAt(0)}
                       </span>
@@ -773,8 +771,8 @@ const getTop3Rank = (employeeId) => {
                     <p className="text-sm font-medium">
                       {emp.first_name} {emp.last_name}
                     </p>
-                    <p className="text-xs text-blue-600 font-medium">
-                      🏆 {emp.yearsAtAnniversary} year{emp.yearsAtAnniversary !== 1 ? 's' : ''}! {rank.emoji}
+                    <p className="text-xs text-[#800080] font-medium">
+                      Ã°Å¸Ââ€  {emp.yearsAtAnniversary} year{emp.yearsAtAnniversary !== 1 ? 's' : ''}! {rank.emoji}
                     </p>
                   </div>
                 </div>
@@ -795,7 +793,7 @@ const getTop3Rank = (employeeId) => {
       <div className="flex items-center gap-2 mb-3">
         <SparklesIcon className="h-5 w-5 text-purple-500" />
         <h3 className="font-semibold text-gray-800">
-          Upcoming Celebrations 🎉
+          Upcoming Celebrations Ã°Å¸Å½â€°
         </h3>
         <span className="text-xs text-purple-600 bg-purple-100 px-2 py-0.5 rounded-full">
           {upcomingBirthdays.length + upcomingAnniversaries.length}
@@ -820,8 +818,7 @@ const getTop3Rank = (employeeId) => {
                   onClick={() => setSelectedEmployee(emp)}
                 >
                   {emp.avatar_url ? (
-                    <img
-                      src={emp.avatar_url}
+                    <img loading="lazy" src={emp.avatar_url}
                       className="h-8 w-8 rounded-full object-cover"
                     />
                   ) : (
@@ -836,7 +833,7 @@ const getTop3Rank = (employeeId) => {
                       {emp.first_name} {emp.last_name}
                     </p>
                     <p className="text-xs text-gray-500">
-                      {formatBirthday(emp.date_of_birth)} •{" "}
+                      {formatBirthday(emp.date_of_birth)} Ã¢â‚¬Â¢{" "}
                       {emp.daysUntil} day{emp.daysUntil !== 1 ? "s" : ""}{" "}
                       away
                     </p>
@@ -848,7 +845,7 @@ const getTop3Rank = (employeeId) => {
                   onClick={() => setFilterUpcomingBirthdays(true)}
                   className="text-sm text-pink-600 hover:text-pink-700 flex items-center gap-1 px-3"
                 >
-                  +{upcomingBirthdays.length - 3} more birthdays →
+                  +{upcomingBirthdays.length - 3} more birthdays Ã¢â€ â€™
                 </button>
               )}
             </div>
@@ -859,7 +856,7 @@ const getTop3Rank = (employeeId) => {
         {upcomingAnniversaries.length > 0 && (
           <div>
             <div className="flex items-center gap-2 mb-2">
-              <BuildingOfficeIcon className="h-4 w-4 text-blue-500" />
+              <BuildingOfficeIcon className="h-4 w-4 text-[#800080]" />
               <span className="text-sm font-medium text-gray-700">
                 Work Anniversaries
               </span>
@@ -881,12 +878,11 @@ const getTop3Rank = (employeeId) => {
                     onClick={() => setSelectedEmployee(emp)}
                   >
                     {emp.avatar_url ? (
-                      <img
-                        src={emp.avatar_url}
+                      <img loading="lazy" src={emp.avatar_url}
                         className="h-8 w-8 rounded-full object-cover"
                       />
                     ) : (
-                      <div className="h-8 w-8 rounded-full bg-gradient-to-r from-blue-400 to-cyan-400 flex items-center justify-center">
+                      <div className="h-8 w-8 rounded-full bg-gradient-to-r from-[#800080] to-purple-500 flex items-center justify-center">
                         <span className="text-xs font-bold text-white">
                           {emp.first_name?.charAt(0)}
                         </span>
@@ -897,7 +893,7 @@ const getTop3Rank = (employeeId) => {
                         {emp.first_name} {emp.last_name}
                       </p>
                       <p className="text-xs text-gray-500">
-                        🏆 {yearText} • {rank.title} • {emp.daysUntil} day
+                        Ã°Å¸Ââ€  {yearText} Ã¢â‚¬Â¢ {rank.title} Ã¢â‚¬Â¢ {emp.daysUntil} day
                         {emp.daysUntil !== 1 ? "s" : ""} away
                       </p>
                     </div>
@@ -907,9 +903,9 @@ const getTop3Rank = (employeeId) => {
               {upcomingAnniversaries.length > 3 && (
                 <button
                   onClick={() => setFilterUpcomingAnniversaries(true)}
-                  className="text-sm text-blue-600 hover:text-blue-700 flex items-center gap-1 px-3"
+                  className="text-sm text-[#800080] hover:text-[#660066] flex items-center gap-1 px-3"
                 >
-                  +{upcomingAnniversaries.length - 3} more anniversaries →
+                  +{upcomingAnniversaries.length - 3} more anniversaries Ã¢â€ â€™
                 </button>
               )}
             </div>
@@ -918,9 +914,9 @@ const getTop3Rank = (employeeId) => {
         {/* In the celebrations section, at the bottom */}
 <div className="text-center mt-2">
   <div className="inline-flex items-center gap-1 text-xs text-purple-400 animate-pulse">
-    <span>↓</span>
+    <span>Ã¢â€ â€œ</span>
     <span>scroll for employee list</span>
-    <span>↓</span>
+    <span>Ã¢â€ â€œ</span>
   </div>
 </div>
       </div>
@@ -974,20 +970,20 @@ const getTop3Rank = (employeeId) => {
             onClick={() => setFilterUpcomingBirthdays(false)}
             className="text-pink-600 hover:text-pink-800 text-sm"
           >
-            Clear filter →
+            Clear filter Ã¢â€ â€™
           </button>
         </div>
       )}
       {filterUpcomingAnniversaries && ( // Add this block
-        <div className="flex items-center justify-between bg-blue-50 rounded-lg px-3 py-2">
-          <span className="text-sm text-blue-700">
-            🏆 Showing employees with upcoming work anniversaries
+        <div className="flex items-center justify-between bg-purple-50 rounded-lg px-3 py-2">
+          <span className="text-sm text-[#660066]">
+            Ã°Å¸Ââ€  Showing employees with upcoming work anniversaries
           </span>
           <button
             onClick={() => setFilterUpcomingAnniversaries(false)}
-            className="text-blue-600 hover:text-blue-800 text-sm"
+            className="text-[#800080] hover:text-[#660066] text-sm"
           >
-            Clear filter →
+            Clear filter Ã¢â€ â€™
           </button>
         </div>
       )}
@@ -1014,8 +1010,7 @@ const getTop3Rank = (employeeId) => {
                 {/* Avatar */}
                 <div className="relative">
                   {emp.avatar_url ? (
-                    <img
-                      src={emp.avatar_url}
+                    <img loading="lazy" src={emp.avatar_url}
                       alt={`${emp.first_name} ${emp.last_name}`}
                       className="h-14 w-14 rounded-full object-cover ring-2 ring-purple-200 group-hover:ring-purple-400 transition"
                     />
@@ -1081,7 +1076,7 @@ const getTop3Rank = (employeeId) => {
               )}
               {/* Show anniversary indicator if upcoming */}
               {upcomingAnniversaries.some((a) => a.id === emp.id) && (
-                <div className="mt-2 text-xs text-blue-600 flex items-center gap-1">
+                <div className="mt-2 text-xs text-[#800080] flex items-center gap-1">
                   <BuildingOfficeIcon className="h-3 w-3" />
                   Work anniversary soon!
                   {(() => {
@@ -1092,7 +1087,7 @@ const getTop3Rank = (employeeId) => {
                       anniv && (
                         <span>
                           {anniv.yearsAtAnniversary} year
-                          {anniv.yearsAtAnniversary !== 1 ? "s" : ""} 🏆
+                          {anniv.yearsAtAnniversary !== 1 ? "s" : ""} Ã°Å¸Ââ€ 
                         </span>
                       )
                     );
@@ -1153,8 +1148,7 @@ const getTop3Rank = (employeeId) => {
                   title="View photo"
                   aria-label="View full photo"
                 >
-                  <img
-                    src={selectedEmployee.avatar_url}
+                  <img loading="lazy" src={selectedEmployee.avatar_url}
                     alt=""
                     className="h-28 w-28 rounded-full mx-auto ring-4 ring-white object-cover cursor-zoom-in"
                   />
@@ -1197,7 +1191,7 @@ const getTop3Rank = (employeeId) => {
                   className="flex items-center gap-1 px-3 py-1.5 bg-white/20 rounded-full text-sm hover:bg-white/30 transition cursor-pointer group"
                   title="View leaderboard"
                 >
-                  <span>👏</span>
+                  <span>Ã°Å¸â€˜Â</span>
                   <span className="font-semibold">{selectedEmployee.high_five_count || 0}</span>
                 </button>
                 <HighFiveButton
@@ -1257,7 +1251,7 @@ const getTop3Rank = (employeeId) => {
               {/* Celebration alerts */}
               {upcomingBirthdays.some((b) => b.id === selectedEmployee.id) && (
                 <div className="bg-pink-50 rounded-lg p-3 text-center">
-                  <p className="text-pink-600 font-medium text-sm">🎂 Birthday coming up soon!</p>
+                  <p className="text-pink-600 font-medium text-sm">Ã°Å¸Å½â€š Birthday coming up soon!</p>
                 </div>
               )}
 
@@ -1265,9 +1259,9 @@ const getTop3Rank = (employeeId) => {
                 (() => {
                   const anniv = upcomingAnniversaries.find((a) => a.id === selectedEmployee.id);
                   return (
-                    <div className="bg-blue-50 rounded-lg p-3 text-center">
-                      <p className="text-blue-600 font-medium text-sm">
-                        🏆 Work anniversary soon! {anniv.yearsAtAnniversary} year
+                    <div className="bg-purple-50 rounded-lg p-3 text-center">
+                      <p className="text-[#800080] font-medium text-sm">
+                        Ã°Å¸Ââ€  Work anniversary soon! {anniv.yearsAtAnniversary} year
                         {anniv.yearsAtAnniversary !== 1 ? "s" : ""} with us!
                       </p>
                     </div>
@@ -1284,8 +1278,7 @@ const getTop3Rank = (employeeId) => {
           className="fixed inset-0 z-[60] flex items-center justify-center bg-black/85 p-4"
           onClick={() => setPhotoOpen(false)}
         >
-          <img
-            src={selectedEmployee.avatar_url}
+          <img loading="lazy" src={selectedEmployee.avatar_url}
             alt={`${selectedEmployee.first_name} ${selectedEmployee.last_name}`}
             className="max-h-full max-w-full rounded-xl object-contain"
           />

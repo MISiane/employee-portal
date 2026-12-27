@@ -170,17 +170,17 @@ const CompanyPolicies = () => {
   return (
     <div className="max-w-6xl mx-auto space-y-4 sm:space-y-6 px-3 sm:px-0">
       {/* Header - Responsive */}
-      <div className="bg-gradient-to-r from-blue-600 to-blue-700 rounded-xl sm:rounded-2xl p-4 sm:p-6 text-white shadow-md">
+      <div className="bg-gradient-to-r from-[#800080] to-[#660066] rounded-xl sm:rounded-2xl p-4 sm:p-6 text-white shadow-md">
         <div className="flex items-center justify-between flex-wrap gap-3">
           <div>
             <div className="flex items-center space-x-2 sm:space-x-3 mb-1 sm:mb-2">
               <ShieldCheckIcon className="h-6 w-6 sm:h-8 sm:w-8" />
               <h1 className="text-xl sm:text-2xl font-bold">Employee Handbook</h1>
             </div>
-            <p className="text-blue-100 text-xs sm:text-sm">
+            <p className="text-purple-100 text-xs sm:text-sm">
               Our commitment to excellence, integrity, and professionalism
             </p>
-            <p className="text-blue-200 text-xs mt-1 sm:mt-2">
+            <p className="text-purple-200 text-xs mt-1 sm:mt-2">
               📄 3 sections
             </p>
           </div>
@@ -326,7 +326,7 @@ const CompanyPolicies = () => {
             {/* Modal Header */}
             <div className="flex items-center justify-between p-4 border-b border-gray-200">
               <div className="flex items-center space-x-3">
-                <DocumentTextIcon className="h-6 w-6 text-blue-600" />
+                <DocumentTextIcon className="h-6 w-6 text-[#800080]" />
                 <h3 className="text-lg font-semibold text-gray-800 truncate max-w-[200px] sm:max-w-md">
                   {currentPdfTitle}
                 </h3>
@@ -334,7 +334,7 @@ const CompanyPolicies = () => {
               <div className="flex items-center space-x-2">
                 <button
                   onClick={() => handleDownloadPDF(currentPdf)}
-                  className="p-2 text-gray-500 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition"
+                  className="p-2 text-gray-500 hover:text-[#800080] hover:bg-purple-50 rounded-lg transition"
                   title="Download PDF"
                 >
                   <DocumentArrowDownIcon className="h-5 w-5" />
@@ -366,13 +366,13 @@ const CompanyPolicies = () => {
               <div className="flex space-x-2 w-full sm:w-auto">
                 <button
                   onClick={() => window.open(currentPdf, '_blank')}
-                  className="flex-1 sm:flex-none px-3 py-1.5 text-sm text-blue-600 hover:text-blue-700 hover:bg-blue-50 rounded-lg transition"
+                  className="flex-1 sm:flex-none px-3 py-1.5 text-sm text-[#800080] hover:text-[#660066] hover:bg-purple-50 rounded-lg transition"
                 >
                   Open in New Tab
                 </button>
                 <button
                   onClick={() => handleDownloadPDF(currentPdf)}
-                  className={`flex-1 sm:flex-none px-3 py-1.5 text-sm bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition`}
+                  className={`flex-1 sm:flex-none px-3 py-1.5 text-sm bg-[#800080] text-white rounded-lg hover:bg-[#660066] transition`}
                 >
                   Download
                 </button>

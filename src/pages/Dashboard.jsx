@@ -17,9 +17,12 @@ import {
   LightBulbIcon,
   InboxIcon,
   KeyIcon,
+  ClipboardDocumentIcon,
+  CheckIcon,
 } from '@heroicons/react/24/outline';
 import api from '../api/config';
 import { getLatestAnnouncements } from '../api/announcements';
+import { resetEmployeePassword } from '../api/employees';
 import { previewHtml } from '../utils/sanitize';
 import { CARD, CARD_TINT, CARD_HOVER } from '../components/Dashboard/cardStyles';
 import { SkeletonCard, SkeletonTiles } from '../components/Dashboard/Skeleton';
@@ -27,6 +30,9 @@ import EmptyState from '../components/Dashboard/EmptyState';
 import RefreshButton from '../components/Dashboard/RefreshButton';
 import { PersonAvatar } from '../components/Dashboard/CelebrationBanner';
 import useAutoRefresh from '../hooks/useAutoRefresh';
+import Modal from '../components/Common/Modal';
+import ConfirmModal from '../components/Common/ConfirmModal';
+import CredentialCard from '../components/Employees/CredentialCard';
 
 // "2 d ago" style time; falls back to a short date for older items
 const timeAgo = (value) => {
@@ -83,9 +89,10 @@ const Chips = ({ options, value, onChange }) => (
   <div className="flex flex-wrap gap-1.5">
     {options.map((o) => (
       <button
+        type="button"
         key={o.key}
         onClick={() => onChange(o.key)}
-        className={`rounded-full px-2.5 py-1 text-xs font-medium transition ${
+        className={`rounded-full px-2.5 py-1 text-xs font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#800080] ${
           value === o.key
             ? 'bg-[#800080] text-white'
             : 'bg-[#f5e6f7] text-[#800080] hover:bg-[#ecd3ee]'
@@ -110,8 +117,9 @@ const CardHeader = ({ icon: Icon, title, count, onViewAll }) => (
     </h2>
     {onViewAll && (
       <button
+        type="button"
         onClick={onViewAll}
-        className="flex items-center text-sm font-medium text-[#800080] hover:text-[#660066]"
+        className="flex items-center rounded text-sm font-medium text-[#800080] hover:text-[#660066] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#800080]"
       >
         View all <ChevronRightIcon className="ml-1 h-4 w-4" />
       </button>
@@ -132,6 +140,12 @@ const Dashboard = () => {
   const [celebrations, setCelebrations] = useState([]);
   const [activityFilter, setActivityFilter] = useState('all');
   const [celebrationFilter, setCelebrationFilter] = useState('all');
+  const [resetConfirmTarget, setResetConfirmTarget] = useState(null);
+  const [resettingPassword, setResettingPassword] = useState(false);
+  const [resetError, setResetError] = useState('');
+  const [resetPasswordData, setResetPasswordData] = useState(null);
+  const [copied, setCopied] = useState(false);
+  const [cardInfo, setCardInfo] = useState(null);
 
   const load = async ({ silent = false } = {}) => {
     if (!silent) setLoading(true);
@@ -163,6 +177,38 @@ const Dashboard = () => {
   };
 
   const { refreshing, lastUpdated, refresh } = useAutoRefresh(load);
+
+  const handleConfirmResetPassword = async () => {
+    if (!resetConfirmTarget) return;
+    setResettingPassword(true);
+    setResetError('');
+    try {
+      const response = await resetEmployeePassword(resetConfirmTarget.empId);
+      if (response.success) {
+        setResetPasswordData({
+          password: response.temporary_password,
+          employeeName: response.employee_name || resetConfirmTarget.name,
+          employeeEmail: response.employee_email || resetConfirmTarget.email,
+          department: resetConfirmTarget.department,
+          employeeCode: resetConfirmTarget.employee_code,
+        });
+        setResetConfirmTarget(null);
+        load({ silent: true });
+      }
+    } catch (error) {
+      setResetError(error.response?.data?.error || 'Failed to reset password. Please try again.');
+      setResetConfirmTarget(null);
+    } finally {
+      setResettingPassword(false);
+    }
+  };
+
+  const handleCopyPassword = () => {
+    if (!resetPasswordData?.password) return;
+    navigator.clipboard.writeText(resetPasswordData.password);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
 
   const pendingCount = summary?.pendingApprovals ?? 0;
   const onLeave = summary?.onLeaveToday || [];
@@ -217,7 +263,11 @@ const Dashboard = () => {
   };
 
   const Tile = ({ label, value, hint, icon: Icon, tone, warn, onClick }) => (
-    <button onClick={onClick} className={`${CARD} ${CARD_HOVER} !p-4 text-left`}>
+    <button
+      type="button"
+      onClick={onClick}
+      className={`${CARD} ${CARD_HOVER} !p-4 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#800080] focus-visible:ring-offset-2`}
+    >
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
           <p className="text-xs font-medium uppercase tracking-wide text-gray-500">{label}</p>
@@ -353,28 +403,50 @@ const Dashboard = () => {
               {resetRequests.length > 0 && (
                 <div className={CARD}>
                   <CardHeader icon={KeyIcon} title="Password Resets" count={resetRequests.length} />
+                  {resetError && (
+                    <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
+                      {resetError}
+                    </div>
+                  )}
                   <div className="space-y-1">
                     {resetRequests.map((r) => (
                       <div
                         key={r.id}
-                        className="flex cursor-pointer items-center justify-between gap-3 rounded-lg p-2.5 transition hover:bg-[#f9f1fa]"
-                        onClick={() =>
-                          navigate(`/employees?search=${encodeURIComponent(r.employee_code || fullName(r))}`)
-                        }
+                        className="flex items-center justify-between gap-2 rounded-lg p-1.5 transition hover:bg-[#f9f1fa]"
                       >
-                        <div className="min-w-0">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            navigate(`/employees?search=${encodeURIComponent(r.employee_code || fullName(r))}`)
+                          }
+                          className="min-w-0 flex-1 rounded-lg p-1 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#800080]"
+                        >
                           <p className="truncate font-medium text-gray-800">{fullName(r) || 'Employee'}</p>
                           <p className="truncate text-sm text-gray-500">
                             {[r.employee_code, r.department].filter(Boolean).join(' · ') || 'Asked for a new password'}
+                            {' · '}
+                            <span className="text-xs text-gray-400">{timeAgo(r.created_at)}</span>
                           </p>
-                        </div>
-                        <span className="flex-shrink-0 text-xs text-gray-400">{timeAgo(r.created_at)}</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setResetError('');
+                            setResetConfirmTarget({
+                              empId: r.employee_id ?? r.user_id ?? r.id,
+                              name: fullName(r) || 'Employee',
+                              email: r.email || '',
+                              department: r.department,
+                              employee_code: r.employee_code,
+                            });
+                          }}
+                          className="flex-shrink-0 rounded-lg bg-[#800080] px-2.5 py-1.5 text-xs font-medium text-white transition hover:bg-[#660066] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#800080] focus-visible:ring-offset-1"
+                        >
+                          Reset password
+                        </button>
                       </div>
                     ))}
                   </div>
-                  <p className="mt-2 px-2.5 text-xs text-gray-400">
-                    Tap a name, then use the employee's menu → Reset password.
-                  </p>
                 </div>
               )}
 
@@ -388,9 +460,10 @@ const Dashboard = () => {
                 {pendingList.length > 0 ? (
                   <div className="space-y-1">
                     {pendingList.map((request) => (
-                      <div
+                      <button
+                        type="button"
                         key={request.id}
-                        className="flex cursor-pointer items-center justify-between gap-3 rounded-lg p-2.5 transition hover:bg-[#f9f1fa]"
+                        className="flex w-full cursor-pointer items-center justify-between gap-3 rounded-lg p-2.5 text-left transition hover:bg-[#f9f1fa] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#800080]"
                         onClick={() =>
                           navigate(`/leave-requests?status=pending&search=${encodeURIComponent(fullName(request))}`)
                         }
@@ -405,7 +478,7 @@ const Dashboard = () => {
                           </p>
                         </div>
                         <span className="flex-shrink-0 text-xs text-gray-400">{timeAgo(request.created_at)}</span>
-                      </div>
+                      </button>
                     ))}
                     {pendingCount > pendingList.length && (
                       <p className="px-2.5 pt-1 text-xs text-gray-400">
@@ -472,10 +545,11 @@ const Dashboard = () => {
                 <div className="mt-3 space-y-1">
                   {activities.length > 0 ? (
                     activities.map((a) => (
-                      <div
+                      <button
+                        type="button"
                         key={a.id}
                         onClick={() => navigate(a.to)}
-                        className="flex cursor-pointer items-start gap-3 rounded-xl p-2.5 transition-colors hover:bg-[#f9f1fa]"
+                        className="flex w-full cursor-pointer items-start gap-3 rounded-xl p-2.5 text-left transition-colors hover:bg-[#f9f1fa] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#800080]"
                       >
                         <div className={`${a.iconBg} rounded-lg p-2`}>
                           <a.icon className={`h-4 w-4 ${a.iconColor}`} />
@@ -493,7 +567,7 @@ const Dashboard = () => {
                             {a.status === 'pending_supervisor' ? 'with supervisor' : a.status}
                           </span>
                         )}
-                      </div>
+                      </button>
                     ))
                   ) : (
                     <EmptyState icon={InboxIcon} title="Nothing here yet" hint="New requests and posts will appear here." />
@@ -506,9 +580,10 @@ const Dashboard = () => {
                 <div className="space-y-3">
                   {announcements.length > 0 ? (
                     announcements.map((announcement) => (
-                      <div
+                      <button
+                        type="button"
                         key={announcement.id}
-                        className="cursor-pointer rounded-lg border border-[#ead5ec] bg-white p-3 transition hover:shadow-sm"
+                        className="block w-full cursor-pointer rounded-lg border border-[#ead5ec] bg-white p-3 text-left transition hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#800080]"
                         onClick={() => navigate('/announcements')}
                       >
                         <p className="text-sm font-medium text-gray-800">{announcement.title}</p>
@@ -517,7 +592,7 @@ const Dashboard = () => {
                           dangerouslySetInnerHTML={{ __html: previewHtml(announcement.content, 80) }}
                         />
                         <p className="mt-2 text-xs text-gray-400">{timeAgo(announcement.created_at)}</p>
-                      </div>
+                      </button>
                     ))
                   ) : (
                     <EmptyState icon={MegaphoneIcon} title="No recent announcements" />
@@ -584,12 +659,13 @@ const Dashboard = () => {
                       const clickable = dept.department && dept.department !== 'Unassigned';
                       return (
                         <button
+                          type="button"
                           key={dept.department || `dept-${index}`}
                           disabled={!clickable}
                           onClick={() =>
                             navigate(`/employees?department=${encodeURIComponent(dept.department)}&status=all`)
                           }
-                          className={`block w-full rounded-lg p-2 text-left ${
+                          className={`block w-full rounded-lg p-2 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#800080] ${
                             clickable ? 'transition hover:bg-[#f9f1fa]' : 'cursor-default'
                           }`}
                         >
@@ -617,9 +693,10 @@ const Dashboard = () => {
                 <div className="grid grid-cols-2 gap-2">
                   {quickLinks.map((q) => (
                     <button
+                      type="button"
                       key={q.label}
                       onClick={() => navigate(q.to)}
-                      className="flex items-center gap-2 rounded-xl border border-[#ead5ec] bg-[#faf5fb] px-3 py-2.5 text-left text-sm font-medium text-gray-700 transition hover:border-[#800080] hover:text-[#800080]"
+                      className="flex items-center gap-2 rounded-xl border border-[#ead5ec] bg-[#faf5fb] px-3 py-2.5 text-left text-sm font-medium text-gray-700 transition hover:border-[#800080] hover:text-[#800080] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#800080]"
                     >
                       <q.icon className="h-5 w-5 flex-shrink-0 text-[#800080]" />
                       <span className="leading-tight">{q.label}</span>
@@ -631,6 +708,105 @@ const Dashboard = () => {
           </div>
         </>
       )}
+
+      <ConfirmModal
+        isOpen={!!resetConfirmTarget}
+        onClose={() => !resettingPassword && setResetConfirmTarget(null)}
+        onConfirm={handleConfirmResetPassword}
+        title="Reset Password"
+        message={
+          resetConfirmTarget
+            ? `Reset password for ${resetConfirmTarget.name}? They will need to use the new temporary password to log in.`
+            : ''
+        }
+        confirmText="Reset password"
+        variant="primary"
+        loading={resettingPassword}
+      />
+
+      <Modal
+        isOpen={!!resetPasswordData}
+        onClose={() => setResetPasswordData(null)}
+        title="Password Reset"
+        size="md"
+      >
+        {resetPasswordData && (
+          <div className="p-6">
+            <p className="mb-2 text-sm text-gray-600">
+              New temporary password for <strong>{resetPasswordData.employeeName}</strong>
+              {resetPasswordData.employeeEmail ? ` (${resetPasswordData.employeeEmail})` : ''}:
+            </p>
+
+            <div className="mb-4 flex items-center justify-between rounded-lg bg-yellow-50 p-3">
+              <code className="font-mono text-lg font-bold text-yellow-800">
+                {resetPasswordData.password}
+              </code>
+              <button
+                type="button"
+                onClick={handleCopyPassword}
+                aria-label="Copy temporary password"
+                className="rounded-lg p-1.5 text-yellow-600 transition hover:bg-yellow-100 hover:text-yellow-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#800080]"
+                title="Copy to clipboard"
+              >
+                {copied ? (
+                  <CheckIcon className="h-5 w-5 text-green-600" />
+                ) : (
+                  <ClipboardDocumentIcon className="h-5 w-5" />
+                )}
+              </button>
+            </div>
+
+            <div className="mb-4 rounded-lg border border-amber-200 bg-amber-50 p-3">
+              <p className="text-xs text-amber-800">
+                <strong>Important:</strong> Please save this password now and provide it to the employee.
+                This is the only time it will be displayed. The employee will be prompted to change it on first login.
+              </p>
+            </div>
+
+            <div className="flex space-x-3">
+              <button
+                type="button"
+                onClick={handleCopyPassword}
+                className="flex flex-1 items-center justify-center gap-2 rounded-lg bg-gray-100 px-4 py-2 text-gray-700 transition hover:bg-gray-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#800080]"
+              >
+                <ClipboardDocumentIcon className="h-4 w-4" />
+                {copied ? 'Copied' : 'Copy Password'}
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  setCardInfo({
+                    password: resetPasswordData.password,
+                    employee: {
+                      name: resetPasswordData.employeeName,
+                      email: resetPasswordData.employeeEmail,
+                      department: resetPasswordData.department,
+                      employee_code: resetPasswordData.employeeCode,
+                    },
+                  })
+                }
+                className="flex-1 rounded-lg bg-gray-100 px-4 py-2 text-gray-700 transition hover:bg-gray-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#800080]"
+              >
+                Credential card
+              </button>
+              <button
+                type="button"
+                onClick={() => setResetPasswordData(null)}
+                className="flex-1 rounded-lg bg-[#800080] px-4 py-2 text-white transition hover:bg-[#660066] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#800080] focus-visible:ring-offset-1"
+              >
+                Done
+              </button>
+            </div>
+          </div>
+        )}
+      </Modal>
+
+      <CredentialCard
+        isOpen={!!cardInfo}
+        onClose={() => setCardInfo(null)}
+        employee={cardInfo?.employee}
+        password={cardInfo?.password}
+      />
     </div>
   );
 };

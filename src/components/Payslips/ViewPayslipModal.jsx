@@ -50,11 +50,11 @@ const ViewPayslipModal = ({ isOpen, onClose, payslip }) => {
             <button
               onClick={handleDownload}
               disabled={downloading}
-              className="p-2 text-gray-600 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors disabled:opacity-50"
+              className="p-2 text-gray-600 hover:text-[#800080] hover:bg-purple-50 rounded-lg transition-colors disabled:opacity-50"
               title="Download PDF"
             >
               {downloading ? (
-                <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-blue-600"></div>
+                <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-[#800080]"></div>
               ) : (
                 <DocumentArrowDownIcon className="h-5 w-5" />
               )}
@@ -92,7 +92,7 @@ const ViewPayslipModal = ({ isOpen, onClose, payslip }) => {
           </div>
 
           {/* Salary Rates */}
-          <div className="bg-blue-50 rounded-xl p-4 mb-6">
+          <div className="bg-purple-50 rounded-xl p-4 mb-6">
             <h3 className="font-semibold text-gray-800 mb-3">Salary Rates</h3>
             <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
               <div>
@@ -177,7 +177,7 @@ const ViewPayslipModal = ({ isOpen, onClose, payslip }) => {
                 </div>
                 <div className="flex justify-between pt-2 border-t font-semibold">
                   <span>GROSS SALARY</span>
-                  <span className="text-lg text-blue-600">{formatCurrency(payslip.gross_salary)}</span>
+                  <span className="text-lg text-[#800080]">{formatCurrency(payslip.gross_salary)}</span>
                 </div>
               </div>
             </div>
@@ -256,15 +256,15 @@ const ViewPayslipModal = ({ isOpen, onClose, payslip }) => {
               </div>
             </div>
 
-            <div className="bg-gradient-to-r from-blue-50 to-blue-100 rounded-xl p-4">
+            <div className="bg-gradient-to-r from-purple-50 to-purple-100 rounded-xl p-4">
               <div className="flex justify-between items-center">
                 <div>
-                  <p className="text-sm text-blue-600 font-medium">NET SALARY</p>
-                  <p className="text-2xl font-bold text-blue-700">{formatCurrency(payslip.net_salary)}</p>
+                  <p className="text-sm text-[#800080] font-medium">NET SALARY</p>
+                  <p className="text-2xl font-bold text-[#660066]">{formatCurrency(payslip.net_salary)}</p>
                 </div>
                 <div className="text-right">
-                  <p className="text-xs text-blue-600">Days Present</p>
-                  <p className="font-medium text-blue-700">{formatNumber(payslip.days_present)} days</p>
+                  <p className="text-xs text-[#800080]">Days Present</p>
+                  <p className="font-medium text-[#660066]">{formatNumber(payslip.days_present)} days</p>
                 </div>
               </div>
             </div>

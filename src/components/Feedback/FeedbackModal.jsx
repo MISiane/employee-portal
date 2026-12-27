@@ -13,7 +13,7 @@ const FeedbackModal = ({ isOpen, onClose }) => {
     { id: 'bug', label: 'Bug Report', icon: BugAntIcon, color: 'text-red-600', bg: 'bg-red-50' },
     { id: 'suggestion', label: 'Suggestion', icon: LightBulbIcon, color: 'text-yellow-600', bg: 'bg-yellow-50' },
     { id: 'issue', label: 'System Issue', icon: ExclamationTriangleIcon, color: 'text-orange-600', bg: 'bg-orange-50' },
-    { id: 'question', label: 'Question', icon: QuestionMarkCircleIcon, color: 'text-blue-600', bg: 'bg-blue-50' },
+    { id: 'question', label: 'Question', icon: QuestionMarkCircleIcon, color: 'text-[#800080]', bg: 'bg-purple-50' },
   ];
 
   const handleSubmit = async (e) => {
@@ -124,8 +124,8 @@ const FeedbackModal = ({ isOpen, onClose }) => {
 
             {/* Info Note */}
             <div className="bg-gray-50 rounded-lg p-3 text-xs text-gray-500">
-              <p>📍 Page: {window.location.pathname}</p>
-              <p className="mt-1">⚠️ Your feedback helps us improve the system!</p>
+              <p>ðŸ“ Page: {window.location.pathname}</p>
+              <p className="mt-1">âš ï¸ Your feedback helps us improve the system!</p>
             </div>
 
             {/* Buttons */}

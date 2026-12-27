@@ -42,8 +42,6 @@ const EmployeeDashboard = () => {
   const [loading, setLoading] = useState(true);
   const [currentTime, setCurrentTime] = useState(new Date());
   const [stats, setStats] = useState({
-    daysPresent: 0,
-    daysTarget: 22,
     pendingLeaves: 0,
     nextPayday: "",
     nextPaydayDate: null,
@@ -134,8 +132,6 @@ const EmployeeDashboard = () => {
       }
 
       setStats({
-        daysPresent: 18,
-        daysTarget: 22,
         pendingLeaves: pendingCount,
         nextPaydayDate: nextPayday,
         nextPayday: nextPayday.toLocaleDateString("en-US", {
@@ -194,8 +190,9 @@ const EmployeeDashboard = () => {
 
   const MetricTile = ({ label, value, hint, icon: Icon, tone, onClick, warn }) => (
     <button
+      type="button"
       onClick={onClick}
-      className={`${CARD} ${CARD_HOVER} !p-3 sm:!p-4 text-left`}
+      className={`${CARD} ${CARD_HOVER} !p-3 sm:!p-4 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#800080] focus-visible:ring-offset-2`}
     >
       <div className="flex items-center justify-between gap-2">
         <p className="text-[11px] sm:text-xs font-medium uppercase tracking-wide text-gray-500">
@@ -282,8 +279,9 @@ const EmployeeDashboard = () => {
               </div>
             </div>
             <button
+              type="button"
               onClick={() => navigate("/announcements")}
-              className="text-xs sm:text-sm font-medium text-orange-600 hover:text-orange-700 sm:ml-auto"
+              className="rounded text-xs sm:text-sm font-medium text-orange-600 hover:text-orange-700 sm:ml-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#800080]"
             >
               View All
             </button>
@@ -363,8 +361,9 @@ const EmployeeDashboard = () => {
             </h2>
             <div className="space-y-2 sm:space-y-3">
               <button
+                type="button"
                 onClick={() => navigate("/my-leave-requests")}
-                className="flex w-full items-center justify-between rounded-lg sm:rounded-xl bg-[#f5e6f7] p-2.5 sm:p-3 transition-colors hover:bg-[#edd8ef]"
+                className="flex w-full items-center justify-between rounded-lg sm:rounded-xl bg-[#f5e6f7] p-2.5 sm:p-3 transition-colors hover:bg-[#edd8ef] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#800080]"
               >
                 <div className="flex items-center">
                   <CalendarIcon className="mr-2 sm:mr-3 h-4 w-4 sm:h-5 sm:w-5 text-[#800080]" />
@@ -376,8 +375,9 @@ const EmployeeDashboard = () => {
               </button>
 
               <button
+                type="button"
                 onClick={() => navigate("/my-payslips")}
-                className="flex w-full items-center justify-between rounded-lg sm:rounded-xl bg-[#f5e6f7] p-2.5 sm:p-3 transition-colors hover:bg-[#edd8ef]"
+                className="flex w-full items-center justify-between rounded-lg sm:rounded-xl bg-[#f5e6f7] p-2.5 sm:p-3 transition-colors hover:bg-[#edd8ef] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#800080]"
               >
                 <div className="flex items-center">
                   <DocumentTextIcon className="mr-2 sm:mr-3 h-4 w-4 sm:h-5 sm:w-5 text-[#800080]" />
@@ -389,8 +389,9 @@ const EmployeeDashboard = () => {
               </button>
 
               <button
+                type="button"
                 onClick={() => navigate("/my-profile")}
-                className="flex w-full items-center justify-between rounded-lg sm:rounded-xl bg-[#f5e6f7] p-2.5 sm:p-3 transition-colors hover:bg-[#edd8ef]"
+                className="flex w-full items-center justify-between rounded-lg sm:rounded-xl bg-[#f5e6f7] p-2.5 sm:p-3 transition-colors hover:bg-[#edd8ef] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#800080]"
               >
                 <div className="flex items-center">
                   <UserCircleIcon className="mr-2 sm:mr-3 h-4 w-4 sm:h-5 sm:w-5 text-[#800080]" />
@@ -402,8 +403,9 @@ const EmployeeDashboard = () => {
               </button>
 
               <button
+                type="button"
                 onClick={() => navigate("/announcements")}
-                className="flex w-full items-center justify-between rounded-lg sm:rounded-xl bg-[#f5e6f7] p-2.5 sm:p-3 transition-colors hover:bg-[#edd8ef]"
+                className="flex w-full items-center justify-between rounded-lg sm:rounded-xl bg-[#f5e6f7] p-2.5 sm:p-3 transition-colors hover:bg-[#edd8ef] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#800080]"
               >
                 <div className="flex items-center">
                   <MegaphoneIcon className="mr-2 sm:mr-3 h-4 w-4 sm:h-5 sm:w-5 text-[#800080]" />
@@ -465,10 +467,11 @@ const EmployeeDashboard = () => {
               </p>
             )}
             <button
+              type="button"
               onClick={() =>
                 navigate("/my-leave-requests", { state: { openNew: true } })
               }
-              className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#800080] px-4 py-2 text-sm font-medium text-white transition hover:bg-[#660066]"
+              className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#800080] px-4 py-2 text-sm font-medium text-white transition hover:bg-[#660066] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#800080] focus-visible:ring-offset-2"
             >
               <CalendarIcon className="h-4 w-4" />
               Request leave
@@ -484,8 +487,9 @@ const EmployeeDashboard = () => {
                 Recent Payslips
               </h2>
               <button
+                type="button"
                 onClick={() => navigate("/my-payslips")}
-                className="text-xs sm:text-sm text-[#800080] hover:text-[#660066]"
+                className="rounded text-xs sm:text-sm text-[#800080] hover:text-[#660066] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#800080]"
               >
                 View All →
               </button>
@@ -499,9 +503,10 @@ const EmployeeDashboard = () => {
             ) : (
               <div className="space-y-2 sm:space-y-3">
                 {recentPayslips.map((payslip) => (
-                  <div
+                  <button
+                    type="button"
                     key={payslip.id}
-                    className="cursor-pointer rounded-lg sm:rounded-xl p-2 sm:p-3 transition hover:bg-[#faf5fb]"
+                    className="block w-full cursor-pointer rounded-lg sm:rounded-xl p-2 sm:p-3 text-left transition hover:bg-[#faf5fb] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#800080]"
                     onClick={() => navigate("/my-payslips")}
                   >
                     <div className="flex items-center justify-between">
@@ -516,7 +521,7 @@ const EmployeeDashboard = () => {
                       </div>
                       <DocumentTextIcon className="h-4 w-4 sm:h-5 sm:w-5 text-[#800080]" />
                     </div>
-                  </div>
+                  </button>
                 ))}
               </div>
             )}
@@ -528,8 +533,9 @@ const EmployeeDashboard = () => {
                 Recent Leave Requests
               </h2>
               <button
+                type="button"
                 onClick={() => navigate("/my-leave-requests")}
-                className="text-xs sm:text-sm text-[#800080] hover:text-[#660066]"
+                className="rounded text-xs sm:text-sm text-[#800080] hover:text-[#660066] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#800080]"
               >
                 View All →
               </button>
@@ -593,8 +599,9 @@ const EmployeeDashboard = () => {
                 Latest Announcements
               </h2>
               <button
+                type="button"
                 onClick={() => navigate("/announcements")}
-                className="flex items-center text-xs sm:text-sm text-[#800080] hover:text-[#660066]"
+                className="flex items-center rounded text-xs sm:text-sm text-[#800080] hover:text-[#660066] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#800080]"
               >
                 View All{" "}
                 <ArrowRightIcon className="ml-1 h-3 w-3 sm:h-4 sm:w-4" />
@@ -609,9 +616,10 @@ const EmployeeDashboard = () => {
             ) : (
               <div className="max-h-[400px] sm:max-h-[500px] space-y-3 sm:space-y-4 overflow-y-auto pr-1 sm:pr-2">
                 {announcements.map((announcement) => (
-                  <div
+                  <button
+                    type="button"
                     key={announcement.id}
-                    className="cursor-pointer rounded-lg sm:rounded-xl border-l-4 border-[#800080] bg-white p-3 sm:p-4 transition hover:shadow-sm"
+                    className="block w-full cursor-pointer rounded-lg sm:rounded-xl border-l-4 border-[#800080] bg-white p-3 sm:p-4 text-left transition hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#800080]"
                     onClick={() => navigate("/announcements")}
                   >
                     <p className="text-xs sm:text-sm font-semibold text-gray-800">
@@ -637,7 +645,7 @@ const EmployeeDashboard = () => {
                           </span>
                         )}
                     </div>
-                  </div>
+                  </button>
                 ))}
               </div>
             )}
