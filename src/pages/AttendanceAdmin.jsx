@@ -35,15 +35,15 @@ const AttendanceAdmin = () => {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <div className="bg-gradient-to-r from-blue-50 to-blue-100 rounded-2xl p-6">
+        <div className="bg-gradient-to-r from-purple-50 to-purple-100 rounded-2xl p-6">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm text-blue-600 font-medium">Present Today</p>
-              <p className="text-2xl font-bold text-blue-700 mt-1">
+              <p className="text-sm text-[#800080] font-medium">Present Today</p>
+              <p className="text-2xl font-bold text-[#660066] mt-1">
                 {attendance.filter(a => a.status === 'present').length}
               </p>
             </div>
-            <UserGroupIcon className="h-8 w-8 text-blue-500" />
+            <UserGroupIcon className="h-8 w-8 text-[#800080]" />
           </div>
         </div>
         
@@ -80,7 +80,7 @@ const AttendanceAdmin = () => {
             <input
               type="text"
               placeholder="Search employees..."
-              className="pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#800080]"
             />
           </div>
         </div>
@@ -110,8 +110,8 @@ const AttendanceAdmin = () => {
                 <tr key={record.id} className="hover:bg-gray-50">
                   <td className="px-6 py-4 whitespace-nowrap">
                     <div className="flex items-center">
-                      <div className="h-8 w-8 rounded-full bg-blue-100 flex items-center justify-center">
-                        <span className="text-sm font-medium text-blue-600">
+                      <div className="h-8 w-8 rounded-full bg-purple-100 flex items-center justify-center">
+                        <span className="text-sm font-medium text-[#800080]">
                           {record.name.charAt(0)}
                         </span>
                       </div>

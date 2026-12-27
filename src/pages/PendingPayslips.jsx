@@ -260,9 +260,9 @@ const PendingPayslips = () => {
           <p className="text-sm text-yellow-600">Pending Review</p>
           <p className="text-2xl font-bold text-yellow-700">{pagination.total}</p>
         </div>
-        <div className="bg-blue-50 rounded-xl p-4 border border-blue-200">
-          <p className="text-sm text-blue-600">Current Page</p>
-          <p className="text-2xl font-bold text-blue-700">{payslips.length}</p>
+        <div className="bg-purple-50 rounded-xl p-4 border border-purple-200">
+          <p className="text-sm text-[#800080]">Current Page</p>
+          <p className="text-2xl font-bold text-[#660066]">{payslips.length}</p>
         </div>
         <div className="bg-green-50 rounded-xl p-4 border border-green-200">
           <p className="text-sm text-green-600">Selected</p>
@@ -385,7 +385,7 @@ const PendingPayslips = () => {
                     <td className="px-6 py-4 text-right space-x-2">
                       <button
                         onClick={() => handleView(payslip)}
-                        className="inline-flex items-center px-3 py-1 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm"
+                        className="inline-flex items-center px-3 py-1 bg-[#800080] text-white rounded-lg hover:bg-[#660066] text-sm"
                         title="View Details"
                       >
                         <EyeIcon className="h-4 w-4 mr-1" />

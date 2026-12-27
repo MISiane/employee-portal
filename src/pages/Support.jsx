@@ -40,7 +40,7 @@ const Support = () => {
     { id: 'bug', label: 'Bug Report', icon: BugAntIcon, color: 'text-red-600', bg: 'bg-red-50' },
     { id: 'suggestion', label: 'Suggestion', icon: LightBulbIcon, color: 'text-yellow-600', bg: 'bg-yellow-50' },
     { id: 'issue', label: 'System Issue', icon: ExclamationTriangleIcon, color: 'text-orange-600', bg: 'bg-orange-50' },
-    { id: 'question', label: 'Question', icon: QuestionMarkCircleIcon, color: 'text-blue-600', bg: 'bg-blue-50' },
+    { id: 'question', label: 'Question', icon: QuestionMarkCircleIcon, color: 'text-[#800080]', bg: 'bg-purple-50' },
   ];
 
   useEffect(() => {
@@ -170,7 +170,7 @@ const Support = () => {
                       <details className="group">
                         <summary className="flex items-center justify-between p-4 cursor-pointer hover:bg-gray-50">
                           <span className="font-medium text-gray-800">{faq.question}</span>
-                          <span className="text-gray-400 group-open:rotate-180 transition-transform">▼</span>
+                          <span className="text-gray-400 group-open:rotate-180 transition-transform">â–¼</span>
                         </summary>
                         <div className="p-4 pt-0 text-gray-600 border-t">
                           <p>{faq.answer}</p>
@@ -182,7 +182,7 @@ const Support = () => {
                                   setFaqForm(faq);
                                   setShowFaqModal(true);
                                 }}
-                                className="text-blue-600 hover:text-blue-800 text-sm"
+                                className="text-[#800080] hover:text-[#660066] text-sm"
                               >
                                 <PencilIcon className="h-4 w-4" />
                               </button>
@@ -302,8 +302,8 @@ const Support = () => {
 
                   {/* Info */}
                   <div className="bg-gray-50 rounded-lg p-3 text-xs text-gray-500">
-                    <p>📍 Page: {window.location.pathname}</p>
-                    <p className="mt-1">⚠️ Your feedback helps us improve the system!</p>
+                    <p>ðŸ“ Page: {window.location.pathname}</p>
+                    <p className="mt-1">âš ï¸ Your feedback helps us improve the system!</p>
                   </div>
 
                   {/* Buttons */}

@@ -597,17 +597,17 @@ const handleSaveEdit = async () => {
 
       {/* Stats Cards */}
       <div className="grid grid-cols-1 gap-5 md:grid-cols-4">
-        <div className="rounded-[24px] border border-[#d7d8f0] bg-[#eaf0ff] p-6 shadow-sm">
+        <div className="rounded-[24px] border border-[#e6cce6] bg-purple-50 p-6 shadow-sm">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-blue-600">
+              <p className="text-sm font-medium text-[#800080]">
                 Total Requests
               </p>
-              <p className="mt-1 text-3xl font-bold text-blue-700">
+              <p className="mt-1 text-3xl font-bold text-[#660066]">
                 {stats.total}
               </p>
             </div>
-            <CalendarIcon className="h-8 w-8 text-blue-500" />
+            <CalendarIcon className="h-8 w-8 text-[#800080]" />
           </div>
         </div>
 
@@ -792,8 +792,8 @@ const handleSaveEdit = async () => {
                 >
                   <div className="flex items-start justify-between mb-3">
                     <div className="flex items-center space-x-3">
-                      <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#dbeafe]">
-                        <span className="text-sm font-medium text-blue-600">
+                      <div className="flex h-10 w-10 items-center justify-center rounded-full bg-purple-100">
+                        <span className="text-sm font-medium text-[#800080]">
                           {request.first_name?.charAt(0)}
                           {request.last_name?.charAt(0)}
                         </span>
@@ -888,10 +888,10 @@ const handleSaveEdit = async () => {
                     {/* Show Approval Notes for Approved requests */}
                     {request.status === "approved" &&
                       request.approval_notes && (
-                        <div className="col-span-2 mt-1 rounded-lg bg-blue-50 p-2">
+                        <div className="col-span-2 mt-1 rounded-lg bg-purple-50 p-2">
                           <div className="flex items-start space-x-2">
-                            <ChatBubbleLeftIcon className="mt-0.5 h-3 w-3 text-blue-500" />
-                            <p className="text-xs text-blue-700">
+                            <ChatBubbleLeftIcon className="mt-0.5 h-3 w-3 text-[#800080]" />
+                            <p className="text-xs text-[#660066]">
                               {request.approval_notes}
                             </p>
                           </div>
@@ -912,7 +912,7 @@ const handleSaveEdit = async () => {
                         e.stopPropagation();
                         handleView(request);
                       }}
-                      className="p-2 text-blue-600 hover:text-blue-800 hover:bg-blue-50 rounded-lg transition"
+                      className="p-2 text-[#800080] hover:text-[#660066] hover:bg-purple-50 rounded-lg transition"
                       title="View Details"
                     >
                       <EyeIcon className="h-4 w-4" />
@@ -1044,8 +1044,8 @@ const handleSaveEdit = async () => {
                     >
                       <td className="px-4 lg:px-6 py-4">
                         <div className="flex items-center">
-                          <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#dbeafe]">
-                            <span className="text-sm font-medium text-blue-600">
+                          <div className="flex h-9 w-9 items-center justify-center rounded-full bg-purple-100">
+                            <span className="text-sm font-medium text-[#800080]">
                               {request.first_name?.charAt(0)}
                               {request.last_name?.charAt(0)}
                             </span>
@@ -1126,7 +1126,7 @@ const handleSaveEdit = async () => {
                         {request.approval_notes &&
                           request.status === "approved" && (
                             <div className="flex items-center mt-1">
-                              <ChatBubbleLeftIcon className="h-3 w-3 text-blue-500 mr-1" />
+                              <ChatBubbleLeftIcon className="h-3 w-3 text-[#800080] mr-1" />
                               <span
                                 className="text-xs text-gray-500 truncate max-w-[150px]"
                                 title={request.approval_notes}
@@ -1146,7 +1146,7 @@ const handleSaveEdit = async () => {
                       <td className="px-4 lg:px-6 py-4 text-right whitespace-nowrap">
                         <button
                           onClick={() => handleView(request)}
-                          className="p-1.5 mr-1 text-blue-600 hover:text-blue-800 hover:bg-blue-50 rounded-lg transition"
+                          className="p-1.5 mr-1 text-[#800080] hover:text-[#660066] hover:bg-purple-50 rounded-lg transition"
                           title="View Details"
                         >
                           <EyeIcon className="h-4 w-4" />
@@ -1344,14 +1344,14 @@ const handleSaveEdit = async () => {
                       )}
 
                     {selectedRequest.approval_notes && (
-                      <div className="mt-2 rounded-lg bg-blue-50 p-3">
+                      <div className="mt-2 rounded-lg bg-purple-50 p-3">
                         <div className="flex items-start">
-                          <DocumentTextIcon className="mr-2 h-4 w-4 text-blue-500 mt-0.5" />
+                          <DocumentTextIcon className="mr-2 h-4 w-4 text-[#800080] mt-0.5" />
                           <div>
-                            <p className="text-xs font-medium text-blue-700 mb-1">
+                            <p className="text-xs font-medium text-[#660066] mb-1">
                               Approval Notes:
                             </p>
-                            <p className="text-sm text-blue-800">
+                            <p className="text-sm text-[#660066]">
                               {selectedRequest.approval_notes}
                             </p>
                           </div>
@@ -1372,18 +1372,18 @@ const handleSaveEdit = async () => {
 
               {/* Medical Certificate Attachment - For Sick Leave */}
               {selectedRequest.leave_type === "Sick Leave" && (
-                <div className="mt-4 rounded-lg border border-blue-200 bg-blue-50 p-3">
+                <div className="mt-4 rounded-lg border border-purple-200 bg-purple-50 p-3">
                   <div className="flex items-start space-x-2">
-                    <DocumentTextIcon className="h-5 w-5 text-blue-600 mt-0.5" />
+                    <DocumentTextIcon className="h-5 w-5 text-[#800080] mt-0.5" />
                     <div className="flex-1">
-                      <p className="text-sm font-medium text-blue-800">
+                      <p className="text-sm font-medium text-[#660066]">
                         Medical Certificate Attachment
                       </p>
 
                       {hasMedicalCertificate(selectedRequest) ? (
                         <>
                           <div className="mt-2 flex items-center justify-between flex-wrap gap-2">
-                            <span className="text-xs text-blue-700">
+                            <span className="text-xs text-[#660066]">
                               📄{" "}
                               {selectedRequest.medical_certificate_filename ||
                                 "Medical Certificate"}
@@ -1405,13 +1405,13 @@ const handleSaveEdit = async () => {
                               )}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="inline-flex items-center px-3 py-1.5 bg-blue-600 text-white text-xs rounded-lg hover:bg-blue-700 transition"
+                              className="inline-flex items-center px-3 py-1.5 bg-[#800080] text-white text-xs rounded-lg hover:bg-[#660066] transition"
                             >
                               <EyeIcon className="h-3 w-3 mr-1" />
                               View / Download
                             </a>
                           </div>
-                          <p className="text-xs text-blue-600 mt-2">
+                          <p className="text-xs text-[#800080] mt-2">
                             ⚠️ Verify the medical certificate before approving.
                           </p>
                         </>
@@ -1550,7 +1550,7 @@ const handleSaveEdit = async () => {
             ) : (
               <>
                 {selectedRequest.status === "pending_supervisor" && (
-                  <div className="mb-4 rounded-lg border-l-4 border-purple-500 bg-purple-50 p-3 text-sm text-purple-900">
+                  <div className="mb-4 rounded-lg border border-purple-200 bg-purple-50 p-3 text-sm text-purple-900">
                     This request is still waiting for the department supervisor. Approving it
                     now is an admin override and will be recorded.
                   </div>
@@ -1577,7 +1577,7 @@ const handleSaveEdit = async () => {
                       <button
                         type="button"
                         onClick={() => setEditDates(!editDates)}
-                        className="inline-flex items-center text-xs text-blue-600 hover:text-blue-800"
+                        className="inline-flex items-center text-xs text-[#800080] hover:text-[#660066]"
                       >
                         <PencilIcon className="h-3 w-3 mr-1" />
                         {editDates ? "Cancel Edit" : "Edit Dates"}
@@ -1610,7 +1610,7 @@ const handleSaveEdit = async () => {
                             onChange={(e) =>
                               setAdjustedStartDate(e.target.value)
                             }
-                            className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                            className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#800080]/20 focus:border-[#800080]"
                           />
                         </div>
                         <div>
@@ -1621,7 +1621,7 @@ const handleSaveEdit = async () => {
                             type="date"
                             value={adjustedEndDate}
                             onChange={(e) => setAdjustedEndDate(e.target.value)}
-                            className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                            className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#800080]/20 focus:border-[#800080]"
                           />
                         </div>
                         <div>
@@ -1634,7 +1634,7 @@ const handleSaveEdit = async () => {
                               setAdjustmentReason(e.target.value)
                             }
                             rows="2"
-                            className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                            className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#800080]/20 focus:border-[#800080]"
                             placeholder="e.g., Coverage issue, employee requested change, etc."
                           />
                         </div>
@@ -1721,7 +1721,7 @@ const handleSaveEdit = async () => {
                             )}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="text-xs text-blue-600 hover:text-blue-800 underline"
+                            className="text-xs text-[#800080] hover:text-[#660066] underline"
                           >
                             View Attachment →
                           </a>
@@ -1753,7 +1753,7 @@ const handleSaveEdit = async () => {
                       {approvePayType === "with_pay" && (
                         <div className="flex justify-between text-sm">
                           <span>Remaining After Approval:</span>
-                          <span className="font-bold text-blue-600">
+                          <span className="font-bold text-[#800080]">
                             {getCurrentBalance() - getAdjustedDays()} days
                           </span>
                         </div>
@@ -1785,7 +1785,7 @@ const handleSaveEdit = async () => {
                   )}
 
                   {approvePayType === "without_pay" && (
-                    <div className="rounded-lg border border-blue-300 bg-blue-50 px-3 py-2 text-sm text-blue-700">
+                    <div className="rounded-lg border border-purple-200 bg-purple-50 px-3 py-2 text-sm text-[#660066]">
                       <strong>✓ Without Pay Approval</strong>
                       <br />
                       No leave balance will be deducted. Employee will not
@@ -1856,7 +1856,7 @@ const handleSaveEdit = async () => {
 
             {/* Warning for approved/rejected requests */}
             {!isActionable(selectedRequest.status) && (
-              <div className="mb-4 rounded-lg bg-yellow-50 border-l-4 border-yellow-500 p-3">
+              <div className="mb-4 rounded-lg bg-yellow-50 border border-yellow-200 p-3">
                 <div className="flex items-start gap-2">
                   <XCircleIcon className="h-5 w-5 text-yellow-600 mt-0.5" />
                   <div>
@@ -2058,11 +2058,11 @@ const handleSaveEdit = async () => {
               {/* Leave Balance Impact Preview */}
               {editFormData.leave_pay_type === "with_pay" &&
                 editFormData.status === "approved" && (
-                  <div className="rounded-lg bg-blue-50 p-3">
-                    <p className="text-sm font-medium text-blue-800">
+                  <div className="rounded-lg bg-purple-50 p-3">
+                    <p className="text-sm font-medium text-[#660066]">
                       Balance Impact:
                     </p>
-                    <p className="text-xs text-blue-600 mt-1">
+                    <p className="text-xs text-[#800080] mt-1">
                       {calculateDays(
                         editFormData.start_date,
                         editFormData.end_date,

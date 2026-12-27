@@ -15,12 +15,23 @@ const PayslipCard = ({ payslip, onView }) => {
   };
 
   return (
-    <div className="bg-white rounded-xl shadow-sm hover:shadow-md transition-all duration-200 overflow-hidden">
+    <div
+      role="button"
+      tabIndex={0}
+      onClick={() => onView?.(payslip)}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          onView?.(payslip);
+        }
+      }}
+      className="bg-white rounded-xl shadow-sm hover:shadow-md transition-all duration-200 overflow-hidden cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#800080]"
+    >
       <div className="p-5">
         <div className="flex items-start justify-between mb-3">
           <div className="flex items-center space-x-3">
-            <div className="p-2 bg-blue-100 rounded-lg">
-              <DocumentTextIcon className="h-6 w-6 text-blue-600" />
+            <div className="p-2 bg-purple-100 rounded-lg">
+              <DocumentTextIcon className="h-6 w-6 text-[#800080]" />
             </div>
             <div>
               <h3 className="font-semibold text-gray-800">
@@ -55,13 +66,10 @@ const PayslipCard = ({ payslip, onView }) => {
           <div className="text-xs text-gray-500">
             {payslip.items?.length || 0} items
           </div>
-          <button
-            onClick={() => onView(payslip)}
-            className="inline-flex items-center text-blue-600 hover:text-blue-700 text-sm font-medium"
-          >
+          <span className="inline-flex items-center text-[#800080] hover:text-[#660066] text-sm font-medium">
             <EyeIcon className="h-4 w-4 mr-1" />
             View Details
-          </button>
+          </span>
         </div>
       </div>
     </div>

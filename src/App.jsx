@@ -1,31 +1,43 @@
+import { Suspense, lazy } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
-import Login from './pages/Login';
-import Dashboard from './pages/Dashboard';
-import EmployeeDashboard from './pages/EmployeeDashboard';
-import Employees from './pages/Employees';
-import EmployeeProfile from './pages/EmployeeProfile';
-import Trivia from './pages/Trivia';
-import MyProfile from './pages/MyProfile';
-import MyAttendance from './pages/MyAttendance';
-import MyLeaveRequests from './pages/MyLeaveRequests';
-import MyPayslips from './pages/MyPayslips';
-import Announcements from './pages/Announcements';
-import LeaveRequestsAdmin from './pages/LeaveRequestsAdmin';
-import AttendanceAdmin from './pages/AttendanceAdmin';
-import AdminPayslips from './pages/AdminPayslips';
-import Reports from './pages/Reports';
 import Layout from './components/Layout/Layout';
 import ErrorBoundary from './components/ErrorBoundary';
-import NotFound from './pages/NotFound';
-import CompanyPolicies from './pages/CompanyPolicies';
-import Support from './pages/Support';
-import AdminFeedback from './pages/AdminFeedback';
-import PendingPayslips from './pages/PendingPayslips';
-import EmployeeDirectory from './pages/EmployeeDirectory';
-import MobileAppPage from './pages/MobileAppPage';
-import TeamLeaveRequests from './pages/TeamLeaveRequests';
 import ForcePasswordChange from './components/Profile/ForcePasswordChange';
+
+const Login = lazy(() => import('./pages/Login'));
+const Dashboard = lazy(() => import('./pages/Dashboard'));
+const EmployeeDashboard = lazy(() => import('./pages/EmployeeDashboard'));
+const Employees = lazy(() => import('./pages/Employees'));
+const EmployeeProfile = lazy(() => import('./pages/EmployeeProfile'));
+const Trivia = lazy(() => import('./pages/Trivia'));
+const MyProfile = lazy(() => import('./pages/MyProfile'));
+const MyAttendance = lazy(() => import('./pages/MyAttendance'));
+const MyLeaveRequests = lazy(() => import('./pages/MyLeaveRequests'));
+const MyPayslips = lazy(() => import('./pages/MyPayslips'));
+const Announcements = lazy(() => import('./pages/Announcements'));
+const LeaveRequestsAdmin = lazy(() => import('./pages/LeaveRequestsAdmin'));
+const AttendanceAdmin = lazy(() => import('./pages/AttendanceAdmin'));
+const AdminPayslips = lazy(() => import('./pages/AdminPayslips'));
+const Reports = lazy(() => import('./pages/Reports'));
+const NotFound = lazy(() => import('./pages/NotFound'));
+const CompanyPolicies = lazy(() => import('./pages/CompanyPolicies'));
+const Support = lazy(() => import('./pages/Support'));
+const AdminFeedback = lazy(() => import('./pages/AdminFeedback'));
+const PendingPayslips = lazy(() => import('./pages/PendingPayslips'));
+const EmployeeDirectory = lazy(() => import('./pages/EmployeeDirectory'));
+const MobileAppPage = lazy(() => import('./pages/MobileAppPage'));
+const TeamLeaveRequests = lazy(() => import('./pages/TeamLeaveRequests'));
+
+const PageLoader = () => (
+  <div className="min-h-[60vh] flex items-center justify-center">
+    <div
+      className="h-8 w-8 animate-spin rounded-full border-2 border-[#800080]/20 border-t-[#800080]"
+      role="status"
+      aria-label="Loading page"
+    />
+  </div>
+);
 
 // Private Route Component
 const PrivateRoute = ({ children }) => {
@@ -64,7 +76,8 @@ function App() {
             v7_relativeSplatPath: true,
           }}
         >
-          <Routes>
+          <Suspense fallback={<PageLoader />}>
+            <Routes>
             <Route path="/login" element={<Login />} />
             <Route
               path="/"
@@ -105,7 +118,8 @@ function App() {
 
               <Route path="*" element={<NotFound />} />
             </Route>
-          </Routes>
+            </Routes>
+          </Suspense>
         </Router>
       </ErrorBoundary>
     </AuthProvider>

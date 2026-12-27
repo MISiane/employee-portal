@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
-import { XMarkIcon, InformationCircleIcon } from "@heroicons/react/24/outline";
+import { InformationCircleIcon } from "@heroicons/react/24/outline";
 import api from "../../api/config";
+import Modal from "../Common/Modal";
 
 const LeaveRequestModal = ({ isOpen, onClose, onSuccess }) => {
   const [formData, setFormData] = useState({
@@ -9,7 +10,7 @@ const LeaveRequestModal = ({ isOpen, onClose, onSuccess }) => {
     end_date: "",
     reason: "",
     leave_pay_type: "pending",
-    medical_certificate: false,
+    medical_certificate_required: false,
     regular_days_off: "",
   });
   const [loading, setLoading] = useState(false);
@@ -20,9 +21,8 @@ const LeaveRequestModal = ({ isOpen, onClose, onSuccess }) => {
   const [isProbationary, setIsProbationary] = useState(false);
   const [probationaryMessage, setProbationaryMessage] = useState("");
   const [selectedFile, setSelectedFile] = useState(null);
-  const [medicalCertificateRequired, setMedicalCertificateRequired] =
-    useState(false);
   const [dateErrors, setDateErrors] = useState({});
+  const [rdoDateInput, setRdoDateInput] = useState("");
 
   useEffect(() => {
     if (isOpen) {
@@ -37,6 +37,9 @@ const LeaveRequestModal = ({ isOpen, onClose, onSuccess }) => {
         medical_certificate_required: false,
         regular_days_off: "",
       });
+      setSelectedFile(null);
+      setDateErrors({});
+      setRdoDateInput("");
       setError("");
     }
   }, [isOpen]);
@@ -235,26 +238,42 @@ const LeaveRequestModal = ({ isOpen, onClose, onSuccess }) => {
     }
   };
 
+  const handleAddRdoDate = () => {
+    if (!rdoDateInput) return;
+    const existing = (formData.regular_days_off || "")
+      .split(",")
+      .map((s) => s.trim())
+      .filter((s) => s && s.toLowerCase() !== "none");
+    if (!existing.includes(rdoDateInput)) {
+      existing.push(rdoDateInput);
+    }
+    setFormData((prev) => ({
+      ...prev,
+      regular_days_off: existing.join(", "),
+    }));
+    setRdoDateInput("");
+  };
+
   if (!isOpen) return null;
 
   const daysRequested = calculateDays();
   const currentBalance = getCurrentBalance();
   const sufficientBalance = hasSufficientBalance();
+  const isSubmitDisabled =
+    loading ||
+    !formData.leave_type ||
+    !formData.start_date ||
+    !formData.end_date ||
+    !formData.regular_days_off?.trim() ||
+    !formData.reason?.trim() ||
+    (formData.leave_type === "Sick Leave" &&
+      formData.medical_certificate_required &&
+      !selectedFile) ||
+    Object.keys(dateErrors).length > 0;
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4">
-      <div className="bg-white rounded-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto">
-        <div className="flex items-center justify-between p-6 border-b border-gray-200 sticky top-0 bg-white">
-          <h2 className="text-xl font-bold text-gray-800">New Leave Request</h2>
-          <button
-            onClick={onClose}
-            className="p-1 hover:bg-gray-100 rounded-lg transition-colors"
-          >
-            <XMarkIcon className="h-6 w-6 text-gray-500" />
-          </button>
-        </div>
-
-        <form onSubmit={handleSubmit} className="p-6">
+    <Modal isOpen={isOpen} onClose={onClose} title="New Leave Request" size="lg">
+      <form onSubmit={handleSubmit} className="p-6">
           {error && (
             <div className="mb-4 bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded-lg">
               {error}
@@ -319,11 +338,14 @@ const LeaveRequestModal = ({ isOpen, onClose, onSuccess }) => {
                       name="medical_certificate_required"
                       checked={formData.medical_certificate_required}
                       onChange={(e) => {
+                        const checked = e.target.checked;
                         setFormData((prev) => ({
                           ...prev,
-                          medical_certificate_required: e.target.checked,
-                          medical_certificate_file: null,
+                          medical_certificate_required: checked,
                         }));
+                        if (!checked) {
+                          setSelectedFile(null);
+                        }
                       }}
                       className="h-4 w-4 text-[#800080] rounded"
                     />
@@ -481,17 +503,38 @@ const LeaveRequestModal = ({ isOpen, onClose, onSuccess }) => {
              {/* Regular Day Off Field */}
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">
-                Regular Day(s) Off*{" "}
+                Regular Day(s) Off *
               </label>
+              <div className="flex gap-2 mb-2">
+                <input
+                  type="date"
+                  value={rdoDateInput}
+                  onChange={(e) => setRdoDateInput(e.target.value)}
+                  aria-label="Pick a regular day off date to add"
+                  className="flex-1 rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#800080]"
+                />
+                <button
+                  type="button"
+                  onClick={handleAddRdoDate}
+                  disabled={!rdoDateInput}
+                  className="px-3 py-2 rounded-lg border border-[#800080] text-sm font-medium text-[#800080] hover:bg-purple-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                >
+                  + Add Date
+                </button>
+              </div>
               <input
                 type="text"
                 name="regular_days_off"
                 value={formData.regular_days_off || ""}
                 onChange={handleChange}
-                placeholder="e.g. 05/15/2026 or May 15, 2026; separate multiple days with commas"
+                placeholder="e.g. 2026-05-15, 2026-05-16 or None"
+                aria-describedby="rdo-helper"
                 className="w-full rounded-lg border border-gray-300 p-2.5 focus:outline-none focus:ring-2 focus:ring-[#800080]"
                 required
               />
+              <p id="rdo-helper" className="mt-1 text-xs text-gray-500">
+                Add or type your scheduled rest day(s) within the leave period, separated by commas (or enter &quot;None&quot; if none apply).
+              </p>
             </div>
 
             {/* Reason */}
@@ -521,19 +564,9 @@ const LeaveRequestModal = ({ isOpen, onClose, onSuccess }) => {
             </button>
             <button
               type="submit"
-              disabled={
-                loading ||
-                !formData.leave_type ||
-                !formData.start_date ||
-                !formData.end_date ||
-                !formData.reason
-              }
+              disabled={isSubmitDisabled}
               className={`flex-1 px-4 py-2 rounded-lg text-white ${
-                loading ||
-                !formData.leave_type ||
-                !formData.start_date ||
-                !formData.end_date ||
-                !formData.reason
+                isSubmitDisabled
                   ? "bg-gray-400 cursor-not-allowed"
                   : "bg-[#800080] hover:bg-[#660066]"
               }`}
@@ -542,8 +575,7 @@ const LeaveRequestModal = ({ isOpen, onClose, onSuccess }) => {
             </button>
           </div>
         </form>
-      </div>
-    </div>
+    </Modal>
   );
 };
 

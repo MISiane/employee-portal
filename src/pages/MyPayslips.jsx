@@ -19,6 +19,7 @@ const MyPayslips = () => {
   const [selectedPayslip, setSelectedPayslip] = useState(null);
   const [showModal, setShowModal] = useState(false);
   const [showFilters, setShowFilters] = useState(false);
+  const [errorMessage, setErrorMessage] = useState('');
   const [pagination, setPagination] = useState({ page: 1, totalPages: 1, total: 0 });
 
   useEffect(() => {
@@ -58,12 +59,13 @@ const MyPayslips = () => {
 
   const handleDownload = async (e, payslipId) => {
     e.stopPropagation();
+    setErrorMessage('');
     try {
       const { downloadPayslip } = await import('../api/payslips');
       await downloadPayslip(payslipId);
     } catch (error) {
       console.error('Error downloading payslip:', error);
-      alert('Error downloading payslip. Please try again.');
+      setErrorMessage('Error downloading payslip. Please try again.');
     }
   };
 
@@ -120,8 +122,16 @@ const MyPayslips = () => {
 
   const PayslipCard = ({ payslip }) => (
     <div 
+      role="button"
+      tabIndex={0}
       onClick={() => handleViewPayslip(payslip)}
-      className="bg-white rounded-xl shadow-sm hover:shadow-md transition-all duration-200 overflow-hidden cursor-pointer group"
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          handleViewPayslip(payslip);
+        }
+      }}
+      className="bg-white rounded-xl shadow-sm hover:shadow-md transition-all duration-200 overflow-hidden cursor-pointer group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#800080]"
     >
       <div className="p-4 sm:p-5">
         {/* Header */}
@@ -141,11 +151,13 @@ const MyPayslips = () => {
           </div>
           <div className="flex items-center space-x-2 self-end sm:self-auto">
             <button
+              type="button"
               onClick={(e) => handleDownload(e, payslip.id)}
-              className="p-1.5 text-gray-400 hover:text-[#800080] transition-colors rounded-lg hover:bg-purple-50"
+              className="min-h-[44px] min-w-[44px] sm:min-h-0 sm:min-w-0 inline-flex items-center justify-center p-1.5 text-gray-400 hover:text-[#800080] transition-colors rounded-lg hover:bg-purple-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#800080]"
               title="Download PDF"
+              aria-label="Download payslip PDF"
             >
-              <ArrowDownTrayIcon className="h-4 w-4 sm:h-5 sm:w-5" />
+              <ArrowDownTrayIcon className="h-5 w-5" />
             </button>
             <span className={`px-2 py-0.5 sm:py-1 rounded-full text-[10px] sm:text-xs font-medium ${
               payslip.status === 'paid' ? 'bg-green-100 text-green-800' :
@@ -174,9 +186,9 @@ const MyPayslips = () => {
           <div className="text-xs text-gray-500">
             Days Present: {payslip.days_present || 0}
           </div>
-          <button className="text-[#800080] group-hover:text-[#660066] text-xs sm:text-sm font-medium">
+          <span className="text-[#800080] group-hover:text-[#660066] text-xs sm:text-sm font-medium">
             View Details →
-          </button>
+          </span>
         </div>
       </div>
     </div>
@@ -210,6 +222,24 @@ const MyPayslips = () => {
           Filters {hasActiveFilters && `(${selectedYear || selectedMonth ? '1' : '0'})`}
         </button>
       </div>
+
+      {/* Inline Error Banner */}
+      {errorMessage && (
+        <div
+          role="alert"
+          className="flex items-center justify-between rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800"
+        >
+          <span>{errorMessage}</span>
+          <button
+            type="button"
+            onClick={() => setErrorMessage('')}
+            aria-label="Dismiss error"
+            className="ml-3 rounded p-1 hover:bg-red-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#800080]"
+          >
+            <XMarkIcon className="h-4 w-4" />
+          </button>
+        </div>
+      )}
 
       {/* Summary Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 gap-4 sm:gap-6">

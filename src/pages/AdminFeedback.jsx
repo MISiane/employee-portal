@@ -42,17 +42,17 @@ const AdminFeedback = () => {
   const statusOptions = [
     { value: '', label: 'All Status' },
     { value: 'pending', label: 'Pending', color: 'bg-yellow-100 text-yellow-800' },
-    { value: 'reviewed', label: 'Reviewed', color: 'bg-blue-100 text-blue-800' },
+    { value: 'reviewed', label: 'Reviewed', color: 'bg-purple-100 text-[#660066]' },
     { value: 'resolved', label: 'Resolved', color: 'bg-green-100 text-green-800' },
     { value: 'closed', label: 'Closed', color: 'bg-gray-100 text-gray-800' },
   ];
 
   const typeOptions = [
     { value: '', label: 'All Types' },
-    { value: 'bug', label: 'Bug Report', icon: '🐛' },
-    { value: 'suggestion', label: 'Suggestion', icon: '💡' },
-    { value: 'issue', label: 'System Issue', icon: '⚠️' },
-    { value: 'question', label: 'Question', icon: '❓' },
+    { value: 'bug', label: 'Bug Report', icon: 'ðŸ›' },
+    { value: 'suggestion', label: 'Suggestion', icon: 'ðŸ’¡' },
+    { value: 'issue', label: 'System Issue', icon: 'âš ï¸' },
+    { value: 'question', label: 'Question', icon: 'â“' },
   ];
 
   useEffect(() => {
@@ -126,7 +126,7 @@ const AdminFeedback = () => {
       bug: 'bg-red-100 text-red-800',
       suggestion: 'bg-yellow-100 text-yellow-800',
       issue: 'bg-orange-100 text-orange-800',
-      question: 'bg-blue-100 text-blue-800',
+      question: 'bg-purple-100 text-[#660066]',
     };
     return (
       <span className={`px-2 py-1 rounded-full text-xs font-medium ${colors[type] || 'bg-gray-100'}`}>
@@ -189,9 +189,9 @@ const AdminFeedback = () => {
             {feedback.filter(f => f.status === 'pending').length}
           </p>
         </div>
-        <div className="bg-blue-50 rounded-xl p-4 border border-blue-200">
-          <p className="text-xs text-blue-600">Reviewed</p>
-          <p className="text-2xl font-bold text-blue-700">
+        <div className="bg-purple-50 rounded-xl p-4 border border-purple-200">
+          <p className="text-xs text-[#800080]">Reviewed</p>
+          <p className="text-2xl font-bold text-[#660066]">
             {feedback.filter(f => f.status === 'reviewed').length}
           </p>
         </div>

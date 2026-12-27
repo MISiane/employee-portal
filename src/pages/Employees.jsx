@@ -29,6 +29,8 @@ import { getSupervisorAssignments } from '../api/leave';
 import { getDepartmentStyle } from '../utils/departments';
 import RowActionsMenu from '../components/LeaveRequests/RowActionsMenu';
 import CredentialCard from '../components/Employees/CredentialCard';
+import Modal from '../components/Common/Modal';
+import ConfirmModal from '../components/Common/ConfirmModal';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 
 const DEFAULT_STATUS = 'active';
@@ -43,6 +45,7 @@ const Employees = () => {
   const [departments, setDepartments] = useState([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState(searchParams.get('search') || '');
+  const [debouncedSearch, setDebouncedSearch] = useState(searchParams.get('search') || '');
   const [selectedDepartment, setSelectedDepartment] = useState(searchParams.get('department') || '');
   // The list opens on Active employees; admins can switch to Inactive or All.
   const [selectedStatus, setSelectedStatus] = useState(() => {
@@ -75,8 +78,21 @@ const Employees = () => {
   const [supervisorMap, setSupervisorMap] = useState({});
   const [showSupervisorModal, setShowSupervisorModal] = useState(false);
   const [supervisorNotice, setSupervisorNotice] = useState('');
+  const [feedback, setFeedback] = useState(null);
+  const [confirmAction, setConfirmAction] = useState(null); // { type: 'resetPassword' | 'credentialCard', employee }
+  const [confirmLoading, setConfirmLoading] = useState(false);
 
   const isAdmin = user?.role === 'admin';
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      if (debouncedSearch !== searchTerm) {
+        setDebouncedSearch(searchTerm);
+        setCurrentPage(1);
+      }
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [searchTerm, debouncedSearch]);
 
   useEffect(() => {
     if (isAdmin) {
@@ -84,7 +100,12 @@ const Employees = () => {
       fetchDepartments();
       fetchSupervisors();
     }
-  }, [currentPage, selectedDepartment, selectedStatus, sortField, sortDirection, isAdmin]);
+  }, [currentPage, debouncedSearch, selectedDepartment, selectedStatus, sortField, sortDirection, isAdmin]);
+
+  const showFeedback = (type, message) => {
+    setFeedback({ type, message });
+    setTimeout(() => setFeedback(null), 6000);
+  };
 
   const fetchEmployees = async () => {
     setLoading(true);
@@ -94,7 +115,7 @@ const Employees = () => {
         limit: 10,
         sort: sortField,
         order: sortDirection,
-        ...(searchTerm && { search: searchTerm }),
+        ...(debouncedSearch && { search: debouncedSearch }),
         ...(selectedDepartment && { department: selectedDepartment }),
         ...(selectedStatus && { status: selectedStatus })
       };
@@ -151,7 +172,11 @@ const Employees = () => {
 
   const handleSearch = () => {
     setCurrentPage(1);
-    fetchEmployees();
+    if (debouncedSearch !== searchTerm) {
+      setDebouncedSearch(searchTerm);
+    } else {
+      fetchEmployees();
+    }
   };
 
   const handleSort = (field) => {
@@ -194,37 +219,18 @@ const Employees = () => {
     if (!selectedEmployee) return;
     try {
       await updateEmployee(selectedEmployee.id, { is_active: true });
-      alert('Employee reactivated successfully!');
+      showFeedback('success', 'Employee reactivated successfully!');
       fetchEmployees();
       setShowReactivateModal(false);
       setSelectedEmployee(null);
     } catch (error) {
       console.error('Error reactivating employee:', error);
-      alert('Error reactivating employee');
+      showFeedback('error', 'Error reactivating employee');
     }
   };
 
-  const handleResetPassword = async (employee) => {
-    if (!confirm(`Reset password for ${employee.first_name} ${employee.last_name}? They will need to use the new temporary password to log in.`)) {
-      return;
-    }
-    
-    try {
-      const response = await resetEmployeePassword(employee.id);
-      if (response.success) {
-        setResetPasswordData({
-          password: response.temporary_password,
-          employeeName: response.employee_name,
-          employeeEmail: response.employee_email,
-          department: employee.department,
-          employeeCode: employee.employee_code
-        });
-        setShowPasswordModal(true);
-      }
-    } catch (error) {
-      console.error('Error resetting password:', error);
-      alert('Error resetting password: ' + (error.response?.data?.error || 'Please try again.'));
-    }
+  const handleResetPassword = (employee) => {
+    setConfirmAction({ type: 'resetPassword', employee });
   };
 
   const handleCopyPassword = () => {
@@ -238,26 +244,45 @@ const Employees = () => {
     navigate(`/employees/${employee.id}`, { state: { edit: true } });
   };
 
-  const handleCredentialCard = async (employee) => {
-    if (!confirm(`Print a credential card for ${employee.first_name} ${employee.last_name}? This resets their password to a new temporary one, and the old password stops working.`)) {
-      return;
-    }
+  const handleCredentialCard = (employee) => {
+    setConfirmAction({ type: 'credentialCard', employee });
+  };
+
+  const handleConfirmAction = async () => {
+    if (!confirmAction?.employee) return;
+    const { type, employee } = confirmAction;
+    setConfirmLoading(true);
     try {
       const response = await resetEmployeePassword(employee.id);
       if (response.success) {
-        setCardInfo({
-          password: response.temporary_password,
-          employee: {
-            name: response.employee_name,
-            email: response.employee_email,
+        if (type === 'resetPassword') {
+          setResetPasswordData({
+            password: response.temporary_password,
+            employeeName: response.employee_name,
+            employeeEmail: response.employee_email,
             department: employee.department,
-            employee_code: employee.employee_code
-          }
-        });
+            employeeCode: employee.employee_code
+          });
+          setShowPasswordModal(true);
+        } else {
+          setCardInfo({
+            password: response.temporary_password,
+            employee: {
+              name: response.employee_name,
+              email: response.employee_email,
+              department: employee.department,
+              employee_code: employee.employee_code
+            }
+          });
+        }
       }
+      setConfirmAction(null);
     } catch (error) {
-      console.error('Error creating credential card:', error);
-      alert('Error resetting password: ' + (error.response?.data?.error || 'Please try again.'));
+      console.error('Error resetting password:', error);
+      showFeedback('error', 'Error resetting password: ' + (error.response?.data?.error || 'Please try again.'));
+      setConfirmAction(null);
+    } finally {
+      setConfirmLoading(false);
     }
   };
 
@@ -373,6 +398,28 @@ const Employees = () => {
         </button>
       </div>
 
+      {/* Inline Feedback Banner */}
+      {feedback && (
+        <div
+          role="status"
+          className={`flex items-center justify-between rounded-xl border px-4 py-3 text-sm ${
+            feedback.type === 'error'
+              ? 'border-red-200 bg-red-50 text-red-800'
+              : 'border-green-200 bg-green-50 text-green-800'
+          }`}
+        >
+          <span>{feedback.message}</span>
+          <button
+            type="button"
+            onClick={() => setFeedback(null)}
+            aria-label="Dismiss message"
+            className="ml-3 rounded p-1 hover:bg-black/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#800080]"
+          >
+            <XMarkIcon className="h-4 w-4" />
+          </button>
+        </div>
+      )}
+
       {/* Search and Filters */}
       <div className="bg-white border border-purple-100 rounded-2xl p-4 shadow-sm">
         <div className="flex flex-col md:flex-row gap-4">
@@ -388,8 +435,11 @@ const Employees = () => {
             />
           </div>
           <button
+            type="button"
             onClick={() => setShowFilters(!showFilters)}
-            className={`px-4 py-2 border rounded-xl transition-colors ${
+            aria-label="Filter employees"
+            aria-expanded={showFilters}
+            className={`px-4 py-2 border rounded-xl transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#800080] ${
               showFilters 
                 ? 'bg-[#800080] text-white border-[#800080]' 
                 : 'border-[#e6cce6] hover:bg-[#f5e6f7]'
@@ -491,11 +541,16 @@ const Employees = () => {
               <div key={emp.id} className="p-4 hover:bg-purple-50 transition-colors">
                 <div className="flex items-start justify-between mb-3">
                   <div
-                    className="flex items-center space-x-3 cursor-pointer min-w-0"
+                    className="flex items-center space-x-3 cursor-pointer min-w-0 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#800080]"
                     role="link"
                     tabIndex={0}
                     onClick={() => handleView(emp)}
-                    onKeyDown={(e) => e.key === 'Enter' && handleView(emp)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        handleView(emp);
+                      }
+                    }}
                   >
                     <div className="h-10 w-10 rounded-full bg-gradient-to-br from-purple-500 to-indigo-600 text-white flex items-center justify-center font-semibold shadow ring-2 ring-purple-200">
                       {emp.first_name?.[0]}{emp.last_name?.[0]}
@@ -613,7 +668,18 @@ const Employees = () => {
                 </tr>
               ) : (
                 employees.map(emp => (
-                  <tr key={emp.id} className="hover:bg-purple-50 transition cursor-pointer" onClick={() => handleView(emp)}>
+                  <tr
+                    key={emp.id}
+                    tabIndex={0}
+                    className="hover:bg-purple-50 transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#800080]"
+                    onClick={() => handleView(emp)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        handleView(emp);
+                      }
+                    }}
+                  >
                     <td className="px-4 lg:px-6 py-4 whitespace-nowrap">
                       <div className="flex items-center">
                         <div className="h-9 w-9 lg:h-10 lg:w-10 rounded-full bg-gradient-to-br from-purple-500 to-indigo-600 text-white flex items-center justify-center font-semibold shadow ring-2 ring-purple-200">
@@ -703,79 +769,94 @@ const Employees = () => {
       </div>
 
       {/* Password Reset Modal */}
-      {showPasswordModal && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-xl p-6 max-w-md w-full">
-            <div className="flex justify-between items-center mb-4">
-              <h3 className="text-lg font-bold text-gray-900">Password Reset</h3>
-              <button
-                onClick={() => setShowPasswordModal(false)}
-                className="text-gray-400 hover:text-gray-600"
-              >
-                <XMarkIcon className="h-5 w-5" />
-              </button>
-            </div>
-            
-            <p className="text-sm text-gray-600 mb-2">
-              New temporary password for <strong>{resetPasswordData.employeeName}</strong> ({resetPasswordData.employeeEmail}):
+      <Modal
+        isOpen={showPasswordModal}
+        onClose={() => setShowPasswordModal(false)}
+        title="Password Reset"
+        size="md"
+      >
+        <div className="p-6">
+          <p className="text-sm text-gray-600 mb-2">
+            New temporary password for <strong>{resetPasswordData.employeeName}</strong> ({resetPasswordData.employeeEmail}):
+          </p>
+          
+          <div className="bg-yellow-50 p-3 rounded-lg mb-4 flex items-center justify-between">
+            <code className="text-lg font-mono font-bold text-yellow-800">
+              {resetPasswordData.password}
+            </code>
+            <button
+              type="button"
+              onClick={handleCopyPassword}
+              aria-label="Copy temporary password"
+              className="p-1.5 text-yellow-600 hover:text-yellow-800 hover:bg-yellow-100 rounded-lg transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#800080]"
+              title="Copy to clipboard"
+            >
+              {copied ? (
+                <CheckIcon className="h-5 w-5 text-green-600" />
+              ) : (
+                <ClipboardDocumentIcon className="h-5 w-5" />
+              )}
+            </button>
+          </div>
+          
+          <div className="bg-amber-50 border border-amber-200 rounded-lg p-3 mb-4">
+            <p className="text-xs text-amber-800">
+              ⚠️ <strong>Important:</strong> Please save this password now and provide it to the employee. 
+              This is the only time it will be displayed. The employee will be prompted to change it on first login.
             </p>
-            
-            <div className="bg-yellow-50 p-3 rounded-lg mb-4 flex items-center justify-between">
-              <code className="text-lg font-mono font-bold text-yellow-800">
-                {resetPasswordData.password}
-              </code>
-              <button
-                onClick={handleCopyPassword}
-                className="p-1.5 text-yellow-600 hover:text-yellow-800 hover:bg-yellow-100 rounded-lg transition"
-                title="Copy to clipboard"
-              >
-                {copied ? (
-                  <CheckIcon className="h-5 w-5 text-green-600" />
-                ) : (
-                  <ClipboardDocumentIcon className="h-5 w-5" />
-                )}
-              </button>
-            </div>
-            
-            <div className="bg-amber-50 border border-amber-200 rounded-lg p-3 mb-4">
-              <p className="text-xs text-amber-800">
-                ⚠️ <strong>Important:</strong> Please save this password now and provide it to the employee. 
-                This is the only time it will be displayed. The employee will be prompted to change it on first login.
-              </p>
-            </div>
-            
-            <div className="flex space-x-3">
-              <button
-                onClick={handleCopyPassword}
-                className="flex-1 px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition flex items-center justify-center gap-2"
-              >
-                <ClipboardDocumentIcon className="h-4 w-4" />
-                Copy Password
-              </button>
-              <button
-                onClick={() => setCardInfo({
-                  password: resetPasswordData.password,
-                  employee: {
-                    name: resetPasswordData.employeeName,
-                    email: resetPasswordData.employeeEmail,
-                    department: resetPasswordData.department,
-                    employee_code: resetPasswordData.employeeCode
-                  }
-                })}
-                className="flex-1 px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition"
-              >
-                Credential card
-              </button>
-              <button
-                onClick={() => setShowPasswordModal(false)}
-                className="flex-1 px-4 py-2 bg-[#800080] text-white rounded-lg hover:bg-[#660066] transition"
-              >
-                Done
-              </button>
-            </div>
+          </div>
+          
+          <div className="flex space-x-3">
+            <button
+              type="button"
+              onClick={handleCopyPassword}
+              className="flex-1 px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition flex items-center justify-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#800080]"
+            >
+              <ClipboardDocumentIcon className="h-4 w-4" />
+              Copy Password
+            </button>
+            <button
+              type="button"
+              onClick={() => setCardInfo({
+                password: resetPasswordData.password,
+                employee: {
+                  name: resetPasswordData.employeeName,
+                  email: resetPasswordData.employeeEmail,
+                  department: resetPasswordData.department,
+                  employee_code: resetPasswordData.employeeCode
+                }
+              })}
+              className="flex-1 px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#800080]"
+            >
+              Credential card
+            </button>
+            <button
+              type="button"
+              onClick={() => setShowPasswordModal(false)}
+              className="flex-1 px-4 py-2 bg-[#800080] text-white rounded-lg hover:bg-[#660066] transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#800080]"
+            >
+              Done
+            </button>
           </div>
         </div>
-      )}
+      </Modal>
+
+      <ConfirmModal
+        isOpen={!!confirmAction}
+        onClose={() => !confirmLoading && setConfirmAction(null)}
+        onConfirm={handleConfirmAction}
+        title={confirmAction?.type === 'credentialCard' ? 'Print Credential Card' : 'Reset Password'}
+        message={
+          confirmAction?.employee
+            ? confirmAction.type === 'credentialCard'
+              ? `Print a credential card for ${confirmAction.employee.first_name} ${confirmAction.employee.last_name}? This resets their password to a new temporary one, and the old password stops working.`
+              : `Reset password for ${confirmAction.employee.first_name} ${confirmAction.employee.last_name}? They will need to use the new temporary password to log in.`
+            : ''
+        }
+        confirmText={confirmAction?.type === 'credentialCard' ? 'Reset & print' : 'Reset password'}
+        variant="primary"
+        loading={confirmLoading}
+      />
 
       {supervisorNotice && (
         <div className="fixed bottom-4 right-4 z-50 max-w-sm rounded-xl border border-teal-200 bg-teal-50 px-4 py-3 text-sm text-teal-900 shadow-lg">

@@ -342,7 +342,7 @@ const EditPayslipModal = ({ isOpen, onClose, onSuccess, payslip }) => {
       onClick={() => setActiveTab(id)}
       className={`px-4 py-2 text-sm font-medium rounded-lg transition-colors ${
         activeTab === id
-          ? 'bg-blue-100 text-blue-700'
+          ? 'bg-purple-100 text-[#660066]'
           : 'text-gray-600 hover:bg-gray-100'
       }`}
     >
@@ -365,7 +365,7 @@ const EditPayslipModal = ({ isOpen, onClose, onSuccess, payslip }) => {
               <button
                 type="button"
                 onClick={handleRecalculate}
-                className="px-3 py-1 text-sm bg-blue-100 text-blue-700 rounded-lg hover:bg-blue-200 flex items-center"
+                className="px-3 py-1 text-sm bg-purple-100 text-[#660066] rounded-lg hover:bg-purple-200 flex items-center"
               >
                 <CalculatorIcon className="h-4 w-4 mr-1" />
                 Recalculate
@@ -402,7 +402,7 @@ const EditPayslipModal = ({ isOpen, onClose, onSuccess, payslip }) => {
           {/* Basic Info Tab */}
           {activeTab === 'basic' && (
             <div className="space-y-4">
-              <div className="bg-blue-50 rounded-lg p-4 mb-4">
+              <div className="bg-purple-50 rounded-lg p-4 mb-4">
                 <h3 className="font-semibold text-gray-800 mb-2">Salary Rates</h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
@@ -886,7 +886,7 @@ const EditPayslipModal = ({ isOpen, onClose, onSuccess, payslip }) => {
             <button
               type="submit"
               disabled={loading}
-              className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50"
+              className="flex-1 px-4 py-2 bg-[#800080] text-white rounded-lg hover:bg-[#660066] disabled:opacity-50"
             >
               {loading ? 'Updating...' : 'Update Payslip'}
             </button>
