@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { useSearchParams } from "react-router-dom";
 import {
   CalendarIcon,
+  CalendarDaysIcon,
   CheckCircleIcon,
   XCircleIcon,
   ClockIcon,
@@ -19,6 +20,7 @@ import api from "../api/config";
 import RowActionsMenu from "../components/LeaveRequests/RowActionsMenu";
 import { periodOfDate, periodLabel, periodOptions } from "../utils/cutoff";
 import ClashNotice from "../components/LeaveRequests/ClashNotice";
+import { calendarLink } from "../utils/calendarLink";
 
 const getFileUrl = (fileUrl) => {
   if (!fileUrl) return null;
@@ -589,11 +591,20 @@ const handleSaveEdit = async () => {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div>
-        <h1 className="text-3xl font-bold text-gray-900">Leave Requests</h1>
-        <p className="mt-1 text-gray-600">
-          Manage and approve employee leave requests
-        </p>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h1 className="text-3xl font-bold text-gray-900">Leave Requests</h1>
+          <p className="mt-1 text-gray-600">
+            Manage and approve employee leave requests
+          </p>
+        </div>
+        <a
+          href={calendarLink({ department: filterDepartment })}
+          className="inline-flex items-center gap-2 rounded-xl border border-[#e6cce6] bg-white px-4 py-2 text-sm font-medium text-[#800080] shadow-sm transition hover:bg-[#f5e6f7]"
+        >
+          <CalendarDaysIcon className="h-5 w-5" />
+          View leave calendar
+        </a>
       </div>
 
       {/* Stats Cards */}
@@ -1310,6 +1321,17 @@ const handleSaveEdit = async () => {
                     <ClashNotice clashes={selectedRequest.clashes} department={selectedRequest.department} detailed />
                   </div>
                 )}
+                <div className="col-span-2">
+                  <a
+                    href={calendarLink(selectedRequest)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 text-sm font-medium text-[#800080] hover:underline"
+                  >
+                    <CalendarDaysIcon className="h-4 w-4" />
+                    See who is off on these dates
+                  </a>
+                </div>
 
                 {selectedRequest.supervisor_decision && (
                   <>
@@ -1581,9 +1603,18 @@ const handleSaveEdit = async () => {
                     clashes={selectedRequest.clashes}
                     department={selectedRequest.department}
                     detailed
-                    className="mb-4"
+                    className="mb-2"
                   />
                 )}
+                <a
+                  href={calendarLink(selectedRequest)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mb-4 inline-flex items-center gap-1.5 text-sm font-medium text-[#800080] hover:underline"
+                >
+                  <CalendarDaysIcon className="h-4 w-4" />
+                  See who is off on these dates (opens in a new tab)
+                </a>
                 <div className="mb-4 space-y-3">
                   <div className="grid grid-cols-2 gap-2 text-sm">
                     <div className="text-gray-500">Employee:</div>

@@ -6,7 +6,7 @@ const MAX_CHIPS = 3;
 
 // Weeks of day cells, a few names per day. Days outside the month (or cutoff period)
 // being viewed are shown but dimmed.
-const MonthGrid = ({ days, visibleFrom, visibleTo, entries, today, onSelectDay }) => (
+const MonthGrid = ({ days, visibleFrom, visibleTo, entries, today, highlight, onSelectDay }) => (
   <div className="overflow-hidden rounded-xl border border-[#e6cce6] bg-white">
     <div className="grid grid-cols-7 border-b border-[#e6cce6] bg-[#f5e6f7] text-center text-xs font-semibold text-[#800080]">
       {WEEKDAYS.map((d) => (
@@ -19,6 +19,7 @@ const MonthGrid = ({ days, visibleFrom, visibleTo, entries, today, onSelectDay }
         const list = entriesOn(entries, day);
         const extra = list.length - MAX_CHIPS;
         const isToday = day === today;
+        const marked = highlight && day >= highlight.from && day <= highlight.to;
         return (
           <button
             key={day}
@@ -27,7 +28,7 @@ const MonthGrid = ({ days, visibleFrom, visibleTo, entries, today, onSelectDay }
             aria-label={`${day}, ${list.length} off`}
             className={`flex min-h-[6.5rem] flex-col items-stretch gap-1 border-b border-r border-gray-100 p-1.5 text-left transition hover:bg-[#fbf3fc] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#800080] ${
               inView ? 'bg-white' : 'bg-gray-50 opacity-60'
-            }`}
+            } ${marked ? 'ring-2 ring-inset ring-amber-400' : ''}`}
           >
             <span
               className={`flex h-6 w-6 items-center justify-center self-start rounded-full text-xs ${
