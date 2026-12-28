@@ -19,6 +19,7 @@ const {
   getSupervisorAssignments,
   setSupervisorDepartments
 } = require('../controllers/supervisorController');
+const { getLeaveCalendar } = require('../controllers/leaveCalendarController');
 const authMiddleware = require('../middleware/auth');
 const upload = require('../middleware/upload');
 
@@ -37,6 +38,9 @@ router.get('/balances/:userId', getUserLeaveBalances);
 router.put('/balances/:userId', updateLeaveBalances);
 router.get('/supervisors', getSupervisorAssignments);  // Who supervises what
 router.put('/supervisors/:userId', setSupervisorDepartments);  // Assign departments
+
+// ============ CALENDAR (every signed-in role; the controller limits what each sees) ============
+router.get('/calendar', getLeaveCalendar);
 
 // ============ SUPERVISOR ROUTES ============
 router.get('/supervisor/me', getMySupervisorInfo);
