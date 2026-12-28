@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import SantaHat from './SantaHat';
@@ -16,13 +16,43 @@ import {
   ClipboardDocumentCheckIcon  ,
   UserGroupIcon,
   LightBulbIcon,
-  CalendarDaysIcon
+  CalendarDaysIcon,
+  ChevronDownIcon
 } from '@heroicons/react/24/outline';
 import {
   HomeIcon as HomeIconSolid,
   UsersIcon as UsersIconSolid,
 } from '@heroicons/react/24/solid';
 
+
+// One menu entry: icon tile, label, and a dot when it is the current page.
+const NavItem = ({ item, onNavigate }) => (
+  <NavLink
+    to={item.href}
+    onClick={onNavigate}
+    className={({ isActive }) =>
+      `group flex items-center rounded-xl px-3 py-2 transition-all duration-200 ${
+        isActive
+          ? 'border border-[#e6cce6] bg-[#f3e5f5] text-[#800080] shadow-sm'
+          : 'border border-transparent text-[#5f5f6b] hover:bg-[#f8ecf8] hover:text-[#800080]'
+      }`
+    }
+  >
+    {({ isActive }) => (
+      <>
+        <div
+          className={`mr-3 flex h-8 w-8 items-center justify-center rounded-lg transition-all duration-200 ${
+            isActive ? 'bg-white text-[#800080] shadow-sm' : 'bg-transparent text-current group-hover:bg-white/70'
+          }`}
+        >
+          {isActive && item.iconSolid ? <item.iconSolid className="h-5 w-5" /> : <item.icon className="h-5 w-5" />}
+        </div>
+        <span className="text-sm font-medium">{item.name}</span>
+        {isActive && <div className="ml-auto h-2 w-2 rounded-full bg-[#800080]" />}
+      </>
+    )}
+  </NavLink>
+);
 
 const Sidebar = ({ isMobileMenuOpen, setIsMobileMenuOpen }) => {
   const { user } = useAuth();
@@ -55,42 +85,116 @@ const Sidebar = ({ isMobileMenuOpen, setIsMobileMenuOpen }) => {
     };
   }, [isMobileMenuOpen]);
 
-  const adminNavigation = [
-  { name: 'Dashboard', href: '/dashboard', icon: HomeIcon, iconSolid: HomeIconSolid },
-  { name: 'Employees', href: '/employees', icon: UsersIcon, iconSolid: UsersIconSolid },
-  { name: 'Payslips', href: '/payslips', icon: CurrencyDollarIcon },
-  { name: 'Leave Requests', href: '/leave-requests', icon: CalendarIcon },
-  { name: 'Leave Calendar', href: '/leave-calendar', icon: CalendarDaysIcon },
-  { name: 'Announcements', href: '/announcements', icon: MegaphoneIcon },
-  { name: 'Daily Trivia', href: '/trivia', icon: LightBulbIcon },
-  { name: 'Employee Handbook', href: '/policies', icon: BookOpenIcon },
-    { name: 'Feedback', href: '/feedback', icon: ChatBubbleLeftIcon },
+  // Dashboard stands alone at the top; everything else lives in a collapsible group.
+  const dashboardItem = { name: 'Dashboard', href: '/dashboard', icon: HomeIcon, iconSolid: HomeIconSolid };
 
-];
+  const adminGroups = [
+    {
+      key: 'people',
+      label: 'People & Pay',
+      items: [
+        { name: 'Employees', href: '/employees', icon: UsersIcon, iconSolid: UsersIconSolid },
+        { name: 'Payslips', href: '/payslips', icon: CurrencyDollarIcon },
+      ],
+    },
+    {
+      key: 'leave',
+      label: 'Leave',
+      items: [
+        { name: 'Leave Requests', href: '/leave-requests', icon: CalendarIcon },
+        { name: 'Leave Calendar', href: '/leave-calendar', icon: CalendarDaysIcon },
+      ],
+    },
+    {
+      key: 'engage',
+      label: 'Communication',
+      items: [
+        { name: 'Announcements', href: '/announcements', icon: MegaphoneIcon },
+        { name: 'Daily Trivia', href: '/trivia', icon: LightBulbIcon },
+      ],
+    },
+    {
+      key: 'resources',
+      label: 'Resources',
+      items: [
+        { name: 'Employee Handbook', href: '/policies', icon: BookOpenIcon },
+        { name: 'Feedback', href: '/feedback', icon: ChatBubbleLeftIcon },
+      ],
+    },
+  ];
 
-const employeeNavigation = [
-  { name: 'Dashboard', href: '/dashboard', icon: HomeIcon, iconSolid: HomeIconSolid },
-  { name: 'My Profile', href: '/my-profile', icon: UserCircleIcon },
-  { name: 'My Payslips', href: '/my-payslips', icon: CurrencyDollarIcon },
-  { name: 'My Leave Requests', href: '/my-leave-requests', icon: CalendarIcon },
-  { name: 'Leave Calendar', href: '/leave-calendar', icon: CalendarDaysIcon },
-  { name: 'Announcements', href: '/announcements', icon: MegaphoneIcon },
-  { name: 'Meet the Team', href: '/directory', icon: UserGroupIcon },
-  { name: 'Employee Handbook', href: '/policies', icon: BookOpenIcon },
-    { name: 'Support', href: '/support', icon: ChatBubbleLeftIcon },
-     
-];
   // Employees who supervise a department also get the team approval page
   const isSupervisor = !isAdmin && (user?.supervised_departments?.length || 0) > 0;
   const supervisorItem = { name: 'Team Leave Requests', href: '/team-leave-requests', icon: CalendarIcon };
-  const employeeItems = isSupervisor
-    ? [
-        ...employeeNavigation.slice(0, 4),
-        supervisorItem,
-        ...employeeNavigation.slice(4),
-      ]
-    : employeeNavigation;
-  const navigation = isAdmin ? adminNavigation : employeeItems;
+
+  const employeeGroups = [
+    {
+      key: 'me',
+      label: 'My Work',
+      items: [
+        { name: 'My Profile', href: '/my-profile', icon: UserCircleIcon },
+        { name: 'My Payslips', href: '/my-payslips', icon: CurrencyDollarIcon },
+      ],
+    },
+    {
+      key: 'leave',
+      label: 'Leave',
+      items: [
+        { name: 'My Leave Requests', href: '/my-leave-requests', icon: CalendarIcon },
+        ...(isSupervisor ? [supervisorItem] : []),
+        { name: 'Leave Calendar', href: '/leave-calendar', icon: CalendarDaysIcon },
+      ],
+    },
+    {
+      key: 'community',
+      label: 'Community',
+      items: [
+        { name: 'Announcements', href: '/announcements', icon: MegaphoneIcon },
+        { name: 'Meet the Team', href: '/directory', icon: UserGroupIcon },
+      ],
+    },
+    {
+      key: 'help',
+      label: 'Help & Resources',
+      items: [
+        { name: 'Employee Handbook', href: '/policies', icon: BookOpenIcon },
+        { name: 'Support', href: '/support', icon: ChatBubbleLeftIcon },
+      ],
+    },
+  ];
+  const groups = isAdmin ? adminGroups : employeeGroups;
+
+  // Which groups the person has folded away. Remembered on this device; if the browser
+  // will not let us store it, the menu simply starts open each time.
+  const STORAGE_KEY = 'sidebar-collapsed-groups';
+  const [collapsed, setCollapsed] = useState(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+      return Array.isArray(saved) ? saved : [];
+    } catch {
+      return [];
+    }
+  });
+  const saveCollapsed = (next) => {
+    setCollapsed(next);
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+    } catch {
+      /* private mode or storage blocked: ignore */
+    }
+  };
+  const toggleGroup = (key) =>
+    saveCollapsed(collapsed.includes(key) ? collapsed.filter((k) => k !== key) : [...collapsed, key]);
+
+  // Going to a page inside a folded group opens that group, so the current page is never hidden.
+  const activeGroupKey = groups.find((g) =>
+    g.items.some((i) => location.pathname === i.href || location.pathname.startsWith(`${i.href}/`))
+  )?.key;
+  useEffect(() => {
+    if (activeGroupKey && collapsed.includes(activeGroupKey)) {
+      saveCollapsed(collapsed.filter((k) => k !== activeGroupKey));
+    }
+  }, [location.pathname]);
 
   // Sidebar content component
   const SidebarContent = () => (
@@ -111,47 +215,36 @@ const employeeNavigation = [
       </div>
 
       {/* Navigation */}
-      <nav className="flex-1 px-4 py-6">
-        <div className="space-y-2">
-          {navigation.map((item) => (
-            <NavLink
-              key={item.name}
-              to={item.href}
-              onClick={() => setIsMobileMenuOpen(false)}
-              className={({ isActive }) =>
-                `group flex items-center rounded-2xl px-4 py-3 transition-all duration-200 ${
-                  isActive
-                    ? 'border border-[#e6cce6] bg-[#f3e5f5] text-[#800080] shadow-sm'
-                    : 'text-[#5f5f6b] hover:bg-[#f8ecf8] hover:text-[#800080]'
-                }`
-              }
-            >
-              {({ isActive }) => (
-                <>
-                  <div
-                    className={`mr-3 flex h-9 w-9 items-center justify-center rounded-xl transition-all duration-200 ${
-                      isActive
-                        ? 'bg-white text-[#800080] shadow-sm'
-                        : 'bg-transparent text-current group-hover:bg-white/70'
-                    }`}
-                  >
-                    {isActive && item.iconSolid ? (
-                      <item.iconSolid className="h-5 w-5" />
-                    ) : (
-                      <item.icon className="h-5 w-5" />
-                    )}
-                  </div>
-
-                  <span className="text-sm font-medium">{item.name}</span>
-
-                  {isActive && (
-                    <div className="ml-auto h-2.5 w-2.5 rounded-full bg-[#800080]" />
-                  )}
-                </>
-              )}
-            </NavLink>
-          ))}
+      <nav className="flex-1 px-3 py-4" aria-label="Main">
+        <div className="space-y-1">
+          <NavItem item={dashboardItem} onNavigate={() => setIsMobileMenuOpen(false)} />
         </div>
+
+        {groups.map((group) => {
+          const open = !collapsed.includes(group.key);
+          const panelId = `sidebar-group-${group.key}`;
+          return (
+            <div key={group.key} className="mt-4">
+              <button
+                type="button"
+                onClick={() => toggleGroup(group.key)}
+                aria-expanded={open}
+                aria-controls={panelId}
+                className="flex w-full items-center justify-between rounded-lg px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#a07aa0] transition hover:bg-[#f8ecf8] hover:text-[#800080]"
+              >
+                <span>{group.label}</span>
+                <ChevronDownIcon className={`h-4 w-4 transition-transform duration-200 ${open ? '' : '-rotate-90'}`} />
+              </button>
+              {open && (
+                <div id={panelId} className="mt-1 space-y-1">
+                  {group.items.map((item) => (
+                    <NavItem key={item.name} item={item} onNavigate={() => setIsMobileMenuOpen(false)} />
+                  ))}
+                </div>
+              )}
+            </div>
+          );
+        })}
       </nav>
 
       {/* Footer */}
