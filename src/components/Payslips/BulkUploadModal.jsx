@@ -235,12 +235,12 @@ const handleUpload = async () => {
           <div className="mt-6 p-4 bg-yellow-50 rounded-lg">
             <h4 className="font-medium text-yellow-800 mb-2">Important Notes:</h4>
             <ul className="text-sm text-yellow-700 space-y-1">
-              <li>â€¢ Employee Code must match existing employees in the system</li>
-              <li>â€¢ Date format: YYYY-MM-DD (e.g., 2024-03-15)</li>
-              <li>â€¢ Leave amount fields empty to use zero (0)</li>
-              <li>â€¢ Amount Subject to Tax and other totals are calculated automatically</li>
-              <li>â€¢ Status can be: generated, sent, or paid</li>
-              <li>â€¢ The system will validate each row and report any errors</li>
+              <li>• Employee Code must match existing employees in the system</li>
+              <li>• Date format: YYYY-MM-DD (e.g., 2024-03-15)</li>
+              <li>• Leave amount fields empty to use zero (0)</li>
+              <li>• Amount Subject to Tax and other totals are calculated automatically</li>
+              <li>• Status can be: generated, sent, or paid</li>
+              <li>• The system will validate each row and report any errors</li>
             </ul>
           </div>
         </div>

@@ -412,13 +412,13 @@ const EditLeaveRequestModal = ({
                             <strong>{daysRequested} days</strong>
                             {!sufficientBalance && (
                               <span className="block text-xs text-red-600 mt-1">
-                                âš ï¸ This exceeds your available balance! Admin
+                                ⚠️ This exceeds your available balance! Admin
                                 may approve as "Without Pay".
                               </span>
                             )}
                             {sufficientBalance && (
                               <span className="block text-xs text-green-600 mt-1">
-                                âœ“ You have sufficient balance. Admin will decide
+                                ✓ You have sufficient balance. Admin will decide
                                 pay type upon approval.
                               </span>
                             )}

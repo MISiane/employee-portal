@@ -383,7 +383,7 @@ const MyProfile = () => {
     try {
       const response = await uploadAvatar(formData);
       setProfile((prev) => ({ ...prev, avatar_url: response.avatarUrl }));
-      setSuccessMessage("Profile picture updated! ðŸŽ‰");
+      setSuccessMessage("Profile picture updated! 🎉");
       setTimeout(() => setSuccessMessage(""), 3000);
     } catch (error) {
       setErrorMessage("Error uploading picture");
@@ -701,7 +701,7 @@ const MyProfile = () => {
                               onClick={() => {
                                 setAvatarColor(color.value);
                                 setSuccessMessage(
-                                  `Avatar color changed to ${color.name}! ðŸŽ¨`,
+                                  `Avatar color changed to ${color.name}! 🎨`,
                                 );
                                 setTimeout(() => setSuccessMessage(""), 2000);
                               }}
@@ -790,7 +790,7 @@ const MyProfile = () => {
                             >
                               {uploadingAvatar
                                 ? "Uploading..."
-                                : "ðŸ“¸ Choose Picture"}
+                                : "📸 Choose Picture"}
                             </button>
                           </label>
 
@@ -801,7 +801,7 @@ const MyProfile = () => {
                               disabled={uploadingAvatar}
                               className="w-full py-2 bg-red-100 text-red-700 rounded-lg hover:bg-red-200 transition"
                             >
-                              ðŸ—‘ï¸ Remove Picture
+                              🗑️ Remove Picture
                             </button>
                           )}
 
@@ -844,7 +844,7 @@ const MyProfile = () => {
                               onClick={() => {
                                 setCurrentTheme(themeOption.value);
                                 setSuccessMessage(
-                                  `Theme changed to ${themeOption.name}! ðŸŽ¨`,
+                                  `Theme changed to ${themeOption.name}! 🎨`,
                                 );
                                 setTimeout(() => setSuccessMessage(""), 2000);
                               }}
@@ -892,7 +892,7 @@ const MyProfile = () => {
                         onClick={() => {
                           setShowCustomizationModal(false);
                           setSuccessMessage(
-                            "Your customization has been saved! ðŸŽ‰",
+                            "Your customization has been saved! 🎉",
                           );
                           setTimeout(() => setSuccessMessage(""), 2000);
                         }}
@@ -1066,7 +1066,7 @@ const MyProfile = () => {
                 <ul className="mt-2 space-y-1 pl-4">
                   {completion.missingFields.map((field, index) => (
                     <li key={index} className="list-disc">
-                      â€¢ {field}
+                      • {field}
                     </li>
                   ))}
                 </ul>
@@ -1080,7 +1080,7 @@ const MyProfile = () => {
             onClick={() => setEditing(true)}
             className={`mt-3 w-full text-center text-xs sm:text-sm font-medium ${theme.iconColor} hover:opacity-80 transition`}
           >
-            Complete Your Profile Now â†’
+            Complete Your Profile Now →
           </button>
         )}
       </div>
