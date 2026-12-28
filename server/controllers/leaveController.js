@@ -4,6 +4,7 @@ const { isSupervisorReady, notDeleted } = require('../utils/schema');
 const { supervisorsOfDepartment, isSupervisor } = require('../utils/supervisors');
 const { rangeOfPeriod } = require('../utils/cutoff');
 const { notify, notifyMany } = require('../utils/notify');
+const { attachClashes } = require('../utils/leaveClashes');
 
 // Supervisors who must approve a request from `userId` (in `department`) before the
 // admin sees it. Empty means it goes straight to the admin: nobody supervises the
@@ -461,6 +462,7 @@ const getAllLeaveRequests = async (req, res) => {
 
     const countResult = await pool.query(`SELECT COUNT(*) ${fromClause}`, filterValues);
     const total = parseInt(countResult.rows[0].count);
+    await attachClashes(pool, result.rows, { deletedFilter: notDeleted('lr') });
 
     res.json({
       leaveRequests: result.rows,

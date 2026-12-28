@@ -18,6 +18,7 @@ import {
 import api from "../api/config";
 import RowActionsMenu from "../components/LeaveRequests/RowActionsMenu";
 import { periodOfDate, periodLabel, periodOptions } from "../utils/cutoff";
+import ClashNotice from "../components/LeaveRequests/ClashNotice";
 
 const getFileUrl = (fileUrl) => {
   if (!fileUrl) return null;
@@ -842,6 +843,12 @@ const handleSaveEdit = async () => {
                       </p>
                     </div>
 
+                    {request.clashes?.total > 0 && (
+                      <div className="col-span-2">
+                        <ClashNotice clashes={request.clashes} department={request.department} />
+                      </div>
+                    )}
+
                     {/* REGULAR DAY OFF - ADD THIS */}
 {request.regular_days_off && (
   <div>
@@ -1073,6 +1080,14 @@ const handleSaveEdit = async () => {
                         <div className="text-xs text-gray-500 mt-1">
                           {days} day{days !== 1 ? "s" : ""}
                         </div>
+                        {request.clashes?.total > 0 && (
+                          <p
+                            className="mt-1 inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-800"
+                            title="Others in this department are off on these dates. Open the request to see who."
+                          >
+                            ⚠ {request.clashes.total} {request.clashes.total === 1 ? "clash" : "clashes"}
+                          </p>
+                        )}
                       </td>
                       <td className="px-4 lg:px-6 py-4">
                         <div
@@ -1289,6 +1304,12 @@ const handleSaveEdit = async () => {
                 <div className="text-sm font-medium">
                   {getStatusBadge(selectedRequest.status, selectedRequest)}
                 </div>
+
+                {selectedRequest.clashes?.total > 0 && (
+                  <div className="col-span-2">
+                    <ClashNotice clashes={selectedRequest.clashes} department={selectedRequest.department} detailed />
+                  </div>
+                )}
 
                 {selectedRequest.supervisor_decision && (
                   <>
@@ -1554,6 +1575,14 @@ const handleSaveEdit = async () => {
                     This request is still waiting for the department supervisor. Approving it
                     now is an admin override and will be recorded.
                   </div>
+                )}
+                {selectedRequest.clashes?.total > 0 && (
+                  <ClashNotice
+                    clashes={selectedRequest.clashes}
+                    department={selectedRequest.department}
+                    detailed
+                    className="mb-4"
+                  />
                 )}
                 <div className="mb-4 space-y-3">
                   <div className="grid grid-cols-2 gap-2 text-sm">

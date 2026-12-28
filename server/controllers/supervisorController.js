@@ -6,6 +6,7 @@ const {
   requeueOrphanedRequests,
 } = require('../utils/supervisors');
 const { notify, notifyMany, adminIds } = require('../utils/notify');
+const { attachClashes } = require('../utils/leaveClashes');
 
 const notReady = (res) =>
   res.status(503).json({ error: 'Supervisor approval is not set up on this server yet' });
@@ -120,6 +121,7 @@ const getSupervisorRequests = async (req, res) => {
     );
     const count = await pool.query(`SELECT COUNT(*) AS count ${from}`, values);
     const total = parseInt(count.rows[0].count, 10);
+    await attachClashes(pool, list.rows);
 
     res.json({
       leaveRequests: list.rows,

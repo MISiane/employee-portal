@@ -9,6 +9,7 @@ import {
 } from '@heroicons/react/24/outline';
 import { useAuth } from '../context/AuthContext';
 import { getSupervisorRequests, decideAsSupervisor } from '../api/leave';
+import ClashNotice from '../components/LeaveRequests/ClashNotice';
 
 const TABS = [
   { key: 'pending_supervisor', label: 'Waiting for me' },
@@ -275,6 +276,9 @@ const TeamLeaveRequests = () => {
                     {stage.label}
                   </span>
                 </div>
+                {r.status === 'pending_supervisor' && (
+                  <ClashNotice clashes={r.clashes} department={r.department} className="mt-3" />
+                )}
               </button>
             );
           })
@@ -377,6 +381,10 @@ const TeamLeaveRequests = () => {
                 </div>
               )}
             </dl>
+
+            {selected.status === 'pending_supervisor' && (
+              <ClashNotice clashes={selected.clashes} department={selected.department} detailed className="mt-4" />
+            )}
 
             {selected.status === 'pending_supervisor' ? (
               <div className="mt-5">
