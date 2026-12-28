@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { ChevronLeftIcon, ChevronRightIcon, CalendarDaysIcon } from '@heroicons/react/24/outline';
 import { getLeaveCalendar } from '../api/leave';
 import { currentPeriod, periodLabel, periodRange, shiftPeriod } from '../utils/cutoff';
@@ -23,10 +24,20 @@ const LeaveCalendar = () => {
   const isAdmin = user?.role === 'admin';
   const today = todayManila();
 
+  // A link from a leave request can open the calendar on that request's month and
+  // department, with the requested days outlined: ?month=2027-01&department=Kitchen&from=..&to=..
+  const [params] = useSearchParams();
+  const isMonth = (v) => /^\d{4}-(0[1-9]|1[0-2])$/.test(v || '');
+  const isDay = (v) => /^\d{4}-\d{2}-\d{2}$/.test(v || '');
+  const highlight =
+    isDay(params.get('from')) && isDay(params.get('to'))
+      ? { from: params.get('from'), to: params.get('to') }
+      : null;
+
   const [mode, setMode] = useState('month'); // 'month' | 'cutoff' (admin only)
-  const [month, setMonth] = useState(today.slice(0, 7));
+  const [month, setMonth] = useState(isMonth(params.get('month')) ? params.get('month') : today.slice(0, 7));
   const [period, setPeriod] = useState(currentPeriod());
-  const [department, setDepartment] = useState('');
+  const [department, setDepartment] = useState(params.get('department') || '');
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -167,14 +178,21 @@ const LeaveCalendar = () => {
       )}
 
       {/* Legend */}
-      {viewer?.sees_pending && (
+      {(viewer?.sees_pending || highlight) && (
         <div className="flex flex-wrap items-center gap-3 text-xs text-gray-600">
+          {highlight && (
+            <span className="flex items-center gap-1.5">
+              <span className="inline-block h-3 w-6 rounded border-2 border-amber-400" /> Requested dates
+            </span>
+          )}
+          {viewer?.sees_pending && (<>
           <span className="flex items-center gap-1.5">
             <span className={`inline-block h-3 w-6 rounded ${chipClass('approved')}`} /> Approved
           </span>
           <span className="flex items-center gap-1.5">
             <span className={`inline-block h-3 w-6 rounded ${chipClass('pending')}`} /> Waiting for approval
           </span>
+          </>)}
         </div>
       )}
 
@@ -195,6 +213,7 @@ const LeaveCalendar = () => {
                 visibleTo={visible.to}
                 entries={entries}
                 today={today}
+                highlight={highlight}
                 onSelectDay={setSelectedDay}
               />
             </div>
@@ -204,7 +223,7 @@ const LeaveCalendar = () => {
                   <EmptyState icon={CalendarDaysIcon} title="No one is off" hint={`Nothing booked for ${title}.`} />
                 </div>
               ) : (
-                <DayList days={days} visibleFrom={visible.from} visibleTo={visible.to} entries={entries} today={today} />
+                <DayList days={days} visibleFrom={visible.from} visibleTo={visible.to} entries={entries} today={today} highlight={highlight} />
               )}
             </div>
           </div>
