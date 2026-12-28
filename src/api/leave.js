@@ -42,3 +42,9 @@ export const setSupervisorDepartments = async (userId, departments) => {
   const response = await api.put(`/leave/supervisors/${userId}`, { departments });
   return response.data;
 };
+
+// Who is off, for the leave calendar. params: { from, to, department }
+export const getLeaveCalendar = async (params = {}) => {
+  const response = await api.get('/leave/calendar', { params });
+  return response.data;
+};

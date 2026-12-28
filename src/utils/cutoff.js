@@ -62,3 +62,17 @@ export const periodOptions = (back = 24, ahead = 2) => {
   }
   return options;
 };
+
+// Move a period key one period forward (1) or back (-1)
+export const shiftPeriod = (key, direction) => step(key, direction);
+
+// First and last day ("YYYY-MM-DD", inclusive) of a period key
+export const periodRange = (key) => {
+  const [y, mo, half] = key.split('-');
+  const year = Number(y);
+  const month = Number(mo);
+  if (half === 'A') return { from: `${y}-${mo}-11`, to: `${y}-${mo}-25` };
+  const nextYear = month === 12 ? year + 1 : year;
+  const nextMonth = month === 12 ? 1 : month + 1;
+  return { from: `${y}-${mo}-26`, to: `${nextYear}-${pad(nextMonth)}-10` };
+};
