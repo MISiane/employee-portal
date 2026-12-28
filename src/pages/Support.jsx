@@ -170,7 +170,7 @@ const Support = () => {
                       <details className="group">
                         <summary className="flex items-center justify-between p-4 cursor-pointer hover:bg-gray-50">
                           <span className="font-medium text-gray-800">{faq.question}</span>
-                          <span className="text-gray-400 group-open:rotate-180 transition-transform">â–¼</span>
+                          <span className="text-gray-400 group-open:rotate-180 transition-transform">▼</span>
                         </summary>
                         <div className="p-4 pt-0 text-gray-600 border-t">
                           <p>{faq.answer}</p>
@@ -302,8 +302,8 @@ const Support = () => {
 
                   {/* Info */}
                   <div className="bg-gray-50 rounded-lg p-3 text-xs text-gray-500">
-                    <p>ðŸ“ Page: {window.location.pathname}</p>
-                    <p className="mt-1">âš ï¸ Your feedback helps us improve the system!</p>
+                    <p>📍 Page: {window.location.pathname}</p>
+                    <p className="mt-1">⚠️ Your feedback helps us improve the system!</p>
                   </div>
 
                   {/* Buttons */}

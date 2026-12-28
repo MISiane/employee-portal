@@ -226,7 +226,7 @@ const CutoffDetailView = ({ startDate, endDate, onBack, employees }) => {
       {/* Header */}
       <div className="bg-gradient-to-r from-[#800080] to-[#660066] p-5 rounded-2xl text-white shadow-md">
         <h2 className="text-xl font-bold">
-          ðŸ“… {formatDate(startDate)} - {formatDate(endDate)}
+          📅 {formatDate(startDate)} - {formatDate(endDate)}
         </h2>
         <div className="flex flex-wrap gap-4 mt-2">
           <p className="text-purple-100">{pagination.total} payslip/s</p>
@@ -847,12 +847,12 @@ const confirmDelete = async () => {
     );
     
     if (response.success) {
-      alert(`âœ… ${response.message}`);
+      alert(`✅ ${response.message}`);
       closeDeleteMenu();
       await fetchData();
       await fetchPendingCount();
     } else {
-      alert('âŒ ' + response.message);
+      alert('❌ ' + response.message);
     }
   } catch (error) {
     console.error('Error deleting payslips:', error);
@@ -1031,9 +1031,9 @@ const getDeleteCount = (period, filter) => {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {periods.map((period) => {
   const statusBadges = [];
-  if (period.statusCounts.draft > 0) statusBadges.push(`ðŸ“„ Draft: ${period.statusCounts.draft}`);
-  if (period.statusCounts.approved > 0) statusBadges.push(`âœ… Approved: ${period.statusCounts.approved}`);
-  if (period.statusCounts.rejected > 0) statusBadges.push(`âŒ Rejected: ${period.statusCounts.rejected}`);
+  if (period.statusCounts.draft > 0) statusBadges.push(`📄 Draft: ${period.statusCounts.draft}`);
+  if (period.statusCounts.approved > 0) statusBadges.push(`✅ Approved: ${period.statusCounts.approved}`);
+  if (period.statusCounts.rejected > 0) statusBadges.push(`❌ Rejected: ${period.statusCounts.rejected}`);
 
   return (
     <div
@@ -1260,12 +1260,12 @@ const getDeleteCount = (period, filter) => {
           for the period:
         </p>
         <p className="text-sm font-medium text-gray-800 bg-gray-50 p-3 rounded-lg">
-          ðŸ“… {formatDate(deleteMenuPeriod.startDate)} - {formatDate(deleteMenuPeriod.endDate)}
+          📅 {formatDate(deleteMenuPeriod.startDate)} - {formatDate(deleteMenuPeriod.endDate)}
         </p>
         {deleteFilter === 'all' && deleteMenuPeriod.statusCounts.approved > 0 && (
           <div className="bg-red-50 border border-red-200 rounded-lg p-3">
             <p className="text-sm text-red-700 font-medium">
-              âš ï¸ Warning: {deleteMenuPeriod.statusCounts.approved} approved payslip(s) will also be deleted!
+              ⚠️ Warning: {deleteMenuPeriod.statusCounts.approved} approved payslip(s) will also be deleted!
             </p>
           </div>
         )}

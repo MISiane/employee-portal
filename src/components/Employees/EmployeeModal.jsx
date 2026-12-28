@@ -550,7 +550,7 @@ useEffect(() => {
             
             <div className="bg-amber-50 border border-amber-200 rounded-lg p-3 mb-4">
               <p className="text-xs text-amber-800">
-                âš ï¸ <strong>Important:</strong> Please save this password now and provide it to the employee. 
+                ⚠️ <strong>Important:</strong> Please save this password now and provide it to the employee. 
                 This is the only time it will be displayed. The employee will be prompted to change it on first login.
               </p>
             </div>

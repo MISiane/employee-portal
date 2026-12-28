@@ -124,8 +124,8 @@ const FeedbackModal = ({ isOpen, onClose }) => {
 
             {/* Info Note */}
             <div className="bg-gray-50 rounded-lg p-3 text-xs text-gray-500">
-              <p>ðŸ“ Page: {window.location.pathname}</p>
-              <p className="mt-1">âš ï¸ Your feedback helps us improve the system!</p>
+              <p>📍 Page: {window.location.pathname}</p>
+              <p className="mt-1">⚠️ Your feedback helps us improve the system!</p>
             </div>
 
             {/* Buttons */}

@@ -49,10 +49,10 @@ const AdminFeedback = () => {
 
   const typeOptions = [
     { value: '', label: 'All Types' },
-    { value: 'bug', label: 'Bug Report', icon: 'ðŸ›' },
-    { value: 'suggestion', label: 'Suggestion', icon: 'ðŸ’¡' },
-    { value: 'issue', label: 'System Issue', icon: 'âš ï¸' },
-    { value: 'question', label: 'Question', icon: 'â“' },
+    { value: 'bug', label: 'Bug Report', icon: '🐛' },
+    { value: 'suggestion', label: 'Suggestion', icon: '💡' },
+    { value: 'issue', label: 'System Issue', icon: '⚠️' },
+    { value: 'question', label: 'Question', icon: '❓' },
   ];
 
   useEffect(() => {

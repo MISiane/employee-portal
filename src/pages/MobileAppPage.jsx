@@ -31,7 +31,7 @@ const MobileAppPage = () => {
             Download APK
           </a>
           <p className="text-xs text-white/60 mt-3">
-            File size: ~5MB â€¢ Android 8.0+
+            File size: ~5MB • Android 8.0+
           </p>
         </div>
 
@@ -120,9 +120,9 @@ const MobileAppPage = () => {
             <div>
               <p className="text-sm font-semibold text-[#660066]">Quick Tips:</p>
               <ul className="text-xs text-[#660066] mt-1 space-y-1">
-                <li>â€¢ Make sure you have enough storage space (at least 50MB free)</li>
-                <li>â€¢ If download doesn't start, try a different browser (Chrome recommended)</li>
-                <li>â€¢ The app will update automatically when you open it</li>
+                <li>• Make sure you have enough storage space (at least 50MB free)</li>
+                <li>• If download doesn't start, try a different browser (Chrome recommended)</li>
+                <li>• The app will update automatically when you open it</li>
               </ul>
             </div>
           </div>
@@ -133,7 +133,7 @@ const MobileAppPage = () => {
           <div className="flex gap-3">
             <ShieldCheckIcon className="h-5 w-5 text-green-600 flex-shrink-0" />
             <div>
-              <p className="text-sm font-semibold text-green-800">âœ“ Safe & Secure</p>
+              <p className="text-sm font-semibold text-green-800">✓ Safe & Secure</p>
               <p className="text-xs text-green-700 mt-1">
                 This app is developed internally by Le Monet Hotel. The APK is verified and 
                 does not request unnecessary permissions.
@@ -146,16 +146,16 @@ const MobileAppPage = () => {
         <details className="bg-yellow-50 rounded-xl border border-yellow-200">
           <summary className="text-sm font-medium text-yellow-800 cursor-pointer p-4 list-none">
             <div className="flex items-center gap-2">
-              <span className="text-base">âš ï¸</span>
+              <span className="text-base">⚠️</span>
               <span>Having trouble installing?</span>
-              <span className="ml-auto text-xs text-yellow-600">â–¼</span>
+              <span className="ml-auto text-xs text-yellow-600">▼</span>
             </div>
           </summary>
           <div className="px-4 pb-4 pt-2 text-xs text-yellow-700 space-y-2 border-t border-yellow-200">
-            <p><span className="font-semibold">â€¢ "Install blocked"</span> - Go to Settings â†’ Security â†’ Enable "Unknown sources"</p>
-            <p><span className="font-semibold">â€¢ "File won't download"</span> - Check your internet connection and try again</p>
-            <p><span className="font-semibold">â€¢ "App won't open"</span> - Make sure you have Android 8.0 or newer</p>
-            <p><span className="font-semibold">â€¢ "Parse error"</span> - The APK may be corrupted. Try downloading again</p>
+            <p><span className="font-semibold">• "Install blocked"</span> - Go to Settings → Security → Enable "Unknown sources"</p>
+            <p><span className="font-semibold">• "File won't download"</span> - Check your internet connection and try again</p>
+            <p><span className="font-semibold">• "App won't open"</span> - Make sure you have Android 8.0 or newer</p>
+            <p><span className="font-semibold">• "Parse error"</span> - The APK may be corrupted. Try downloading again</p>
             <p className="pt-2 text-center text-yellow-800">
               Still stuck? Contact IT at <span className="font-mono">ianemina.artstream@gmail.com</span>
             </p>
