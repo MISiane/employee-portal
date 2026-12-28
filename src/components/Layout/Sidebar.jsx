@@ -15,7 +15,8 @@ import {
   QuestionMarkCircleIcon,
   ClipboardDocumentCheckIcon  ,
   UserGroupIcon,
-  LightBulbIcon
+  LightBulbIcon,
+  CalendarDaysIcon
 } from '@heroicons/react/24/outline';
 import {
   HomeIcon as HomeIconSolid,
@@ -59,6 +60,7 @@ const Sidebar = ({ isMobileMenuOpen, setIsMobileMenuOpen }) => {
   { name: 'Employees', href: '/employees', icon: UsersIcon, iconSolid: UsersIconSolid },
   { name: 'Payslips', href: '/payslips', icon: CurrencyDollarIcon },
   { name: 'Leave Requests', href: '/leave-requests', icon: CalendarIcon },
+  { name: 'Leave Calendar', href: '/leave-calendar', icon: CalendarDaysIcon },
   { name: 'Announcements', href: '/announcements', icon: MegaphoneIcon },
   { name: 'Daily Trivia', href: '/trivia', icon: LightBulbIcon },
   { name: 'Employee Handbook', href: '/policies', icon: BookOpenIcon },
@@ -71,6 +73,7 @@ const employeeNavigation = [
   { name: 'My Profile', href: '/my-profile', icon: UserCircleIcon },
   { name: 'My Payslips', href: '/my-payslips', icon: CurrencyDollarIcon },
   { name: 'My Leave Requests', href: '/my-leave-requests', icon: CalendarIcon },
+  { name: 'Leave Calendar', href: '/leave-calendar', icon: CalendarDaysIcon },
   { name: 'Announcements', href: '/announcements', icon: MegaphoneIcon },
   { name: 'Meet the Team', href: '/directory', icon: UserGroupIcon },
   { name: 'Employee Handbook', href: '/policies', icon: BookOpenIcon },

@@ -28,6 +28,7 @@ const PendingPayslips = lazy(() => import('./pages/PendingPayslips'));
 const EmployeeDirectory = lazy(() => import('./pages/EmployeeDirectory'));
 const MobileAppPage = lazy(() => import('./pages/MobileAppPage'));
 const TeamLeaveRequests = lazy(() => import('./pages/TeamLeaveRequests'));
+const LeaveCalendar = lazy(() => import('./pages/LeaveCalendar'));
 
 const PageLoader = () => (
   <div className="min-h-[60vh] flex items-center justify-center">
@@ -111,6 +112,7 @@ function App() {
               {/* Shared Routes */}
               <Route path="announcements" element={<Announcements />} />
               <Route path="trivia" element={<Trivia />} />
+              <Route path="leave-calendar" element={<LeaveCalendar />} />
               <Route path="/policies" element={<CompanyPolicies />} />
               <Route path="/support" element={<Support />} />
               <Route path="/directory" element={<EmployeeDirectory />} />
