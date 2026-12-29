@@ -29,6 +29,7 @@ import { SkeletonCard, SkeletonTiles } from '../components/Dashboard/Skeleton';
 import EmptyState from '../components/Dashboard/EmptyState';
 import RefreshButton from '../components/Dashboard/RefreshButton';
 import { PersonAvatar } from '../components/Dashboard/CelebrationBanner';
+import HolidayStrip from '../components/Dashboard/HolidayStrip';
 import useAutoRefresh from '../hooks/useAutoRefresh';
 import Modal from '../components/Common/Modal';
 import ConfirmModal from '../components/Common/ConfirmModal';
@@ -326,6 +327,8 @@ const Dashboard = () => {
           </div>
         </div>
       </div>
+
+      <HolidayStrip />
 
       <RefreshButton
         onClick={refresh}

@@ -4,13 +4,9 @@ import { useAuth } from '../context/AuthContext';
 import { getHolidays, createHoliday, updateHoliday, deleteHoliday } from '../api/holidays';
 import EmptyState from '../components/Dashboard/EmptyState';
 import { SkeletonBar } from '../components/Dashboard/Skeleton';
-import { dayHeading, todayManila } from '../components/LeaveCalendar/dates';
+import { todayManila } from '../components/LeaveCalendar/dates';
+import { HOLIDAY_TYPES, holidayType, weekdayName, longDate } from '../utils/holidayTypes';
 
-const TYPES = [
-  { value: 'regular', label: 'Regular holiday' },
-  { value: 'special', label: 'Special day' },
-];
-const typeLabel = (v) => TYPES.find((t) => t.value === v)?.label || v;
 
 const field =
   'w-full rounded-xl border border-[#e6cce6] px-3 py-2 text-gray-700 focus:border-[#800080] focus:outline-none focus:ring-2 focus:ring-[#800080]/20';
@@ -21,6 +17,7 @@ const HolidayForm = ({ holiday, year, onClose, onSaved }) => {
   const [date, setDate] = useState(holiday?.holiday_date || `${year}-01-01`);
   const [name, setName] = useState(holiday?.name || '');
   const [type, setType] = useState(holiday?.holiday_type || 'regular');
+  const [premium, setPremium] = useState(String(holiday?.premium_pay ?? 100));
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
 
@@ -29,7 +26,7 @@ const HolidayForm = ({ holiday, year, onClose, onSaved }) => {
     setError('');
     setSaving(true);
     try {
-      const body = { holiday_date: date, name, holiday_type: type };
+      const body = { holiday_date: date, name, holiday_type: type, premium_pay: premium === '' ? undefined : Number(premium) };
       if (editing) await updateHoliday(holiday.id, body);
       else await createHoliday(body);
       onSaved(date, editing ? 'Holiday updated.' : 'Holiday added.');
@@ -57,6 +54,7 @@ const HolidayForm = ({ holiday, year, onClose, onSaved }) => {
           <label className="block text-sm font-medium text-gray-700">
             Date
             <input type="date" required value={date} onChange={(e) => setDate(e.target.value)} className={`mt-1 ${field}`} />
+            {date && <span className="mt-1 block text-xs font-normal text-gray-500">{weekdayName(date)}</span>}
           </label>
           <label className="block text-sm font-medium text-gray-700">
             Name
@@ -73,14 +71,35 @@ const HolidayForm = ({ holiday, year, onClose, onSaved }) => {
           <fieldset>
             <legend className="text-sm font-medium text-gray-700">Type</legend>
             <div className="mt-1 flex flex-wrap gap-4">
-              {TYPES.map((t) => (
+              {HOLIDAY_TYPES.map((t) => (
                 <label key={t.value} className="flex items-center gap-2 text-sm text-gray-700">
-                  <input type="radio" name="holiday-type" checked={type === t.value} onChange={() => setType(t.value)} />
+                  <input
+                    type="radio"
+                    name="holiday-type"
+                    checked={type === t.value}
+                    onChange={() => { setType(t.value); setPremium(String(t.premium)); }}
+                  />
                   {t.label}
                 </label>
               ))}
             </div>
           </fieldset>
+          <label className="block text-sm font-medium text-gray-700">
+            Premium pay (%)
+            <input
+              type="number"
+              min="0"
+              max="300"
+              step="1"
+              inputMode="numeric"
+              value={premium}
+              onChange={(e) => setPremium(e.target.value)}
+              className={`mt-1 ${field}`}
+            />
+            <span className="mt-1 block text-xs font-normal text-gray-500">
+              Usually 100% for a regular holiday, 30% for a special non-working day, 0% for a special working day.
+            </span>
+          </label>
         </div>
         {error && <p className="mt-3 text-sm text-red-600">{error}</p>}
         <div className="mt-5 flex justify-end gap-2">
@@ -205,15 +224,14 @@ const Holidays = () => {
               <li key={h.id} className="flex items-center gap-3 px-4 py-3">
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-semibold text-gray-900">{h.name}</p>
-                  <p className="text-xs text-gray-500">{dayHeading(h.holiday_date)}</p>
+                  <p className="text-xs text-gray-500">{weekdayName(h.holiday_date)}, {longDate(h.holiday_date)}</p>
                 </div>
-                <span
-                  className={`flex-shrink-0 rounded-full px-2.5 py-0.5 text-xs font-medium ${
-                    h.holiday_type === 'regular' ? 'bg-rose-100 text-rose-700' : 'bg-sky-100 text-sky-700'
-                  }`}
-                >
-                  {typeLabel(h.holiday_type)}
-                </span>
+                <div className="flex flex-shrink-0 flex-col items-end gap-1 sm:flex-row sm:items-center sm:gap-2">
+                  <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${holidayType(h.holiday_type).badge}`}>
+                    {holidayType(h.holiday_type).label}
+                  </span>
+                  <span className="w-12 text-right text-xs font-semibold text-gray-700" title="Premium pay">{h.premium_pay}%</span>
+                </div>
                 <button onClick={() => setEditing(h)} aria-label={`Edit ${h.name}`} className="rounded-lg p-1.5 text-gray-500 hover:bg-[#f5e6f7] hover:text-[#800080]">
                   <PencilIcon className="h-4 w-4" />
                 </button>
@@ -233,7 +251,7 @@ const Holidays = () => {
           <div role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()} className="w-full max-w-sm rounded-2xl bg-white p-5 shadow-xl">
             <h2 className="text-lg font-semibold text-gray-900">Remove this holiday?</h2>
             <p className="mt-2 text-sm text-gray-600">
-              {removing.name} ({dayHeading(removing.holiday_date)}) will disappear from the leave calendar.
+              {removing.name} ({longDate(removing.holiday_date)}) will disappear from the leave calendar.
             </p>
             {removeError && <p className="mt-2 text-sm text-red-600">{removeError}</p>}
             <div className="mt-4 flex justify-end gap-2">

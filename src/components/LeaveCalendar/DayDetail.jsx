@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { holidayType, premiumLabel } from '../../utils/holidayTypes';
 import { XMarkIcon } from '@heroicons/react/24/outline';
 import { dayHeading, entriesOn } from './dates';
 import PersonRow from './PersonRow';
@@ -34,6 +35,9 @@ const DayDetail = ({ day, entries, holiday, onClose }) => {
         {holiday && (
           <p className="mb-2 rounded-lg bg-rose-50 px-3 py-2 text-sm font-medium text-rose-700">
             Holiday: {holiday.name}
+            <span className="block text-xs font-normal text-rose-600">
+              {holidayType(holiday.holiday_type).label} · {premiumLabel(holiday)}
+            </span>
           </p>
         )}
         {list.length === 0 ? (

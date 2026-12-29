@@ -83,7 +83,7 @@ const getLeaveCalendar = async (req, res) => {
     let holidays = [];
     try {
       const h = await pool.query(
-        `SELECT TO_CHAR(holiday_date, 'YYYY-MM-DD') AS holiday_date, name, holiday_type
+        `SELECT TO_CHAR(holiday_date, 'YYYY-MM-DD') AS holiday_date, name, holiday_type, premium_pay
          FROM holidays WHERE holiday_date BETWEEN $1::date AND $2::date ORDER BY holiday_date`,
         [range.from, range.to]
       );

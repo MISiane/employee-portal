@@ -2,7 +2,7 @@ const pool = require('../config/database');
 const { validateHoliday } = require('../utils/holidays');
 const { isRealDate } = require('../utils/leaveCalendar');
 
-const COLUMNS = `id, TO_CHAR(holiday_date, 'YYYY-MM-DD') AS holiday_date, name, holiday_type`;
+const COLUMNS = `id, TO_CHAR(holiday_date, 'YYYY-MM-DD') AS holiday_date, name, holiday_type, premium_pay`;
 
 const isAdmin = (req, res, next) => {
   if (req.user.role !== 'admin') return res.status(403).json({ error: 'Access denied. Admin only.' });
@@ -44,12 +44,12 @@ const isDuplicate = (error) => error && error.code === '23505';
 const createHoliday = async (req, res) => {
   const checked = validateHoliday(req.body);
   if (checked.error) return res.status(400).json({ error: checked.error });
-  const { holiday_date, name, holiday_type } = checked.value;
+  const { holiday_date, name, holiday_type, premium_pay } = checked.value;
   try {
     const result = await pool.query(
-      `INSERT INTO holidays (holiday_date, name, holiday_type, created_by)
-       VALUES ($1, $2, $3, $4) RETURNING ${COLUMNS}`,
-      [holiday_date, name, holiday_type, req.user.id]
+      `INSERT INTO holidays (holiday_date, name, holiday_type, premium_pay, created_by)
+       VALUES ($1, $2, $3, $4, $5) RETURNING ${COLUMNS}`,
+      [holiday_date, name, holiday_type, premium_pay, req.user.id]
     );
     res.status(201).json({ holiday: result.rows[0] });
   } catch (error) {
@@ -67,12 +67,12 @@ const updateHoliday = async (req, res) => {
   if (!Number.isInteger(id)) return res.status(400).json({ error: 'Invalid holiday' });
   const checked = validateHoliday(req.body);
   if (checked.error) return res.status(400).json({ error: checked.error });
-  const { holiday_date, name, holiday_type } = checked.value;
+  const { holiday_date, name, holiday_type, premium_pay } = checked.value;
   try {
     const result = await pool.query(
-      `UPDATE holidays SET holiday_date = $1, name = $2, holiday_type = $3, updated_at = CURRENT_TIMESTAMP
-       WHERE id = $4 RETURNING ${COLUMNS}`,
-      [holiday_date, name, holiday_type, id]
+      `UPDATE holidays SET holiday_date = $1, name = $2, holiday_type = $3, premium_pay = $4, updated_at = CURRENT_TIMESTAMP
+       WHERE id = $5 RETURNING ${COLUMNS}`,
+      [holiday_date, name, holiday_type, premium_pay, id]
     );
     if (result.rows.length === 0) return res.status(404).json({ error: 'Holiday not found' });
     res.json({ holiday: result.rows[0] });
