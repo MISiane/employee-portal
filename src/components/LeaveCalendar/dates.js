@@ -62,3 +62,7 @@ export const entriesOn = (entries, day) =>
     .filter((e) => e.start_date <= day && e.end_date >= day)
     // approved first, then pending, then by name
     .sort((a, b) => (a.status === b.status ? a.name.localeCompare(b.name) : a.status === 'approved' ? -1 : 1));
+
+// { 'YYYY-MM-DD': { name, holiday_type } } from the calendar's holiday list
+export const holidayMap = (holidays = []) =>
+  Object.fromEntries(holidays.map((h) => [h.holiday_date, h]));

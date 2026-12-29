@@ -17,6 +17,7 @@ import {
   UserGroupIcon,
   LightBulbIcon,
   CalendarDaysIcon,
+  SunIcon,
   ChevronDownIcon
 } from '@heroicons/react/24/outline';
 import {
@@ -103,6 +104,7 @@ const Sidebar = ({ isMobileMenuOpen, setIsMobileMenuOpen }) => {
       items: [
         { name: 'Leave Requests', href: '/leave-requests', icon: CalendarIcon },
         { name: 'Leave Calendar', href: '/leave-calendar', icon: CalendarDaysIcon },
+        { name: 'Holidays', href: '/holidays', icon: SunIcon },
       ],
     },
     {
