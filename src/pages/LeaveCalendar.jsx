@@ -13,7 +13,7 @@ import DayList from '../components/LeaveCalendar/DayList';
 import DayDetail from '../components/LeaveCalendar/DayDetail';
 import { chipClass, personOf } from '../components/LeaveCalendar/Chip';
 import {
-  addMonths, eachDay, entriesOn, gridRange, monthEnd, monthLabel, monthStart, todayManila,
+  addMonths, eachDay, entriesOn, gridRange, holidayMap, monthEnd, monthLabel, monthStart, todayManila,
 } from '../components/LeaveCalendar/dates';
 
 const btn =
@@ -77,6 +77,8 @@ const LeaveCalendar = () => {
 
   const viewer = data?.viewer;
   const entries = data?.entries || [];
+  const holidays = useMemo(() => holidayMap(data?.holidays), [data]);
+  const monthHolidays = Object.keys(holidays).filter((d) => d >= visible.from && d <= visible.to).length;
   const offToday = entriesOn(entries, today).filter((e) => e.status === 'approved');
   const todayLoaded = today >= grid.start && today <= grid.end;
   const monthCount = new Set(
@@ -163,6 +165,11 @@ const LeaveCalendar = () => {
         <div className="rounded-xl border border-[#e6cce6] bg-[#f5e6f7] p-3 sm:p-4">
           <p className="mb-2 text-sm font-semibold text-[#800080]">
             {offToday.length === 0 ? 'No one is off today' : `Off today (${offToday.length})`}
+            {holidays[today] && (
+              <span className="ml-2 rounded-full bg-rose-100 px-2 py-0.5 text-xs font-medium text-rose-700">
+                Holiday: {holidays[today].name}
+              </span>
+            )}
           </p>
           {offToday.length > 0 && (
             <div className="flex flex-wrap gap-x-4 gap-y-2">
@@ -178,8 +185,13 @@ const LeaveCalendar = () => {
       )}
 
       {/* Legend */}
-      {(viewer?.sees_pending || highlight) && (
+      {(viewer?.sees_pending || highlight || monthHolidays > 0) && (
         <div className="flex flex-wrap items-center gap-3 text-xs text-gray-600">
+          {monthHolidays > 0 && (
+            <span className="flex items-center gap-1.5">
+              <span className="inline-block h-3 w-6 rounded bg-rose-100" /> Holiday
+            </span>
+          )}
           {highlight && (
             <span className="flex items-center gap-1.5">
               <span className="inline-block h-3 w-6 rounded border-2 border-amber-400" /> Requested dates
@@ -214,16 +226,17 @@ const LeaveCalendar = () => {
                 entries={entries}
                 today={today}
                 highlight={highlight}
+                holidays={holidays}
                 onSelectDay={setSelectedDay}
               />
             </div>
             <div className="md:hidden">
-              {monthCount === 0 ? (
+              {monthCount === 0 && monthHolidays === 0 ? (
                 <div className="rounded-xl border border-[#e6cce6] bg-white">
                   <EmptyState icon={CalendarDaysIcon} title="No one is off" hint={`Nothing booked for ${title}.`} />
                 </div>
               ) : (
-                <DayList days={days} visibleFrom={visible.from} visibleTo={visible.to} entries={entries} today={today} highlight={highlight} />
+                <DayList days={days} visibleFrom={visible.from} visibleTo={visible.to} entries={entries} today={today} highlight={highlight} holidays={holidays} />
               )}
             </div>
           </div>
@@ -233,7 +246,9 @@ const LeaveCalendar = () => {
         </>
       ) : null}
 
-      {selectedDay && <DayDetail day={selectedDay} entries={entries} onClose={() => setSelectedDay(null)} />}
+      {selectedDay && (
+        <DayDetail day={selectedDay} entries={entries} holiday={holidays[selectedDay]} onClose={() => setSelectedDay(null)} />
+      )}
     </div>
   );
 };

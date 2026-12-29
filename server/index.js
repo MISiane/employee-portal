@@ -10,6 +10,7 @@ const announcementRoutes = require('./routes/announcements');
 const feedbackRoutes = require('./routes/feedback');
 const pollRoutes = require('./routes/polls');
 const triviaRoutes = require('./routes/trivia');
+const holidayRoutes = require('./routes/holidays');
 const dashboardRoutes = require('./routes/dashboard');
 const { loginPerAccountLimiter, loginPerIpLimiter } = require('./middleware/loginLimiters');
 const errorHandler = require('./middleware/errorHandler');
@@ -121,6 +122,7 @@ app.use('/api/announcements', announcementRoutes);
 // the feedback router's blanket router.use(authMiddleware) running first.
 app.use('/api/polls', authMiddleware, pollRoutes);
 app.use('/api/trivia', authMiddleware, triviaRoutes);
+app.use('/api/holidays', authMiddleware, holidayRoutes);
 app.use('/api/dashboard', authMiddleware, dashboardRoutes);
 app.use('/api/notifications', authMiddleware, notificationsRouter);
 app.use('/api', feedbackRoutes);

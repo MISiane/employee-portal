@@ -29,6 +29,7 @@ const EmployeeDirectory = lazy(() => import('./pages/EmployeeDirectory'));
 const MobileAppPage = lazy(() => import('./pages/MobileAppPage'));
 const TeamLeaveRequests = lazy(() => import('./pages/TeamLeaveRequests'));
 const LeaveCalendar = lazy(() => import('./pages/LeaveCalendar'));
+const Holidays = lazy(() => import('./pages/Holidays'));
 
 const PageLoader = () => (
   <div className="min-h-[60vh] flex items-center justify-center">
@@ -100,6 +101,7 @@ function App() {
               <Route path="pending-payslips" element={<PendingPayslips />} />
               <Route path="reports" element={<Reports />} />
               <Route path="feedback" element={<AdminFeedback />} />
+              <Route path="holidays" element={<Holidays />} />
               
               
               {/* Employee Only Routes */}

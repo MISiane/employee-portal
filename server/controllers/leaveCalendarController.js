@@ -78,7 +78,21 @@ const getLeaveCalendar = async (req, res) => {
       .map((r) => r.department)
       .filter((d) => !allowed || allowed.includes(norm(d)));
 
-    res.json({ ...range, viewer: viewerInfo(scope), departments: shown, entries });
+    // Holidays in the range, for everyone. If the holidays table is not there yet the
+    // calendar still works, just without them.
+    let holidays = [];
+    try {
+      const h = await pool.query(
+        `SELECT TO_CHAR(holiday_date, 'YYYY-MM-DD') AS holiday_date, name, holiday_type
+         FROM holidays WHERE holiday_date BETWEEN $1::date AND $2::date ORDER BY holiday_date`,
+        [range.from, range.to]
+      );
+      holidays = h.rows;
+    } catch (error) {
+      console.error('Could not load holidays for the calendar:', error.message);
+    }
+
+    res.json({ ...range, viewer: viewerInfo(scope), departments: shown, entries, holidays });
   } catch (error) {
     console.error('Error in getLeaveCalendar:', error);
     res.status(500).json({ error: 'Could not load the leave calendar' });

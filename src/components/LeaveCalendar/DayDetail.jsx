@@ -4,7 +4,7 @@ import { dayHeading, entriesOn } from './dates';
 import PersonRow from './PersonRow';
 
 // Everyone who is off on one day, opened by clicking a day in the grid.
-const DayDetail = ({ day, entries, onClose }) => {
+const DayDetail = ({ day, entries, holiday, onClose }) => {
   useEffect(() => {
     const onKey = (e) => e.key === 'Escape' && onClose();
     window.addEventListener('keydown', onKey);
@@ -31,6 +31,11 @@ const DayDetail = ({ day, entries, onClose }) => {
             <XMarkIcon className="h-5 w-5" />
           </button>
         </div>
+        {holiday && (
+          <p className="mb-2 rounded-lg bg-rose-50 px-3 py-2 text-sm font-medium text-rose-700">
+            Holiday: {holiday.name}
+          </p>
+        )}
         {list.length === 0 ? (
           <p className="py-6 text-center text-sm text-gray-500">No one is off on this day.</p>
         ) : (
