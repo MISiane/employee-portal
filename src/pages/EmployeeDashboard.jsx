@@ -20,6 +20,7 @@ import { getTodayBirthdays, getTodayAnniversaries } from "../api/employees";
 import BirthdayComments from "../components/BirthdayComments";
 import CelebrationBanner from "../components/Dashboard/CelebrationBanner";
 import TriviaStrip from "../components/Trivia/TriviaStrip";
+import HolidayStrip from "../components/Dashboard/HolidayStrip";
 import { CARD, CARD_TINT, CARD_HOVER } from "../components/Dashboard/cardStyles";
 import { SkeletonCard, SkeletonTiles } from "../components/Dashboard/Skeleton";
 import EmptyState from "../components/Dashboard/EmptyState";
@@ -238,6 +239,9 @@ const EmployeeDashboard = () => {
           </div>
         </div>
       </div>
+      {/* Today's holiday, or the next one, with a shortcut to the leave calendar */}
+      <HolidayStrip />
+
       {/* Daily trivia strip (hides itself if it can't load) */}
       <TriviaStrip />
 
