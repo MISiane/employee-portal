@@ -11,7 +11,7 @@ const ThemeToggle = () => {
       onClick={() => setTheme(dark ? 'light' : 'dark')}
       title={label}
       aria-label={label}
-      className="rounded-2xl p-2 sm:p-2.5 text-[#800080] transition-colors hover:bg-[#f5e6f7] hover:text-[#660066]"
+      className="rounded-xl p-2 sm:p-2.5 text-brand-600 transition-colors hover:bg-brand-100 hover:text-brand-700"
     >
       {dark ? <SunIcon className="h-5 w-5 sm:h-6 sm:w-6" /> : <MoonIcon className="h-5 w-5 sm:h-6 sm:w-6" />}
     </button>

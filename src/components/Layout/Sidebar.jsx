@@ -34,8 +34,8 @@ const NavItem = ({ item, onNavigate }) => (
     className={({ isActive }) =>
       `group flex items-center rounded-xl px-3 py-2 transition-all duration-200 ${
         isActive
-          ? 'border border-[#e6cce6] bg-[#f3e5f5] text-[#800080] shadow-sm'
-          : 'border border-transparent text-[#5f5f6b] hover:bg-[#f8ecf8] hover:text-[#800080]'
+          ? 'border border-brand-200 bg-[#f3e5f5] text-brand-600 shadow-sm'
+          : 'border border-transparent text-[#5f5f6b] hover:bg-[#f8ecf8] hover:text-brand-600'
       }`
     }
   >
@@ -43,13 +43,13 @@ const NavItem = ({ item, onNavigate }) => (
       <>
         <div
           className={`mr-3 flex h-8 w-8 items-center justify-center rounded-lg transition-all duration-200 ${
-            isActive ? 'bg-white text-[#800080] shadow-sm' : 'bg-transparent text-current group-hover:bg-white/70'
+            isActive ? 'bg-white text-brand-600 shadow-sm' : 'bg-transparent text-current group-hover:bg-white/70'
           }`}
         >
           {isActive && item.iconSolid ? <item.iconSolid className="h-5 w-5" /> : <item.icon className="h-5 w-5" />}
         </div>
         <span className="text-sm font-medium">{item.name}</span>
-        {isActive && <div className="ml-auto h-2 w-2 rounded-full bg-[#800080]" />}
+        {isActive && <div className="ml-auto h-2 w-2 rounded-full bg-brand-600" />}
       </>
     )}
   </NavLink>
@@ -202,7 +202,7 @@ const Sidebar = ({ isMobileMenuOpen, setIsMobileMenuOpen }) => {
   const SidebarContent = () => (
     <>
       {/* Header */}
-      <div className="flex h-16 items-center justify-start gap-3 border-b border-[#993399] bg-[#800080] px-4">
+      <div className="flex h-16 items-center justify-start gap-3 border-b border-[#993399] bg-brand-600 pl-4 pr-14 lg:pr-4">
         <div className="relative flex h-10 w-10 items-center justify-center rounded-full bg-white shadow-sm">
           <SantaHat />
           <img
@@ -232,7 +232,7 @@ const Sidebar = ({ isMobileMenuOpen, setIsMobileMenuOpen }) => {
                 onClick={() => toggleGroup(group.key)}
                 aria-expanded={open}
                 aria-controls={panelId}
-                className="flex w-full items-center justify-between rounded-lg px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#a07aa0] transition hover:bg-[#f8ecf8] hover:text-[#800080]"
+                className="flex w-full items-center justify-between rounded-lg px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-gray-500 transition hover:bg-[#f8ecf8] hover:text-brand-600"
               >
                 <span>{group.label}</span>
                 <ChevronDownIcon className={`h-4 w-4 transition-transform duration-200 ${open ? '' : '-rotate-90'}`} />
@@ -250,10 +250,10 @@ const Sidebar = ({ isMobileMenuOpen, setIsMobileMenuOpen }) => {
       </nav>
 
       {/* Footer */}
-      <div className="border-t border-[#e6cce6] p-4">
-        <div className="rounded-2xl border border-[#e6cce6] bg-[#f5e6f7] p-4 shadow-sm">
+      <div className="border-t border-brand-200 p-4">
+        <div className="rounded-2xl border border-brand-200 bg-brand-100 p-4 shadow-sm">
           <div className="flex items-center">
-            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#800080] text-sm font-semibold text-white shadow-sm">
+            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-brand-600 text-sm font-semibold text-white shadow-sm">
               {user?.first_name?.charAt(0) || 'U'}
               {user?.last_name?.charAt(0) || ''}
             </div>
@@ -280,7 +280,7 @@ const Sidebar = ({ isMobileMenuOpen, setIsMobileMenuOpen }) => {
   return (
     <>
       {/* Desktop Sidebar - Static, not fixed */}
-      <div className="hidden lg:block w-64 bg-[#fbf7fc] border-r border-[#e6cce6] shadow-sm overflow-y-auto shrink-0">
+      <div className="hidden lg:block w-64 bg-[#fbf7fc] border-r border-brand-200 shadow-sm overflow-y-auto shrink-0">
         <SidebarContent />
       </div>
 
@@ -294,7 +294,7 @@ const Sidebar = ({ isMobileMenuOpen, setIsMobileMenuOpen }) => {
           />
           
           {/* Mobile Sidebar */}
-          <div className="fixed left-0 top-0 z-50 h-full w-64 bg-[#fbf7fc] border-r border-[#e6cce6] shadow-xl lg:hidden transform transition-transform duration-300 ease-out">
+          <div className="fixed left-0 top-0 z-50 h-full w-64 bg-[#fbf7fc] border-r border-brand-200 shadow-xl lg:hidden transform transition-transform duration-300 ease-out">
             {/* Close Button */}
             <button
               onClick={() => setIsMobileMenuOpen(false)}
@@ -304,7 +304,7 @@ const Sidebar = ({ isMobileMenuOpen, setIsMobileMenuOpen }) => {
               <XMarkIcon className="h-5 w-5" />
             </button>
             
-            <div className="h-full overflow-y-auto pt-12">
+            <div className="h-full overflow-y-auto">
               <SidebarContent />
             </div>
           </div>
