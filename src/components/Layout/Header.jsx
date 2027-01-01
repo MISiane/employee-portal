@@ -238,9 +238,9 @@ const handleSearch = async (e) => {
       case 'leave':
         return <CalendarIcon className="h-5 w-5 text-yellow-500" />;
       case 'announcement':
-        return <MegaphoneIcon className="h-5 w-5 text-[#800080]" />;
+        return <MegaphoneIcon className="h-5 w-5 text-brand-600" />;
       default:
-        return <BellIcon className="h-5 w-5 text-[#800080]" />;
+        return <BellIcon className="h-5 w-5 text-brand-600" />;
     }
   };
 
@@ -251,14 +251,14 @@ const handleSearch = async (e) => {
 
   return (
     <>
-      <header className="sticky top-0 z-10 border-b border-[#e6cce6] bg-white/95 backdrop-blur-sm">
+      <header className="sticky top-0 z-10 border-b border-brand-200 bg-white/95 backdrop-blur-sm">
         <div className="flex items-center justify-between px-3 sm:px-6 py-2 sm:py-3">
           {/* Mobile Menu Button */}
           <button
             type="button"
             onClick={onOpenMobileMenu}
             aria-label="Open navigation menu"
-            className="lg:hidden mr-2 p-2 text-[#800080] hover:bg-[#f5e6f7] rounded-xl transition-colors"
+            className="lg:hidden mr-2 p-2 text-brand-600 hover:bg-brand-100 rounded-xl transition-colors"
           >
             <Bars3Icon className="h-6 w-6" />
           </button>
@@ -272,7 +272,7 @@ const handleSearch = async (e) => {
                 placeholder="Search employees, announcements..."
                 value={searchTerm}
                 onChange={handleSearch}
-                className="w-full rounded-2xl border border-[#e6cce6] bg-[#faf5fb] py-2.5 pl-10 pr-10 text-sm text-gray-700 placeholder:text-[#b08ab0] focus:border-[#800080] focus:outline-none focus:ring-2 focus:ring-[#800080]/20"
+                className="w-full rounded-[10px] border border-brand-200 bg-brand-50 py-2.5 pl-10 pr-10 text-sm text-gray-700 placeholder:text-[#b08ab0] focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/20"
               />
               {searchTerm && (
                 <button
@@ -283,15 +283,15 @@ const handleSearch = async (e) => {
                     setSearchResults([]);
                     setShowSearchResults(false);
                   }}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-[#800080]"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
                 >
-                  <XMarkIcon className="h-4 w-4 text-[#b08ab0] hover:text-[#800080]" />
+                  <XMarkIcon className="h-4 w-4 text-[#b08ab0] hover:text-brand-600" />
                 </button>
               )}
             </div>
 
             {showSearchResults && searchResults.length > 0 && (
-              <div className="absolute left-0 right-0 top-full z-20 mt-2 max-h-96 overflow-y-auto rounded-2xl border border-[#e6cce6] bg-white shadow-[0_16px_40px_-20px_rgba(128,0,128,0.25)]">
+              <div className="absolute left-0 right-0 top-full z-20 mt-2 max-h-96 overflow-y-auto rounded-2xl border border-brand-200 bg-white shadow-[0_16px_40px_-20px_rgba(128,0,128,0.25)]">
                 {searchResults.map((result) => (
                   <button
                     type="button"
@@ -301,7 +301,7 @@ const handleSearch = async (e) => {
                       setShowSearchResults(false);
                       setSearchTerm('');
                     }}
-                    className="flex w-full text-left cursor-pointer items-center border-b border-[#f1e4f2] p-3 transition-colors hover:bg-[#faf2fb] focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#800080] last:border-0"
+                    className="flex w-full text-left cursor-pointer items-center border-b border-[#f1e4f2] p-3 transition-colors hover:bg-[#faf2fb] focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-600 last:border-0"
                   >
                     {/* Avatar or Icon */}
                     <div className="mr-3">
@@ -312,8 +312,8 @@ const handleSearch = async (e) => {
                           className="h-10 w-10 rounded-full object-cover"
                         />
                       ) : (
-                        <div className="rounded-xl bg-[#f5e6f7] p-2">
-                          <result.icon className="h-5 w-5 text-[#800080]" />
+                        <div className="rounded-xl bg-brand-100 p-2">
+                          <result.icon className="h-5 w-5 text-brand-600" />
                         </div>
                       )}
                     </div>
@@ -335,7 +335,7 @@ const handleSearch = async (e) => {
             type="button"
             aria-label="Open search"
             onClick={() => setShowMobileSearch(true)}
-            className="sm:hidden p-2 text-[#800080] hover:bg-[#f5e6f7] rounded-xl transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#800080]"
+            className="sm:hidden p-2 text-brand-600 hover:bg-brand-100 rounded-xl transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
           >
             <MagnifyingGlassIcon className="h-5 w-5" />
           </button>
@@ -345,7 +345,7 @@ const handleSearch = async (e) => {
             <ThemeToggle />
 <button
   onClick={() => navigate('/mobile-app')}
-  className="flex items-center gap-1.5 rounded-2xl px-2 sm:px-3 py-1.5 text-[#800080] transition-colors hover:bg-[#f5e6f7] hover:text-[#660066]"
+  className="flex items-center gap-1.5 rounded-xl px-2 sm:px-3 py-1.5 text-brand-600 transition-colors hover:bg-brand-100 hover:text-brand-700"
   title="Download Mobile App"
 >
   <CloudArrowDownIcon className="h-4 w-4 sm:h-5 sm:w-5" />
@@ -359,19 +359,19 @@ const handleSearch = async (e) => {
                 aria-expanded={showNotifications}
                 aria-haspopup="true"
                 onClick={() => setShowNotifications(!showNotifications)}
-                className="relative rounded-2xl p-2 sm:p-2.5 text-[#800080] transition-colors hover:bg-[#f5e6f7] hover:text-[#660066] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#800080]"
+                className="relative rounded-xl p-2 sm:p-2.5 text-brand-600 transition-colors hover:bg-brand-100 hover:text-brand-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
               >
                 <BellIcon className="h-5 w-5 sm:h-6 sm:w-6" />
                 {unreadCount > 0 && (
-                  <span className="absolute -top-1 -right-1 flex h-4 w-4 sm:h-5 sm:w-5 items-center justify-center rounded-full bg-[#800080] text-[10px] sm:text-xs text-white">
+                  <span className="absolute -top-1 -right-1 flex h-4 w-4 sm:h-5 sm:w-5 items-center justify-center rounded-full bg-brand-600 text-[10px] sm:text-xs text-white">
                     {unreadCount > 9 ? '9+' : unreadCount}
                   </span>
                 )}
               </button>
 
               {showNotifications && (
-                <div className="absolute right-0 z-20 mt-2 w-80 overflow-hidden rounded-2xl border border-[#e6cce6] bg-white shadow-[0_16px_40px_-20px_rgba(128,0,128,0.25)]">
-                  <div className="border-b border-[#f1e4f2] bg-[#faf5fb] p-4">
+                <div className="absolute right-0 z-20 mt-2 w-80 overflow-hidden rounded-2xl border border-brand-200 bg-white shadow-[0_16px_40px_-20px_rgba(128,0,128,0.25)]">
+                  <div className="border-b border-[#f1e4f2] bg-brand-50 p-4">
                     <h3 className="font-semibold text-gray-800">Notifications</h3>
                   </div>
                   <div className="max-h-96 overflow-y-auto">
@@ -391,8 +391,8 @@ const handleSearch = async (e) => {
                             setShowNotifications(false);
                           }}
                           className={`w-full text-left cursor-pointer border-b border-[#f5e9f6] p-4 transition-colors ${
-                            !notification.read ? 'bg-[#faf5fb]' : 'bg-white'
-                          } hover:bg-[#f7edf8] focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#800080]`}
+                            !notification.read ? 'bg-brand-50' : 'bg-white'
+                          } hover:bg-[#f7edf8] focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-600`}
                         >
                           <div className="flex items-start space-x-3">
                             <div className="flex-shrink-0">{getNotificationIcon(notification.type)}</div>
@@ -402,7 +402,7 @@ const handleSearch = async (e) => {
                               <p className="mt-1 text-xs text-[#a07aa0]">{notification.time}</p>
                             </div>
                             {!notification.read && (
-                              <div className="mt-1 h-2 w-2 rounded-full bg-[#800080]"></div>
+                              <div className="mt-1 h-2 w-2 rounded-full bg-brand-600"></div>
                             )}
                           </div>
                         </button>
@@ -414,7 +414,7 @@ const handleSearch = async (e) => {
   <div className="border-t border-[#f1e4f2] bg-white p-3">
     <button
       onClick={markAllAsRead}
-      className="w-full text-center text-sm font-medium text-[#800080] hover:text-[#660066] transition-colors"
+      className="w-full text-center text-sm font-medium text-brand-600 hover:text-brand-700 transition-colors"
     >
       Mark all as read ({unreadCount})
     </button>
@@ -431,7 +431,7 @@ const handleSearch = async (e) => {
                 aria-expanded={showDropdown}
                 aria-haspopup="true"
                 onClick={() => setShowDropdown(!showDropdown)}
-                className="header-user-menu flex items-center space-x-2 sm:space-x-3 rounded-2xl border border-[#b86bb8] bg-[#f5e6f7] px-2 sm:px-3 py-1.5 sm:py-2 transition-colors hover:bg-[#edd8ef] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#800080]"
+                className="header-user-menu flex items-center space-x-2 sm:space-x-3 rounded-xl border border-brand-200 bg-brand-100 px-2 sm:px-3 py-1.5 sm:py-2 transition-colors hover:bg-[#edd8ef] focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
               >
                 {/* Avatar with Profile Picture */}
                 <div className="flex h-7 w-7 sm:h-9 sm:w-9 items-center justify-center rounded-full overflow-hidden">
@@ -442,7 +442,7 @@ const handleSearch = async (e) => {
                       className="h-full w-full object-cover"
                     />
                   ) : (
-                    <div className="h-full w-full bg-gradient-to-r from-[#800080] to-[#660066] flex items-center justify-center">
+                    <div className="h-full w-full bg-gradient-to-r from-brand-600 to-brand-700 flex items-center justify-center">
                       <span className="text-xs sm:text-sm font-semibold text-white">
                         {getInitials()}
                       </span>
@@ -459,8 +459,8 @@ const handleSearch = async (e) => {
               </button>
 
               {showDropdown && (
-                <div className="header-user-dropdown absolute right-0 z-20 mt-2 w-56 sm:w-64 overflow-hidden rounded-2xl border border-[#e6cce6] bg-white shadow-[0_16px_40px_-20px_rgba(128,0,128,0.25)]">
-                  <div className="border-b border-[#f1e4f2] bg-[#faf5fb] px-3 sm:px-4 py-3 sm:py-4">
+                <div className="header-user-dropdown absolute right-0 z-20 mt-2 w-56 sm:w-64 overflow-hidden rounded-2xl border border-brand-200 bg-white shadow-[0_16px_40px_-20px_rgba(128,0,128,0.25)]">
+                  <div className="border-b border-[#f1e4f2] bg-brand-50 px-3 sm:px-4 py-3 sm:py-4">
                     {/* User info with avatar */}
                     <div className="flex items-center gap-3">
                       <div className="flex h-10 w-10 sm:h-12 sm:w-12 items-center justify-center rounded-full overflow-hidden">
@@ -471,7 +471,7 @@ const handleSearch = async (e) => {
                             className="h-full w-full object-cover"
                           />
                         ) : (
-                          <div className="h-full w-full bg-gradient-to-r from-[#800080] to-[#660066] flex items-center justify-center">
+                          <div className="h-full w-full bg-gradient-to-r from-brand-600 to-brand-700 flex items-center justify-center">
                             <span className="text-sm sm:text-base font-bold text-white">
                               {getInitials()}
                             </span>
@@ -493,7 +493,7 @@ const handleSearch = async (e) => {
                     onClick={handleProfileClick}
                     className="flex w-full items-center px-3 sm:px-4 py-2.5 sm:py-3 text-xs sm:text-sm text-gray-700 transition-colors hover:bg-[#faf2fb]"
                   >
-                    <UserCircleIcon className="mr-2 h-4 w-4 text-[#800080]" />
+                    <UserCircleIcon className="mr-2 h-4 w-4 text-brand-600" />
                     My Profile
                   </button>
 
@@ -504,7 +504,7 @@ const handleSearch = async (e) => {
   }}
   className="flex w-full items-center px-3 sm:px-4 py-2.5 sm:py-3 text-xs sm:text-sm text-gray-700 transition-colors hover:bg-[#faf2fb]"
 >
-  <CloudArrowDownIcon className="mr-2 h-4 w-4 text-[#800080]" />
+  <CloudArrowDownIcon className="mr-2 h-4 w-4 text-brand-600" />
   Download Mobile App
 </button>
 
@@ -535,7 +535,7 @@ const handleSearch = async (e) => {
                 placeholder="Search employees, announcements..."
                 value={searchTerm}
                 onChange={handleSearch}
-                className="w-full rounded-xl border border-gray-200 py-3 pl-10 pr-4 text-gray-700 focus:border-[#800080] focus:outline-none focus:ring-2 focus:ring-[#800080]/20"
+                className="w-full rounded-xl border border-gray-200 py-3 pl-10 pr-4 text-gray-700 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/20"
                 autoFocus
               />
             </div>
@@ -547,7 +547,7 @@ const handleSearch = async (e) => {
                 setSearchTerm('');
                 setSearchResults([]);
               }}
-              className="ml-3 p-2 text-gray-500 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-[#800080]"
+              className="ml-3 p-2 text-gray-500 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
             >
               <XMarkIcon className="h-6 w-6" />
             </button>
@@ -565,7 +565,7 @@ const handleSearch = async (e) => {
                       setShowMobileSearch(false);
                       setSearchTerm('');
                     }}
-                    className="flex w-full text-left cursor-pointer items-center rounded-xl border border-gray-100 p-3 transition-colors hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#800080]"
+                    className="flex w-full text-left cursor-pointer items-center rounded-xl border border-gray-100 p-3 transition-colors hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
                   >
                     <div className="mr-3">
                       {result.avatar_url ? (
@@ -575,8 +575,8 @@ const handleSearch = async (e) => {
                           className="h-10 w-10 rounded-full object-cover"
                         />
                       ) : (
-                        <div className="rounded-lg bg-[#f5e6f7] p-2">
-                          <result.icon className="h-5 w-5 text-[#800080]" />
+                        <div className="rounded-lg bg-brand-100 p-2">
+                          <result.icon className="h-5 w-5 text-brand-600" />
                         </div>
                       )}
                     </div>
