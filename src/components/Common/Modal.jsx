@@ -21,6 +21,7 @@ const Modal = ({
   className = "",
   titleId,
   ariaLabel,
+  footer,
 }) => {
   const generatedId = useId();
   const resolvedTitleId = titleId || `modal-title-${generatedId}`;
@@ -112,6 +113,12 @@ const Modal = ({
           </div>
         )}
         {children}
+        {/* Optional action row: pass <Button>s; they sit right-aligned in a tinted footer */}
+        {footer && (
+          <div className="sticky bottom-0 flex flex-wrap items-center justify-end gap-2.5 border-t border-brand-200/60 bg-brand-50 px-6 py-4">
+            {footer}
+          </div>
+        )}
       </div>
     </div>
   );

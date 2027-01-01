@@ -30,6 +30,7 @@ const MobileAppPage = lazy(() => import('./pages/MobileAppPage'));
 const TeamLeaveRequests = lazy(() => import('./pages/TeamLeaveRequests'));
 const LeaveCalendar = lazy(() => import('./pages/LeaveCalendar'));
 const Holidays = lazy(() => import('./pages/Holidays'));
+const UiKit = lazy(() => import('./pages/UiKit'));
 
 const PageLoader = () => (
   <div className="min-h-[60vh] flex items-center justify-center">
@@ -102,6 +103,7 @@ function App() {
               <Route path="reports" element={<Reports />} />
               <Route path="feedback" element={<AdminFeedback />} />
               <Route path="holidays" element={<Holidays />} />
+              <Route path="ui-kit" element={<UiKit />} />
               
               
               {/* Employee Only Routes */}
