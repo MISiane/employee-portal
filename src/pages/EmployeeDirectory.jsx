@@ -83,59 +83,24 @@ const getTenureRank = (years, months) => {
   const totalMonths = (years || 0) * 12 + (months || 0);
 
   if (totalMonths >= 120) {
-    return {
-      title: "Cornerstone",
-      emoji: "💎",
-      bgColor: "bg-gradient-to-r from-yellow-100 to-amber-100",
-      textColor: "text-amber-700",
-    };
+    return { title: "Cornerstone", bgClass: "bg-brand-900", textClass: "text-white" };
   }
   if (totalMonths >= 60) {
-    return {
-      title: "Pillar",
-      emoji: "🏛️",
-      bgColor: "bg-gradient-to-r from-purple-100 to-indigo-100",
-      textColor: "text-indigo-700",
-    };
+    return { title: "Pillar", bgClass: "bg-brand-700", textClass: "text-white" };
   }
   if (totalMonths >= 36) {
-    return {
-      title: "Veteran",
-      emoji: "🚀",
-      bgColor: "bg-gradient-to-r from-purple-100 to-purple-50",
-      textColor: "text-brand-700",
-    };
+    return { title: "Veteran", bgClass: "bg-brand-600", textClass: "text-white" };
   }
   if (totalMonths >= 12) {
-    return {
-      title: "Expert",
-      emoji: "⭐",
-      bgColor: "bg-gradient-to-r from-green-100 to-emerald-100",
-      textColor: "text-emerald-700",
-    };
+    return { title: "Expert", bgClass: "bg-brand-200", textClass: "text-brand-700" };
   }
   if (totalMonths >= 6) {
-    return {
-      title: "Rising Star",
-      emoji: "📈",
-      bgColor: "bg-gradient-to-r from-teal-100 to-green-100",
-      textColor: "text-teal-700",
-    };
+    return { title: "Rising Star", bgClass: "bg-brand-100", textClass: "text-brand-700" };
   }
   if (totalMonths >= 3) {
-    return {
-      title: "Rookie",
-      emoji: "⚡",
-      bgColor: "bg-gradient-to-r from-orange-100 to-yellow-100",
-      textColor: "text-orange-700",
-    };
+    return { title: "Rookie", bgClass: "bg-brand-50", textClass: "text-brand-700" };
   }
-  return {
-    title: "Newbie",
-    emoji: "🌱",
-    bgColor: "bg-gradient-to-r from-gray-100 to-gray-100",
-    textColor: "text-gray-600",
-  };
+  return { title: "Newbie", bgClass: "bg-gray-100", textClass: "text-gray-600" };
 };
 
 const Avatar = ({ person, className = "h-10 w-10" }) => (
@@ -149,9 +114,8 @@ const TenureBadge = ({ employee }) => {
   const rank = getTenureRank(employee.years_at_company, employee.months_at_company);
   return (
     <span
-      className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium ${rank.bgColor} ${rank.textColor}`}
+      className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${rank.bgClass} ${rank.textClass}`}
     >
-      <span aria-hidden="true">{rank.emoji}</span>
       {rank.title}
     </span>
   );
