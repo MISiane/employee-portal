@@ -61,8 +61,6 @@ async function completeSetup() {
         emergency_contact_name VARCHAR(100),
         emergency_contact_phone VARCHAR(20),
         avatar_url TEXT,
-        gender VARCHAR(20),
-        avatar_config JSONB,
         date_of_birth DATE,
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
         updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP

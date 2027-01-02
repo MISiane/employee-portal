@@ -22,8 +22,7 @@ const {
   getHighFiveCount,
   getHighFiveLeaderboard,
   hasHighFived,
-  getTodayAnniversaries,
-  updateAvatarConfig
+  getTodayAnniversaries
 } = require('../controllers/employeeController');
 const authMiddleware = require('../middleware/auth');
 
@@ -68,7 +67,6 @@ router.post('/', createEmployee);
 // Profile update route
 router.put('/profile', updateProfile);
 router.put('/about-me', updateAboutMe);
-router.put('/avatar', updateAvatarConfig);
 
 // Password reset route (specific: /:id/reset-password before /:id)
 router.post('/:id/reset-password', resetEmployeePassword);

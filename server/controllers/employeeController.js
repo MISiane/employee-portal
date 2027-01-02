@@ -233,8 +233,6 @@ const getEmployeeById = async (req, res) => {
         ep.tin_number,
         ep.emergency_contact_name,
         ep.emergency_contact_phone,
-        ep.gender,
-        ep.avatar_config,
         ep.created_at as profile_created_at,
         ep.updated_at as profile_updated_at,
         to_jsonb(ep)->>'about_me' AS about_me,
@@ -285,8 +283,6 @@ const getEmployeeById = async (req, res) => {
       tin_number: result.rows[0].tin_number,
       emergency_contact_name: result.rows[0].emergency_contact_name,
       emergency_contact_phone: result.rows[0].emergency_contact_phone,
-      gender: result.rows[0].gender || '',
-      avatar_config: result.rows[0].avatar_config || null,
       about_me: result.rows[0].about_me || '',
     };
     
@@ -701,8 +697,7 @@ const updateProfile = async (req, res) => {
     'sss_number',
     'philhealth_number',
     'pagibig_number',
-    'tin_number',
-    'gender'
+    'tin_number'
   ];
   
   const adminOnlyFields = [
@@ -931,9 +926,7 @@ const getTodayBirthdays = async (req, res) => {
         ep.last_name, 
         ep.position,
         ep.department,
-        ep.employee_code,
-        ep.gender,
-        ep.avatar_config
+        ep.employee_code
       FROM users u
       LEFT JOIN employee_profiles ep ON u.id = ep.user_id
       WHERE u.is_active = true 
@@ -1049,8 +1042,6 @@ const getBirthdayComments = async (req, res) => {
         ep.last_name as commenter_last_name,
         ep.employee_code as commenter_code,
         ep.department as commenter_department,
-        ep.gender as commenter_gender,
-        ep.avatar_config as commenter_avatar_config,
         u.avatar_url as commenter_avatar_url
       FROM birthday_comments bc
       LEFT JOIN users u ON bc.commenter_id = u.id
@@ -1163,7 +1154,6 @@ const getEmployeeDirectory = async (req, res) => {
     const result = await pool.query(
       `SELECT u.id, u.avatar_url,
               ep.first_name, ep.last_name, ep.employee_code, ep.department, ep.position, ep.date_of_birth, ep.hire_date,
-              ep.gender, ep.avatar_config,
               ep.high_five_count,
               to_jsonb(ep)->>'about_me' AS about_me,
               EXTRACT(YEAR FROM AGE(CURRENT_DATE, ep.hire_date)) as years_at_company,
@@ -1284,7 +1274,6 @@ const getHighFiveLeaderboard = async (req, res) => {
       `SELECT u.id, u.avatar_url,
               ep.first_name, ep.last_name, ep.department, ep.position,
               ep.hire_date,  -- Make sure this is included
-              ep.gender, ep.avatar_config,
               ep.high_five_count
        FROM users u
        LEFT JOIN employee_profiles ep ON u.id = ep.user_id
@@ -1322,7 +1311,6 @@ const getPropsLeaderboard = async (req, res) => {
     const result = await pool.query(
       `SELECT u.id, u.avatar_url,
               ep.first_name, ep.last_name, ep.department, ep.position,
-              ep.gender, ep.avatar_config,
               ep.props_count
        FROM users u
        LEFT JOIN employee_profiles ep ON u.id = ep.user_id
@@ -1334,102 +1322,6 @@ const getPropsLeaderboard = async (req, res) => {
   } catch (error) {
     console.error('Error fetching props leaderboard:', error);
     res.status(500).json({ error: 'Server error' });
-  }
-};
-
-// Save the employee's customized Jonna avatar config.
-// Only whitelisted DiceBear option keys are stored, so the config can never
-// be used to inject arbitrary query parameters into the avatar URL.
-const AVATAR_CONFIG_ALLOWED_KEYS = new Set([
-  "seed", "size", "flip", "scale", "borderRadius", "rotate", "translateX", "translateY",
-  "bustVariant", "bustProbability",
-  "clothesVariant", "clothesProbability", "clothesGraphicVariant", "clothesGraphicProbability",
-  "detailsVariant", "detailsProbability",
-  "earringsVariant", "earringsProbability",
-  "eyebrowsVariant", "eyebrowsProbability",
-  "eyesVariant", "eyesProbability",
-  "facialHairVariant", "facialHairProbability",
-  "glassesVariant", "glassesProbability",
-  "hairVariant", "hairProbability",
-  "headVariant", "headProbability",
-  "hearingAidVariant", "hearingAidProbability",
-  "mouthVariant", "mouthProbability",
-  "noseVariant", "noseProbability",
-  "backgroundColor", "backgroundColorFill", "backgroundColorFillStops", "backgroundColorAngle", "backgroundColorOrder",
-  "accentColor", "accentColorFill", "accentColorFillStops", "accentColorAngle", "accentColorOrder",
-  "clothesColor", "clothesColorFill", "clothesColorFillStops", "clothesColorAngle", "clothesColorOrder",
-  "earringsColor", "earringsColorFill", "earringsColorFillStops", "earringsColorAngle", "earringsColorOrder",
-  "glassesColor", "glassesColorFill", "glassesColorFillStops", "glassesColorAngle", "glassesColorOrder",
-  "hairColor", "hairColorFill", "hairColorFillStops", "hairColorAngle", "hairColorOrder",
-  "headwearColor", "headwearColorFill", "headwearColorFillStops", "headwearColorAngle", "headwearColorOrder",
-  "hearingAidColor", "hearingAidColorFill", "hearingAidColorFillStops", "hearingAidColorAngle", "hearingAidColorOrder",
-  "inkColor", "inkColorFill", "inkColorFillStops", "inkColorAngle", "inkColorOrder",
-  "skinColor", "skinColorFill", "skinColorFillStops", "skinColorAngle", "skinColorOrder",
-]);
-
-const ALLOWED_GENDERS = ["male", "female", "prefer_not_to_say"];
-
-const updateAvatarConfig = async (req, res) => {
-  const userId = req.user.id;
-  const { avatar_config, gender } = req.body;
-
-  if (avatar_config !== undefined && avatar_config !== null) {
-    if (typeof avatar_config !== "object" || Array.isArray(avatar_config)) {
-      return res.status(400).json({ error: "avatar_config must be an object" });
-    }
-    const invalidKeys = Object.keys(avatar_config).filter(
-      (key) => !AVATAR_CONFIG_ALLOWED_KEYS.has(key)
-    );
-    if (invalidKeys.length > 0) {
-      return res
-        .status(400)
-        .json({ error: `Unsupported avatar config keys: ${invalidKeys.join(", ")}` });
-    }
-  }
-
-  // gender is optional; when provided it must be one of the allowed values or empty
-  let normalizedGender;
-  if (gender !== undefined) {
-    if (gender === null || gender === "") {
-      normalizedGender = null;
-    } else if (typeof gender === "string" && ALLOWED_GENDERS.includes(gender)) {
-      normalizedGender = gender;
-    } else {
-      return res.status(400).json({ error: "Invalid gender value" });
-    }
-  }
-
-  try {
-    // Build the update dynamically so we only touch the fields that were sent.
-    const sets = ["updated_at = CURRENT_TIMESTAMP"];
-    const values = [userId];
-    if (avatar_config !== undefined) {
-      values.push(avatar_config ?? null);
-      sets.push(`avatar_config = $${values.length}`);
-    }
-    if (gender !== undefined) {
-      values.push(normalizedGender);
-      sets.push(`gender = $${values.length}`);
-    }
-
-    const result = await pool.query(
-      `UPDATE employee_profiles
-       SET ${sets.join(", ")}
-       WHERE user_id = $1
-       RETURNING avatar_config, gender`,
-      values
-    );
-    if (result.rows.length === 0) {
-      return res.status(404).json({ error: "Employee profile not found" });
-    }
-    res.json({
-      success: true,
-      avatar_config: result.rows[0].avatar_config,
-      gender: result.rows[0].gender,
-    });
-  } catch (error) {
-    console.error("Error saving avatar config:", error);
-    res.status(500).json({ error: "Could not save avatar config. Please try again." });
   }
 };
 
@@ -1446,8 +1338,6 @@ const getTodayAnniversaries = async (req, res) => {
         ep.department,
         ep.employee_code,
         ep.hire_date,
-        ep.gender,
-        ep.avatar_config,
         EXTRACT(YEAR FROM AGE(CURRENT_DATE, ep.hire_date)) as years_at_company
       FROM users u
       LEFT JOIN employee_profiles ep ON u.id = ep.user_id
@@ -1502,6 +1392,5 @@ module.exports = {
   getHighFiveLeaderboard,
   hasHighFived,
   getPropsLeaderboard,
-  getTodayAnniversaries,
-  updateAvatarConfig
+  getTodayAnniversaries
 };

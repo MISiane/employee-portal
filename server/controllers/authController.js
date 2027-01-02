@@ -33,7 +33,7 @@ const login = async (req, res) => {
     const result = await pool.query(
       `SELECT u.*, 
               ep.first_name, ep.last_name, ep.employee_code, ep.department, 
-              ep.position, ep.avatar_url, ep.gender, ep.avatar_config
+              ep.position, ep.avatar_url
        FROM users u
        LEFT JOIN employee_profiles ep ON u.id = ep.user_id
        WHERE u.email = $1`,
@@ -145,7 +145,7 @@ const getCurrentUser = async (req, res) => {
       `SELECT u.id, u.email, u.role, u.is_active, u.last_login, u.avatar_url,
               (to_jsonb(u)->>'must_change_password')::boolean AS must_change_password,
               ep.first_name, ep.last_name, ep.employee_code, ep.department,
-              ep.position, ep.phone, ep.hire_date, ep.gender, ep.avatar_config
+              ep.position, ep.phone, ep.hire_date
        FROM users u
        LEFT JOIN employee_profiles ep ON u.id = ep.user_id
        WHERE u.id = $1`,
