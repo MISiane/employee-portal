@@ -384,13 +384,8 @@ const createEmployee = async (req, res) => {
   ]
 );
     
-    await client.query(
-      `INSERT INTO leave_balances (user_id, year, vacation_leave, sick_leave, emergency_leave, special_leave)
-       VALUES ($1, $2, $3, $4, $5, $6)
-       ON CONFLICT (user_id, year) DO NOTHING`,
-      [user.id, new Date().getFullYear(), 0, 0, 0, 0]
-    );
-    
+    // No leave_balances row is created here: HR assigns balances by hand (a
+    // missing row reads as 0) so new hires start at 0 like everyone else.
     await client.query('COMMIT');
     await setMustChangePassword(pool, user.id, true);
     

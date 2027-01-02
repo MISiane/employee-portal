@@ -3,6 +3,9 @@ const {
   getMyLeaveBalances,
   getUserLeaveBalances,
   updateLeaveBalances,
+  getBalanceResetPreview,
+  resetLeaveBalances,
+  getLeaveBalanceAudit,
   getMyLeaveRequests,
   createLeaveRequest,
   getAllLeaveRequests,
@@ -34,6 +37,9 @@ router.delete('/requests/:id', deleteLeaveRequest);  // Admin: hide a request
 router.post('/requests/:id/restore', restoreLeaveRequest);  // Admin: bring it back
 router.put('/requests/:id/status', updateLeaveRequestStatus);  // Approve/reject only
 router.get('/all-requests', getAllLeaveRequests);
+router.get('/balances/reset/preview', getBalanceResetPreview);  // Admin: preview a new cycle
+router.post('/balances/reset', resetLeaveBalances);  // Admin: start a new cycle at 0
+router.get('/balances/:userId/audit', getLeaveBalanceAudit);  // Admin: balance change history
 router.get('/balances/:userId', getUserLeaveBalances);
 router.put('/balances/:userId', updateLeaveBalances);
 router.get('/supervisors', getSupervisorAssignments);  // Who supervises what

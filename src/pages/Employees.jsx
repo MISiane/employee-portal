@@ -25,6 +25,7 @@ import EmployeeModal from '../components/Employees/EmployeeModal';
 import DeleteConfirmModal from '../components/Employees/DeleteConfirmModal';
 import ReactivateConfirmModal from '../components/Employees/ReactivateConfirmModal';
 import SupervisorModal from '../components/Employees/SupervisorModal';
+import ResetLeaveBalancesModal from '../components/Employees/ResetLeaveBalancesModal';
 import { getSupervisorAssignments } from '../api/leave';
 import { getDepartmentStyle } from '../utils/departments';
 import RowActionsMenu from '../components/LeaveRequests/RowActionsMenu';
@@ -63,6 +64,7 @@ const Employees = () => {
   const [sortDirection, setSortDirection] = useState('asc');
 
   const [showEmployeeModal, setShowEmployeeModal] = useState(false);
+  const [showResetBalancesModal, setShowResetBalancesModal] = useState(false);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [showReactivateModal, setShowReactivateModal] = useState(false);
   const [showPasswordModal, setShowPasswordModal] = useState(false);
@@ -389,13 +391,24 @@ const Employees = () => {
             </p>
           )}
         </div>
-        <button
-          onClick={handleAdd}
-          className="mt-4 sm:mt-0 inline-flex items-center px-5 py-2.5 bg-white text-[#800080] rounded-xl font-medium hover:bg-[#f5e6f7] transition"
-        >
-          <PlusIcon className="h-5 w-5 mr-2" />
-          Add Employee
-        </button>
+        <div className="mt-4 sm:mt-0 flex flex-wrap items-center gap-2">
+          {isAdmin && (
+            <button
+              onClick={() => setShowResetBalancesModal(true)}
+              className="inline-flex items-center px-4 py-2.5 bg-white/10 text-white border border-white/40 rounded-xl font-medium hover:bg-white/20 transition"
+            >
+              <ArrowPathIcon className="h-5 w-5 mr-2" />
+              Reset Leave Balances
+            </button>
+          )}
+          <button
+            onClick={handleAdd}
+            className="inline-flex items-center px-5 py-2.5 bg-white text-[#800080] rounded-xl font-medium hover:bg-[#f5e6f7] transition"
+          >
+            <PlusIcon className="h-5 w-5 mr-2" />
+            Add Employee
+          </button>
+        </div>
       </div>
 
       {/* Inline Feedback Banner */}
@@ -877,6 +890,11 @@ const Employees = () => {
       />
 
       {/* Modals */}
+      <ResetLeaveBalancesModal
+        isOpen={showResetBalancesModal}
+        onClose={() => setShowResetBalancesModal(false)}
+      />
+
       <EmployeeModal
         isOpen={showEmployeeModal}
         onClose={handleModalClose}

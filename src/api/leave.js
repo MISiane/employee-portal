@@ -6,6 +6,22 @@ export const getLeaveBalances = async (year) => {
   return response.data;
 };
 
+// Admin: preview / start a new HR-managed leave balance cycle
+export const getBalanceResetPreview = async () => {
+  const response = await api.get('/leave/balances/reset/preview');
+  return response.data;
+};
+
+export const resetLeaveBalances = async (year) => {
+  const response = await api.post('/leave/balances/reset', { year });
+  return response.data;
+};
+
+export const getLeaveBalanceAudit = async (userId) => {
+  const response = await api.get(`/leave/balances/${userId}/audit`);
+  return response.data;
+};
+
 export const getMyLeaveRequests = async (params = {}) => {
   const response = await api.get('/leave/requests', { params });
   return response.data;
