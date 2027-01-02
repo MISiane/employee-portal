@@ -11,6 +11,7 @@ import {
   ChartBarIcon,
   DocumentTextIcon  
 } from "@heroicons/react/24/outline";
+import { Button, EmptyState, PageHeader, Pagination } from "../components/ui";
 import { useAuth } from "../context/AuthContext";
 import { getAnnouncements, deleteAnnouncement } from "../api/announcements";
 import { createPoll } from "../api/polls";
@@ -116,9 +117,9 @@ const Announcements = () => {
 
   if (loading && announcements.length === 0) {
     return (
-      <div className="flex h-96 items-center justify-center rounded-xl sm:rounded-[28px] border border-[#e6cce6] bg-white/80">
+      <div className="flex h-96 items-center justify-center rounded-2xl border border-brand-200 bg-white/80">
         <div className="text-center">
-          <div className="mx-auto mb-4 h-10 w-10 sm:h-12 sm:w-12 animate-spin rounded-full border-4 border-[#e6cce6] border-t-[#800080]" />
+          <div className="mx-auto mb-4 h-10 w-10 sm:h-12 sm:w-12 animate-spin rounded-full border-4 border-brand-200 border-t-brand-600" />
           <p className="text-sm sm:text-base font-medium text-gray-600">
             Loading announcements...
           </p>
@@ -128,77 +129,43 @@ const Announcements = () => {
   }
 
   return (
-    <div className="p-3 sm:p-4 md:p-6 antialiased">
-      <div className="mx-auto max-w-6xl space-y-4 sm:space-y-6">
-        {/* Header Banner */}
-        <div className="overflow-hidden rounded-xl sm:rounded-[30px] bg-[#800080] p-5 sm:p-6 md:p-8 text-white shadow-[0_20px_60px_-20px_rgba(128,0,128,0.6)]">
-          <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-            <div className="max-w-2xl">
-              <div className="mb-3 inline-flex items-center gap-2 rounded-full bg-white/15 px-2.5 py-0.5 sm:px-3 sm:py-1 text-xs sm:text-sm backdrop-blur">
-                <MegaphoneIcon className="h-3 w-3 sm:h-4 sm:w-4" />
-                Company Updates
-              </div>
-
-              <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold">
-                Announcements
-              </h1>
-              <p className="mt-2 sm:mt-3 text-xs sm:text-sm text-white/90">
-                Stay updated with the latest company news and updates.
-              </p>
-            </div>
-
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-              <div className="rounded-xl sm:rounded-2xl bg-white/10 px-3 sm:px-5 py-2 sm:py-4 backdrop-blur text-center sm:text-left">
-                <p className="text-[10px] sm:text-xs uppercase tracking-widest text-white/70">
-                  Total Posts
-                </p>
-                <p className="text-xl sm:text-2xl font-bold">
-                  {pagination.total || announcements.length}
-                </p>
-              </div>
-
-              {isAdmin && (
-                <button
-                  onClick={() => {
-                    setEditingAnnouncement(null);
-                    setShowModal(true);
-                  }}
-                  className="inline-flex items-center justify-center gap-2 rounded-xl sm:rounded-2xl bg-white px-4 sm:px-5 py-2.5 sm:py-3 font-semibold text-[#800080] shadow-lg transition hover:bg-[#f5e6f7] text-sm sm:text-base"
-                >
-                  <PlusIcon className="h-4 w-4 sm:h-5 sm:w-5" />
-                  Post Announcement
-                </button>
-              )}
-            </div>
-          </div>
-        </div>
+    <div className="antialiased">
+      <div className="mx-auto max-w-6xl space-y-6">
+        <PageHeader
+          icon={MegaphoneIcon}
+          title="Announcements"
+          subtitle={`Stay updated with the latest company news. ${pagination.total || announcements.length} posts`}
+          actions={
+            isAdmin && (
+              <Button
+                icon={PlusIcon}
+                onClick={() => {
+                  setEditingAnnouncement(null);
+                  setShowModal(true);
+                }}
+              >
+                Post Announcement
+              </Button>
+            )
+          }
+        />
 
         {/* Announcements List */}
         {announcements.length === 0 ? (
-          <div className="rounded-xl sm:rounded-[28px] border border-[#e6cce6] bg-white p-8 sm:p-12 text-center shadow-sm">
-            <div className="mx-auto mb-4 sm:mb-5 flex h-16 w-16 sm:h-20 sm:w-20 items-center justify-center rounded-full bg-[#f5e6f7]">
-              <MegaphoneIcon className="h-8 w-8 sm:h-10 sm:w-10 text-[#800080]" />
-            </div>
-            <h3 className="text-lg sm:text-xl font-semibold text-gray-900">
-              No announcements yet
-            </h3>
-            <p className="mt-1 sm:mt-2 text-sm text-gray-600">
-              Check back later.
-            </p>
-          </div>
+          <EmptyState icon={MegaphoneIcon} title="No announcements yet" text="Check back later." />
         ) : (
           <div className="space-y-4 sm:space-y-5">
             {announcements.map((announcement) => (
               <div
                 key={announcement.id}
-                className="relative overflow-hidden rounded-xl sm:rounded-[28px] border border-[#e6cce6] bg-white shadow-[0_10px_30px_-18px_rgba(128,0,128,0.25)]"
+                className="relative overflow-hidden rounded-2xl border border-brand-200 bg-white shadow-sm"
               >
-                <div className="absolute left-0 top-0 h-full w-1 bg-[#800080]" />
+                <div className="absolute left-0 top-0 h-full w-1 bg-brand-600" />
 
                 <div className="p-4 sm:p-5 md:p-7">
                   <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
                     <div className="min-w-0 flex-1">
-                      <div className="mb-3 inline-flex items-center gap-2 rounded-full bg-[#f5e6f7] px-2.5 py-0.5 sm:px-3 sm:py-1 text-[10px] sm:text-xs font-semibold text-[#800080]">
+                      <div className="mb-3 inline-flex items-center gap-2 rounded-full bg-brand-100 px-2.5 py-0.5 sm:px-3 sm:py-1 text-[10px] sm:text-xs font-semibold text-brand-600">
                         <MegaphoneIcon className="h-3 w-3 sm:h-4 sm:w-4" />
                         Announcement
                       </div>
@@ -210,14 +177,14 @@ const Announcements = () => {
                       {/* Meta Info - Responsive Grid */}
                       <div className="mt-2 sm:mt-3 grid grid-cols-1 sm:grid-cols-2 lg:flex lg:flex-wrap gap-2 text-xs sm:text-sm text-gray-500">
                         <div className="flex items-center gap-1.5">
-                          <UserCircleIcon className="h-3 w-3 sm:h-4 sm:w-4 text-[#800080]" />
+                          <UserCircleIcon className="h-3 w-3 sm:h-4 sm:w-4 text-brand-600" />
                           <span className="truncate">
                             {announcement.first_name} {announcement.last_name}
                           </span>
                         </div>
 
                         <div className="flex items-center gap-1.5">
-                          <CalendarIcon className="h-3 w-3 sm:h-4 sm:w-4 text-[#800080]" />
+                          <CalendarIcon className="h-3 w-3 sm:h-4 sm:w-4 text-brand-600" />
                           <span>{getTimeAgo(announcement.created_at)}</span>
                         </div>
 
@@ -226,14 +193,14 @@ const Announcements = () => {
                         </div>
 
                         {announcement.expires_at && (
-                          <div className="rounded-full bg-[#f5e6f7] px-2 py-0.5 sm:px-3 sm:py-1 text-[10px] sm:text-xs font-medium text-[#800080] inline-block w-fit">
+                          <div className="rounded-full bg-brand-100 px-2 py-0.5 sm:px-3 sm:py-1 text-[10px] sm:text-xs font-medium text-brand-600 inline-block w-fit">
                             Expires: {formatDate(announcement.expires_at)}
                           </div>
                         )}
                       </div>
 
                       {/* Content Preview */}
-                      <div className="mt-3 sm:mt-4 rounded-xl sm:rounded-2xl border border-[#e6cce6] bg-[#faf0fa] px-3 sm:px-4 py-3 sm:py-4">
+                      <div className="mt-3 sm:mt-4 rounded-xl border border-brand-200 bg-brand-50 px-3 sm:px-4 py-3 sm:py-4">
                         <div
                           className="rich-content text-sm leading-6 text-gray-700 line-clamp-3 sm:line-clamp-none"
                           dangerouslySetInnerHTML={{
@@ -251,7 +218,7 @@ const Announcements = () => {
       <img
         src={announcement.attachment_url}
         alt="Announcement attachment"
-        className="max-h-64 w-full rounded-lg border border-[#e6cce6] object-cover cursor-pointer hover:opacity-90 transition"
+        className="max-h-64 w-full rounded-lg border border-brand-200 object-cover cursor-pointer hover:opacity-90 transition"
         onClick={(e) => {
           e.stopPropagation();
           handleView(announcement);
@@ -262,7 +229,7 @@ const Announcements = () => {
   href={announcement.attachment_url}
   target="_blank"
   rel="noopener noreferrer"
-  className="inline-flex items-center gap-2 rounded-lg border border-[#e6cce6] bg-[#faf0fa] px-3 py-2 text-sm text-[#800080] hover:bg-[#f5e6f7] transition"
+  className="inline-flex items-center gap-2 rounded-lg border border-brand-200 bg-brand-50 px-3 py-2 text-sm text-brand-600 hover:bg-brand-100 transition"
   onClick={(e) => e.stopPropagation()}
   download={false}  // ← Optional: hint that it's not a download
 >
@@ -281,13 +248,13 @@ const Announcements = () => {
 
                       {/* View Button */}
                       <div className="mt-3 sm:mt-4">
-                        <button
+                        <Button
+                          className="w-full sm:w-auto"
+                          icon={EyeIcon}
                           onClick={() => handleView(announcement)}
-                          className="inline-flex items-center gap-2 rounded-xl sm:rounded-2xl bg-[#800080] px-3 sm:px-5 py-2 sm:py-3 text-xs sm:text-sm font-semibold text-white shadow-lg transition hover:bg-[#660066] w-full sm:w-auto justify-center"
                         >
-                          <EyeIcon className="h-4 w-4" />
                           View Full Announcement
-                        </button>
+                        </Button>
                       </div>
                     </div>
 
@@ -296,7 +263,7 @@ const Announcements = () => {
                       <div className="flex items-center justify-end gap-2 self-start shrink-0">
                         <button
                           onClick={() => handleEdit(announcement)}
-                          className="rounded-xl border border-gray-200 bg-white p-2 sm:p-3 text-gray-500 transition hover:border-[#e6cce6] hover:bg-[#f5e6f7] hover:text-[#800080]"
+                          className="rounded-xl border border-gray-200 bg-white p-2 sm:p-3 text-gray-500 transition hover:border-brand-200 hover:bg-brand-100 hover:text-brand-600"
                           title="Edit"
                         >
                           <PencilIcon className="h-4 w-4 sm:h-5 sm:w-5" />
@@ -317,34 +284,12 @@ const Announcements = () => {
           </div>
         )}
 
-        {/* Pagination - Responsive */}
-        {pagination.totalPages > 1 && (
-          <div className="flex flex-col items-center justify-center gap-3 pt-2 sm:flex-row">
-            <button
-              onClick={() =>
-                setPagination((prev) => ({ ...prev, page: prev.page - 1 }))
-              }
-              disabled={pagination.page === 1}
-              className="w-full sm:w-auto rounded-xl sm:rounded-2xl border border-[#e6cce6] bg-white px-4 py-2 sm:py-2.5 font-medium text-[#800080] transition hover:bg-[#f5e6f7] disabled:cursor-not-allowed disabled:opacity-50 text-sm"
-            >
-              Previous
-            </button>
-
-            <div className="rounded-xl sm:rounded-2xl bg-white px-4 py-2 sm:px-5 sm:py-2.5 text-xs sm:text-sm font-medium text-gray-700 shadow-sm">
-              Page {pagination.page} of {pagination.totalPages}
-            </div>
-
-            <button
-              onClick={() =>
-                setPagination((prev) => ({ ...prev, page: prev.page + 1 }))
-              }
-              disabled={pagination.page === pagination.totalPages}
-              className="w-full sm:w-auto rounded-xl sm:rounded-2xl border border-[#e6cce6] bg-white px-4 py-2 sm:py-2.5 font-medium text-[#800080] transition hover:bg-[#f5e6f7] disabled:cursor-not-allowed disabled:opacity-50 text-sm"
-            >
-              Next
-            </button>
-          </div>
-        )}
+        <Pagination
+          page={pagination.page}
+          totalPages={pagination.totalPages}
+          onChange={(page) => setPagination((prev) => ({ ...prev, page }))}
+          className="rounded-2xl border border-brand-200 bg-white"
+        />
       </div>
 
       {/* Modals */}
@@ -358,10 +303,10 @@ const Announcements = () => {
       {/* View Modal - Mobile Responsive */}
       {showViewModal && viewingAnnouncement && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-3 sm:p-4 backdrop-blur-sm">
-          <div className="max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-xl sm:rounded-[28px] border border-[#e6cce6] bg-white shadow-2xl">
-            <div className="sticky top-0 z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#e6cce6] bg-white/95 px-4 sm:px-6 py-4 sm:py-5 backdrop-blur">
+          <div className="max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-2xl border border-brand-200 bg-white shadow-2xl">
+            <div className="sticky top-0 z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-brand-200 bg-white/95 px-4 sm:px-6 py-4 sm:py-5 backdrop-blur">
               <div>
-                <p className="text-[10px] sm:text-xs font-semibold uppercase tracking-[0.18em] text-[#800080]">
+                <p className="text-[10px] sm:text-xs font-semibold uppercase tracking-[0.18em] text-brand-600">
                   Announcement Details
                 </p>
                 <h2 className="text-lg sm:text-2xl font-bold text-gray-900 break-words">
@@ -371,16 +316,16 @@ const Announcements = () => {
 
               <button
                 onClick={() => setShowViewModal(false)}
-                className="self-end sm:self-center rounded-xl p-2 text-gray-500 transition hover:bg-[#f5e6f7] hover:text-[#800080]"
+                className="self-end sm:self-center rounded-xl p-2 text-gray-500 transition hover:bg-brand-100 hover:text-brand-600"
               >
                 <XMarkIcon className="h-5 w-5 sm:h-6 sm:w-6" />
               </button>
             </div>
 
             <div className="p-4 sm:p-6 md:p-7">
-              <div className="mb-4 sm:mb-6 flex flex-col sm:flex-row sm:items-center gap-3 rounded-xl sm:rounded-2xl bg-[#f5e6f7] p-3 sm:p-4">
+              <div className="mb-4 sm:mb-6 flex flex-col sm:flex-row sm:items-center gap-3 rounded-xl sm:rounded-2xl bg-brand-100 p-3 sm:p-4">
                 <div className="rounded-xl sm:rounded-2xl bg-white p-2 sm:p-3 shadow-sm self-start">
-                  <UserCircleIcon className="h-5 w-5 sm:h-6 sm:w-6 text-[#800080]" />
+                  <UserCircleIcon className="h-5 w-5 sm:h-6 sm:w-6 text-brand-600" />
                 </div>
                 <div>
                   <p className="font-medium text-gray-900 text-sm sm:text-base">
@@ -393,7 +338,7 @@ const Announcements = () => {
                 </div>
               </div>
 
-              <div className="rounded-xl sm:rounded-2xl border border-[#e6cce6] bg-[#faf0fa] p-4 sm:p-5">
+              <div className="rounded-xl sm:rounded-2xl border border-brand-200 bg-brand-50 p-4 sm:p-5">
                 <div
                   className="rich-content prose prose-sm max-w-none"
                   dangerouslySetInnerHTML={{
@@ -404,9 +349,9 @@ const Announcements = () => {
 
               {/* ===== ATTACHMENT IN VIEW MODAL ===== */}
 {viewingAnnouncement.attachment_url && (
-  <div className="mt-4 sm:mt-6 rounded-xl sm:rounded-2xl border border-[#e6cce6] bg-white p-4">
+  <div className="mt-4 sm:mt-6 rounded-xl sm:rounded-2xl border border-brand-200 bg-white p-4">
     <p className="mb-3 text-sm font-semibold text-gray-700 flex items-center gap-2">
-      <DocumentTextIcon className="h-4 w-4 text-[#800080]" />
+      <DocumentTextIcon className="h-4 w-4 text-brand-600" />
       Attachment
     </p>
     {viewingAnnouncement.attachment_type === 'image' ? (
@@ -420,7 +365,7 @@ const Announcements = () => {
         href={viewingAnnouncement.attachment_url}
         target="_blank"
         rel="noopener noreferrer"
-        className="inline-flex items-center gap-2 rounded-lg bg-[#800080] px-4 py-2 text-white hover:bg-[#660066] transition"
+        className="inline-flex items-center gap-2 rounded-lg bg-brand-600 px-4 py-2 text-white hover:bg-brand-700 transition"
       >
         <DocumentTextIcon className="h-5 w-5" />
         Open PDF in new tab
@@ -441,7 +386,7 @@ const Announcements = () => {
               </div>
 
               {viewingAnnouncement.expires_at && (
-                <div className="mt-4 sm:mt-6 rounded-xl sm:rounded-2xl border border-[#e6cce6] bg-[#f5e6f7] px-3 sm:px-4 py-2 sm:py-3 text-xs sm:text-sm font-medium text-[#800080]">
+                <div className="mt-4 sm:mt-6 rounded-xl sm:rounded-2xl border border-brand-200 bg-brand-100 px-3 sm:px-4 py-2 sm:py-3 text-xs sm:text-sm font-medium text-brand-600">
                   This announcement expires on{" "}
                   {formatDate(viewingAnnouncement.expires_at)}
                 </div>
