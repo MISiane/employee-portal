@@ -39,7 +39,7 @@ const birthdayFact = (employee) => {
   return `is having a birthday in ${days} day${days === 1 ? "" : "s"}`;
 };
 
-// Tenure fact: "was hired this month" / "is in their {ordinal} month as {position}" / "has been {position} since {year}" / null.
+// Tenure fact: "was hired this month" / "is in their {ordinal} month" / "is a {years}-year member" / "has been with Le Monet Hotel since {year}" / null.
 const ordinalWord = (n) => {
   const words = {
     1: "first", 2: "second", 3: "third", 4: "fourth", 5: "fifth", 6: "sixth",
@@ -53,13 +53,18 @@ const tenureFact = (employee) => {
   const months = employee?.months_at_company;
   const hireDate = parseDate(employee?.hire_date);
   if (!hireDate || years === undefined || years === null) return null;
-  const position = employee?.position || "team member";
+  if (years >= 3) {
+    return `has been with Le Monet Hotel since ${hireDate.getFullYear()}`;
+  }
   if (years >= 1) {
-    return `has been ${position} since ${hireDate.getFullYear()}`;
+    return `is a ${years}-year member`;
   }
   const monthIndex = (months || 0) + 1;
   if (monthIndex <= 1) return "was hired this month";
-  return `is in their ${ordinalWord(monthIndex)} month as ${position}`;
+  const department = employee?.department;
+  return department
+    ? `is in their ${ordinalWord(monthIndex)} month at ${department}`
+    : `is in their ${ordinalWord(monthIndex)} month`;
 };
 
 // Trivia rank fact: "is ranked #N all time" / "#N this month" / "#N this week" (top 10) / null.
