@@ -905,9 +905,12 @@ const EmployeeDirectory = () => {
               </p>
 
               <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-50 px-3 py-1.5 text-sm font-medium text-brand-700">
+                <span
+                  aria-label={`${selectedEmployee.high_five_count || 0} props`}
+                  className="inline-flex items-center gap-1.5 rounded-full bg-brand-50 px-3 py-1.5 text-sm font-medium text-brand-700"
+                >
                   <HandThumbUpIcon className="h-4 w-4" />
-                  {selectedEmployee.high_five_count || 0} props
+                  {selectedEmployee.high_five_count || 0}
                 </span>
                 {selectedEmployee.id !== user?.id && (
                   <PropsButton
