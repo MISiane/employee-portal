@@ -12,6 +12,54 @@ import TenureBadge from "./TenureBadge";
 const fullName = (person) =>
   `${person?.first_name || ""} ${person?.last_name || ""}`.trim() || "Team member";
 
+const firstName = (person) =>
+  (person?.first_name || "").trim() || (fullName(person).split(" ")[0]) || "This colleague";
+
+// Timezone-safe date parsing (ISO string expected, same as the page).
+const parseDate = (value) => {
+  if (!value) return null;
+  const match = String(value).match(/^(\d{4})-(\d{2})-(\d{2})/);
+  const d = match
+    ? new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]))
+    : new Date(value);
+  return Number.isNaN(d.getTime()) ? null : d;
+};
+
+// Birthday fact: "having a birthday in N days" / "having a birthday today" / null.
+const birthdayFact = (employee) => {
+  const birth = parseDate(employee?.date_of_birth);
+  if (!birth) return null;
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  let next = new Date(today.getFullYear(), birth.getMonth(), birth.getDate());
+  if (next < today) next = new Date(today.getFullYear() + 1, birth.getMonth(), birth.getDate());
+  const days = Math.round((next - today) / 86400000);
+  if (days === 0) return "having a birthday today";
+  return `having a birthday in ${days} day${days === 1 ? "" : "s"}`;
+};
+
+// Tenure fact: "a N-year member" / "a recent hire" / null.
+const tenureFact = (employee) => {
+  const years = employee?.years_at_company;
+  if (years === undefined || years === null) return null;
+  if (years >= 1) return `a ${years}-year member`;
+  return employee?.hire_date ? "a recent hire" : null;
+};
+
+// Trivia rank fact: "ranked #N on this week's trivia leaderboard" / null.
+const triviaFact = (rank) => (rank ? `ranked #${rank} on this week's trivia leaderboard` : null);
+
+const buildFacts = (employee, triviaRank) => {
+  const facts = [];
+  const birthday = birthdayFact(employee);
+  if (birthday) facts.push(birthday);
+  const tenure = tenureFact(employee);
+  if (tenure) facts.push(tenure);
+  const rank = triviaFact(triviaRank);
+  if (rank) facts.push(rank);
+  return facts;
+};
+
 // Reduced-motion support: skips the buildup/burst entirely and shows the reveal.
 const useReducedMotion = () => {
   const [reduced, setReduced] = useState(
@@ -39,9 +87,13 @@ const animateIfSupported = (el, frames, options) => {
   }
 };
 
-const EmployeeReveal = ({ employee, onAgain, onClose }) => {
+const EmployeeReveal = ({ employee, triviaRank = null, onAgain, onClose }) => {
   const reducedMotion = useReducedMotion();
   const [phase, setPhase] = useState(reducedMotion ? "reveal" : "loading");
+  const [fact] = useState(() => {
+    const facts = buildFacts(employee, triviaRank);
+    return facts.length ? facts[Math.floor(Math.random() * facts.length)] : null;
+  });
   const closeRef = useRef(null);
   const orbRef = useRef(null);
   const orbitRef = useRef(null);
@@ -191,6 +243,15 @@ const EmployeeReveal = ({ employee, onAgain, onClose }) => {
                 {propsCount}
               </span>
             </div>
+
+            {fact && (
+              <div className="mt-4 rounded-xl bg-gray-50 px-3 py-2.5">
+                <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-brand-600">Fun fact</p>
+                <p className="mt-1 text-sm italic text-gray-600">
+                  &ldquo;Do you know that {firstName(employee)} is {fact}?&rdquo;
+                </p>
+              </div>
+            )}
 
             <div className="mt-5 flex gap-2">
               <button
