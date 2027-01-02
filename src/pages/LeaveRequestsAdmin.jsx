@@ -18,6 +18,7 @@ import {
 } from "@heroicons/react/24/outline";
 import api from "../api/config";
 import RowActionsMenu from "../components/LeaveRequests/RowActionsMenu";
+import { Badge, Button, PageHeader, Pagination, Select } from "../components/ui";
 import { periodOfDate, periodLabel, periodOptions } from "../utils/cutoff";
 import ClashNotice from "../components/LeaveRequests/ClashNotice";
 import { calendarLink } from "../utils/calendarLink";
@@ -485,52 +486,37 @@ const handleSaveEdit = async () => {
     ) : null;
 
   const getStatusBadge = (status, request) => {
-    if (request?.deleted_at) {
-      return (
-        <span className="inline-block whitespace-nowrap rounded-full bg-gray-200 px-2.5 py-1 text-xs font-medium text-gray-700">
-          Deleted
-        </span>
-      );
-    }
+    if (request?.deleted_at) return <Badge tone="mute">Deleted</Badge>;
     switch (status) {
       case "pending_supervisor":
-        return (
-          <span className="inline-block whitespace-nowrap rounded-full bg-blue-100 px-2.5 py-1 text-xs font-medium text-blue-800">
-            Waiting for supervisor
-          </span>
-        );
+        return <Badge tone="info">Waiting for supervisor</Badge>;
       case "approved":
         return (
           <>
-            <span className="inline-block whitespace-nowrap rounded-full bg-green-100 px-2.5 py-1 text-xs font-medium text-green-800">
-              Approved
-            </span>
+            <Badge tone="ok">Approved</Badge>
             {overrideTag(request)}
           </>
         );
       case "pending":
         return (
-          <span className="inline-block whitespace-nowrap rounded-full bg-[#f3e8a7] px-2.5 py-1 text-xs font-medium text-[#7a5d00]">
+          <Badge tone="warn">
             {request?.supervisor_decision === "approved" ? "Supervisor approved" : "Pending"}
-          </span>
+          </Badge>
         );
       case "rejected":
         return (
           <>
-            <span className="inline-block whitespace-nowrap rounded-full bg-red-100 px-2.5 py-1 text-xs font-medium text-red-800">
+            <Badge tone="bad">
               {request?.supervisor_decision === "rejected" ? "Rejected by supervisor" : "Rejected"}
-            </span>
+            </Badge>
             {overrideTag(request)}
           </>
         );
       default:
-        return (
-          <span className="inline-block whitespace-nowrap rounded-full bg-gray-100 px-2.5 py-1 text-xs font-medium text-gray-800">
-            {status}
-          </span>
-        );
+        return <Badge tone="mute">{status}</Badge>;
     }
   };
+
 
   const getPayTypeBadge = (payType) => {
     if (!payType) return null;
@@ -591,102 +577,69 @@ const handleSaveEdit = async () => {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h1 className="text-3xl font-bold text-gray-900">Leave Requests</h1>
-          <p className="mt-1 text-gray-600">
-            Manage and approve employee leave requests
-          </p>
-        </div>
-        <a
-          href={calendarLink({ department: filterDepartment })}
-          className="inline-flex items-center gap-2 rounded-xl border border-[#e6cce6] bg-white px-4 py-2 text-sm font-medium text-[#800080] shadow-sm transition hover:bg-[#f5e6f7]"
-        >
-          <CalendarDaysIcon className="h-5 w-5" />
-          View leave calendar
-        </a>
-      </div>
+      <PageHeader
+        icon={CalendarIcon}
+        title="Leave Requests"
+        subtitle="Manage and approve employee leave requests"
+        actions={
+          <Button
+            as="a"
+            variant="secondary"
+            icon={CalendarDaysIcon}
+            href={calendarLink({ department: filterDepartment })}
+          >
+            View leave calendar
+          </Button>
+        }
+      />
 
       {/* Stats Cards */}
-      <div className="grid grid-cols-1 gap-5 md:grid-cols-4">
-        <div className="rounded-[24px] border border-[#e6cce6] bg-purple-50 p-6 shadow-sm">
-          <div className="flex items-center justify-between">
+      <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
+        {[
+          { label: "Total requests", value: stats.total, Icon: CalendarIcon, tone: "text-brand-600 bg-brand-100" },
+          { label: "Pending", value: stats.pending, Icon: ClockIcon, tone: "text-amber-700 bg-amber-100" },
+          { label: "Approved", value: stats.approved, Icon: CheckCircleIcon, tone: "text-green-700 bg-green-100" },
+          { label: "Rejected", value: stats.rejected, Icon: XCircleIcon, tone: "text-red-700 bg-red-100" },
+        ].map(({ label, value, Icon, tone }) => (
+          <div key={label} className="flex items-center justify-between rounded-2xl border border-brand-200 bg-white p-4 shadow-sm">
             <div>
-              <p className="text-sm font-medium text-[#800080]">
-                Total Requests
-              </p>
-              <p className="mt-1 text-3xl font-bold text-[#660066]">
-                {stats.total}
-              </p>
+              <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">{label}</p>
+              <p className="mt-1 text-2xl font-bold text-gray-900">{value}</p>
             </div>
-            <CalendarIcon className="h-8 w-8 text-[#800080]" />
+            <span className={"flex h-10 w-10 items-center justify-center rounded-full " + tone}>
+              <Icon className="h-5 w-5" />
+            </span>
           </div>
-        </div>
-
-        <div className="rounded-[24px] border border-[#eee2b8] bg-[#f6efc9] p-6 shadow-sm">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm font-medium text-[#b88700]">Pending</p>
-              <p className="mt-1 text-3xl font-bold text-[#8a6500]">
-                {stats.pending}
-              </p>
-            </div>
-            <ClockIcon className="h-8 w-8 text-[#e0aa00]" />
-          </div>
-        </div>
-
-        <div className="rounded-[24px] border border-[#cfe8d6] bg-[#dff1e4] p-6 shadow-sm">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm font-medium text-green-600">Approved</p>
-              <p className="mt-1 text-3xl font-bold text-green-700">
-                {stats.approved}
-              </p>
-            </div>
-            <CheckCircleIcon className="h-8 w-8 text-green-500" />
-          </div>
-        </div>
-
-        <div className="rounded-[24px] border border-[#f0d5d8] bg-[#fae6e7] p-6 shadow-sm">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm font-medium text-red-600">Rejected</p>
-              <p className="mt-1 text-3xl font-bold text-red-700">
-                {stats.rejected}
-              </p>
-            </div>
-            <XCircleIcon className="h-8 w-8 text-red-500" />
-          </div>
-        </div>
+        ))}
       </div>
 
       {/* Filters */}
-      <div className="rounded-[24px] border border-[#e6cce6] bg-white p-4 shadow-sm">
+      <div className="rounded-2xl border border-brand-200 bg-white p-4 shadow-sm">
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-5">
           <div>
-            <label className="mb-2 block text-sm font-medium text-gray-700">
+            <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-gray-500">
               Search
             </label>
             <div className="relative">
-              <MagnifyingGlassIcon className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-[#a07aa0]" />
+              <MagnifyingGlassIcon className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-gray-400" />
               <input
                 type="text"
                 placeholder="Search by employee name..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full rounded-xl border border-[#e6cce6] bg-[#faf5fb] py-2 pl-10 pr-4 text-gray-700 focus:border-[#800080] focus:outline-none focus:ring-2 focus:ring-[#800080]/20"
+                className="w-full rounded-[10px] border border-brand-200 bg-white py-2 pl-10 pr-4 text-sm text-gray-900 placeholder:text-gray-400 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/20"
               />
             </div>
           </div>
 
           <div>
-            <label className="mb-2 block text-sm font-medium text-gray-700">
+            <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-gray-500">
               Status
             </label>
             <select
               value={filterStatus}
               onChange={(e) => setFilterStatus(e.target.value)}
-              className="w-full rounded-xl border border-[#e6cce6] bg-white px-3 py-2 text-gray-700 focus:border-[#800080] focus:outline-none focus:ring-2 focus:ring-[#800080]/20"
+              className="w-full rounded-[10px] border border-brand-200 bg-white px-3 py-2 text-sm text-gray-900 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/20"
             >
               <option value="">All Status</option>
               <option value="pending_supervisor">Waiting for supervisor</option>
@@ -698,13 +651,13 @@ const handleSaveEdit = async () => {
           </div>
 
           <div>
-            <label className="mb-2 block text-sm font-medium text-gray-700">
+            <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-gray-500">
               Department
             </label>
             <select
               value={filterDepartment}
               onChange={(e) => setFilterDepartment(e.target.value)}
-              className="w-full rounded-xl border border-[#e6cce6] bg-white px-3 py-2 text-gray-700 focus:border-[#800080] focus:outline-none focus:ring-2 focus:ring-[#800080]/20"
+              className="w-full rounded-[10px] border border-brand-200 bg-white px-3 py-2 text-sm text-gray-900 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/20"
             >
               <option value="">All Departments</option>
               {departments.map((dept) => (
@@ -716,7 +669,7 @@ const handleSaveEdit = async () => {
           </div>
 
           <div>
-            <label className="mb-2 block text-sm font-medium text-gray-700">
+            <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-gray-500">
               Cutoff period
             </label>
             <select
@@ -725,7 +678,7 @@ const handleSaveEdit = async () => {
                 setFilterPeriod(e.target.value);
                 setPagination((prev) => ({ ...prev, page: 1 }));
               }}
-              className="w-full rounded-xl border border-[#e6cce6] bg-white px-3 py-2 text-gray-700 focus:border-[#800080] focus:outline-none focus:ring-2 focus:ring-[#800080]/20"
+              className="w-full rounded-[10px] border border-brand-200 bg-white px-3 py-2 text-sm text-gray-900 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/20"
             >
               <option value="">All periods</option>
               {cutoffOptions.map((o) => (
@@ -739,12 +692,7 @@ const handleSaveEdit = async () => {
 
           <div className="flex items-end">
             {hasActiveFilters && (
-              <button
-                onClick={clearFilters}
-                className="w-full rounded-xl border border-[#e6cce6] bg-[#faf5fb] px-4 py-2 font-medium text-[#800080] transition hover:bg-[#f5e6f7]"
-              >
-                Clear Filters
-              </button>
+              <Button variant="secondary" className="w-full" onClick={clearFilters}>Clear filters</Button>
             )}
           </div>
         </div>
@@ -757,20 +705,20 @@ const handleSaveEdit = async () => {
               setGroupByCutoff(e.target.checked);
               setPagination((prev) => ({ ...prev, page: 1 }));
             }}
-            className="h-4 w-4 accent-[#800080]"
+            className="h-4 w-4 accent-brand-600"
           />
           Group by cutoff period (by leave start date; 11th–25th and 26th–10th)
         </label>
       </div>
 
       {/* Leave Requests Table */}
-      <div className="overflow-hidden rounded-[24px] border border-[#e6cce6] bg-white shadow-sm">
+      <div className="overflow-hidden rounded-2xl border border-brand-200 bg-white shadow-sm">
         {/* Mobile view - Card layout */}
-        <div className="block md:hidden divide-y divide-[#eee5ef]">
+        <div className="block md:hidden divide-y divide-brand-200/60">
           {loading ? (
             <div className="p-6 text-center">
               <div className="flex justify-center">
-                <div className="h-8 w-8 animate-spin rounded-full border-b-2 border-[#800080]"></div>
+                <div className="h-8 w-8 animate-spin rounded-full border-b-2 border-brand-600"></div>
               </div>
               <p className="mt-2 text-gray-500">Loading leave requests...</p>
             </div>
@@ -784,10 +732,10 @@ const handleSaveEdit = async () => {
                 return (
                   <div
                     key={`h-${item.header}`}
-                    className="bg-[#f5e6f7] px-4 py-2 text-sm font-semibold text-[#5c005c]"
+                    className="bg-brand-100 px-4 py-2 text-sm font-semibold text-brand-900"
                   >
                     Cutoff {item.label}
-                    <span className="ml-2 text-xs font-normal text-[#80608a]">
+                    <span className="ml-2 text-xs font-normal text-gray-500">
                       {item.count} request{item.count === 1 ? "" : "s"}
                     </span>
                   </div>
@@ -799,13 +747,13 @@ const handleSaveEdit = async () => {
               return (
                 <div
                   key={request.id}
-                  className="p-4 hover:bg-[#fcf8fc] transition-colors cursor-pointer"
+                  className="p-4 hover:bg-brand-50 transition-colors cursor-pointer"
                   onClick={() => handleView(request)}
                 >
                   <div className="flex items-start justify-between mb-3">
                     <div className="flex items-center space-x-3">
                       <div className="flex h-10 w-10 items-center justify-center rounded-full bg-purple-100">
-                        <span className="text-sm font-medium text-[#800080]">
+                        <span className="text-sm font-medium text-brand-600">
                           {request.first_name?.charAt(0)}
                           {request.last_name?.charAt(0)}
                         </span>
@@ -908,8 +856,8 @@ const handleSaveEdit = async () => {
                       request.approval_notes && (
                         <div className="col-span-2 mt-1 rounded-lg bg-purple-50 p-2">
                           <div className="flex items-start space-x-2">
-                            <ChatBubbleLeftIcon className="mt-0.5 h-3 w-3 text-[#800080]" />
-                            <p className="text-xs text-[#660066]">
+                            <ChatBubbleLeftIcon className="mt-0.5 h-3 w-3 text-brand-600" />
+                            <p className="text-xs text-brand-700">
                               {request.approval_notes}
                             </p>
                           </div>
@@ -924,13 +872,13 @@ const handleSaveEdit = async () => {
                     </div>
                   </div>
 
-                  <div className="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-[#f1e7f2]">
+                  <div className="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-brand-200/60">
                     <button
                       onClick={(e) => {
                         e.stopPropagation();
                         handleView(request);
                       }}
-                      className="p-2 text-[#800080] hover:text-[#660066] hover:bg-purple-50 rounded-lg transition"
+                      className="p-2 text-brand-600 hover:text-brand-700 hover:bg-purple-50 rounded-lg transition"
                       title="View Details"
                     >
                       <EyeIcon className="h-4 w-4" />
@@ -941,7 +889,7 @@ const handleSaveEdit = async () => {
                           e.stopPropagation();
                           handleRestore(request);
                         }}
-                        className="flex items-center gap-1 p-2 text-sm text-[#800080] hover:bg-[#faf5fb] rounded-lg transition"
+                        className="flex items-center gap-1 p-2 text-sm text-brand-600 hover:bg-brand-50 rounded-lg transition"
                         title="Restore"
                       >
                         <ArrowUturnLeftIcon className="h-4 w-4" /> Restore
@@ -984,8 +932,8 @@ const handleSaveEdit = async () => {
 
         {/* Desktop view - Table */}
         <div className="hidden md:block overflow-x-auto">
-          <table className="min-w-full divide-y divide-[#eee5ef]">
-            <thead className="bg-[#faf5fb]">
+          <table className="min-w-full divide-y divide-brand-200/60">
+            <thead className="bg-brand-50">
               <tr>
                 <th className="px-4 lg:px-6 py-4 text-left text-xs font-semibold uppercase tracking-wider text-gray-500 whitespace-nowrap">
                   Employee / Leave Type
@@ -1004,7 +952,7 @@ const handleSaveEdit = async () => {
                 </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#f1e7f2] bg-white">
+            <tbody className="divide-y divide-brand-200/60 bg-white">
               {loading ? (
                 <tr>
                   <td
@@ -1012,7 +960,7 @@ const handleSaveEdit = async () => {
                     className="px-6 py-10 text-center text-gray-500"
                   >
                     <div className="flex justify-center">
-                      <div className="h-8 w-8 animate-spin rounded-full border-b-2 border-[#800080]"></div>
+                      <div className="h-8 w-8 animate-spin rounded-full border-b-2 border-brand-600"></div>
                     </div>
                     <p className="mt-2">Loading leave requests...</p>
                   </td>
@@ -1033,10 +981,10 @@ const handleSaveEdit = async () => {
                       <tr key={`h-${item.header}`}>
                         <td
                           colSpan="5"
-                          className="bg-[#f5e6f7] px-4 lg:px-6 py-2 text-sm font-semibold text-[#5c005c]"
+                          className="bg-brand-100 px-4 lg:px-6 py-2 text-sm font-semibold text-brand-900"
                         >
                           Cutoff {item.label}
-                          <span className="ml-2 text-xs font-normal text-[#80608a]">
+                          <span className="ml-2 text-xs font-normal text-gray-500">
                             {item.count} request{item.count === 1 ? "" : "s"}
                           </span>
                         </td>
@@ -1058,12 +1006,12 @@ const handleSaveEdit = async () => {
                   return (
                     <tr
                       key={request.id}
-                      className="transition hover:bg-[#fcf8fc]"
+                      className="transition hover:bg-brand-50"
                     >
                       <td className="px-4 lg:px-6 py-4">
                         <div className="flex items-center">
                           <div className="flex h-9 w-9 items-center justify-center rounded-full bg-purple-100">
-                            <span className="text-sm font-medium text-[#800080]">
+                            <span className="text-sm font-medium text-brand-600">
                               {request.first_name?.charAt(0)}
                               {request.last_name?.charAt(0)}
                             </span>
@@ -1152,7 +1100,7 @@ const handleSaveEdit = async () => {
                         {request.approval_notes &&
                           request.status === "approved" && (
                             <div className="flex items-center mt-1">
-                              <ChatBubbleLeftIcon className="h-3 w-3 text-[#800080] mr-1" />
+                              <ChatBubbleLeftIcon className="h-3 w-3 text-brand-600 mr-1" />
                               <span
                                 className="text-xs text-gray-500 truncate max-w-[150px]"
                                 title={request.approval_notes}
@@ -1172,7 +1120,7 @@ const handleSaveEdit = async () => {
                       <td className="px-4 lg:px-6 py-4 text-right whitespace-nowrap">
                         <button
                           onClick={() => handleView(request)}
-                          className="p-1.5 mr-1 text-[#800080] hover:text-[#660066] hover:bg-purple-50 rounded-lg transition"
+                          className="p-1.5 mr-1 text-brand-600 hover:text-brand-700 hover:bg-purple-50 rounded-lg transition"
                           title="View Details"
                         >
                           <EyeIcon className="h-4 w-4" />
@@ -1180,7 +1128,7 @@ const handleSaveEdit = async () => {
                         {request.deleted_at ? (
 <button
                           onClick={() => handleRestore(request)}
-                          className="inline-flex items-center gap-1 p-1.5 text-sm text-[#800080] hover:bg-[#faf5fb] rounded-lg transition"
+                          className="inline-flex items-center gap-1 p-1.5 text-sm text-brand-600 hover:bg-brand-50 rounded-lg transition"
                           title="Restore"
                         >
                           <ArrowUturnLeftIcon className="h-4 w-4" /> Restore
@@ -1219,50 +1167,24 @@ const handleSaveEdit = async () => {
           </table>
         </div>
 
-        {/* Pagination - Responsive */}
-        {pagination.totalPages > 1 && (
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-[#eee5ef] px-4 lg:px-6 py-4">
-            <div className="text-xs sm:text-sm text-gray-700 text-center sm:text-left">
-              Showing page {pagination.page} of {pagination.totalPages}
-            </div>
-            <div className="flex space-x-2">
-              <button
-                onClick={() =>
-                  setPagination((prev) => ({ ...prev, page: prev.page - 1 }))
-                }
-                disabled={pagination.page === 1}
-                className="rounded-lg border border-[#e6cce6] px-3 py-1.5 text-sm text-[#800080] transition hover:bg-[#faf5fb] disabled:cursor-not-allowed disabled:opacity-50"
-              >
-                Previous
-              </button>
-              <span className="px-3 py-1.5 text-sm hidden sm:inline-block text-gray-600">
-                Page {pagination.page} of {pagination.totalPages}
-              </span>
-              <button
-                onClick={() =>
-                  setPagination((prev) => ({ ...prev, page: prev.page + 1 }))
-                }
-                disabled={pagination.page === pagination.totalPages}
-                className="rounded-lg border border-[#e6cce6] px-3 py-1.5 text-sm text-[#800080] transition hover:bg-[#faf5fb] disabled:cursor-not-allowed disabled:opacity-50"
-              >
-                Next
-              </button>
-            </div>
-          </div>
-        )}
+        <Pagination
+          page={pagination.page}
+          totalPages={pagination.totalPages}
+          onChange={(page) => setPagination((prev) => ({ ...prev, page }))}
+        />
       </div>
 
       {/* View Request Modal */}
       {showViewModal && selectedRequest && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm">
-          <div className="w-full max-w-lg rounded-[24px] border border-[#e6cce6] bg-white p-6 shadow-2xl">
+          <div className="w-full max-w-lg rounded-[24px] border border-brand-200 bg-white p-6 shadow-2xl">
             <div className="mb-5 flex items-center justify-between">
               <h3 className="text-xl font-bold text-gray-800">
                 Leave Request Details
               </h3>
               <button
                 onClick={() => setShowViewModal(false)}
-                className="text-gray-500 transition hover:text-[#800080]"
+                className="text-gray-500 transition hover:text-brand-600"
               >
                 <XMarkIcon className="h-6 w-6" />
               </button>
@@ -1326,7 +1248,7 @@ const handleSaveEdit = async () => {
                     href={calendarLink(selectedRequest)}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 text-sm font-medium text-[#800080] hover:underline"
+                    className="inline-flex items-center gap-1.5 text-sm font-medium text-brand-600 hover:underline"
                   >
                     <CalendarDaysIcon className="h-4 w-4" />
                     See who is off on these dates
@@ -1389,12 +1311,12 @@ const handleSaveEdit = async () => {
                     {selectedRequest.approval_notes && (
                       <div className="mt-2 rounded-lg bg-purple-50 p-3">
                         <div className="flex items-start">
-                          <DocumentTextIcon className="mr-2 h-4 w-4 text-[#800080] mt-0.5" />
+                          <DocumentTextIcon className="mr-2 h-4 w-4 text-brand-600 mt-0.5" />
                           <div>
-                            <p className="text-xs font-medium text-[#660066] mb-1">
+                            <p className="text-xs font-medium text-brand-700 mb-1">
                               Approval Notes:
                             </p>
-                            <p className="text-sm text-[#660066]">
+                            <p className="text-sm text-brand-700">
                               {selectedRequest.approval_notes}
                             </p>
                           </div>
@@ -1417,16 +1339,16 @@ const handleSaveEdit = async () => {
               {selectedRequest.leave_type === "Sick Leave" && (
                 <div className="mt-4 rounded-lg border border-purple-200 bg-purple-50 p-3">
                   <div className="flex items-start space-x-2">
-                    <DocumentTextIcon className="h-5 w-5 text-[#800080] mt-0.5" />
+                    <DocumentTextIcon className="h-5 w-5 text-brand-600 mt-0.5" />
                     <div className="flex-1">
-                      <p className="text-sm font-medium text-[#660066]">
+                      <p className="text-sm font-medium text-brand-700">
                         Medical Certificate Attachment
                       </p>
 
                       {hasMedicalCertificate(selectedRequest) ? (
                         <>
                           <div className="mt-2 flex items-center justify-between flex-wrap gap-2">
-                            <span className="text-xs text-[#660066]">
+                            <span className="text-xs text-brand-700">
                               📄{" "}
                               {selectedRequest.medical_certificate_filename ||
                                 "Medical Certificate"}
@@ -1448,13 +1370,13 @@ const handleSaveEdit = async () => {
                               )}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="inline-flex items-center px-3 py-1.5 bg-[#800080] text-white text-xs rounded-lg hover:bg-[#660066] transition"
+                              className="inline-flex items-center px-3 py-1.5 bg-brand-600 text-white text-xs rounded-lg hover:bg-brand-700 transition"
                             >
                               <EyeIcon className="h-3 w-3 mr-1" />
                               View / Download
                             </a>
                           </div>
-                          <p className="text-xs text-[#800080] mt-2">
+                          <p className="text-xs text-brand-600 mt-2">
                             ⚠️ Verify the medical certificate before approving.
                           </p>
                         </>
@@ -1556,7 +1478,7 @@ const handleSaveEdit = async () => {
               )}
               <button
                 onClick={() => setShowViewModal(false)}
-                className="rounded-lg bg-[#f5e6f7] px-4 py-2 font-medium text-[#800080] transition hover:bg-[#edd8ef]"
+                className="rounded-lg bg-brand-100 px-4 py-2 font-medium text-brand-600 transition hover:bg-brand-200"
               >
                 Close
               </button>
@@ -1568,14 +1490,14 @@ const handleSaveEdit = async () => {
       {/* Approve Modal */}
       {showApproveModal && selectedRequest && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm">
-          <div className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-[24px] border border-[#e6cce6] bg-white p-6 shadow-2xl">
+          <div className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-[24px] border border-brand-200 bg-white p-6 shadow-2xl">
             <div className="mb-4 flex items-center justify-between">
               <h3 className="text-lg font-bold text-gray-800">
                 Approve Leave Request
               </h3>
               <button
                 onClick={resetApproveModal}
-                className="text-gray-500 transition hover:text-[#800080]"
+                className="text-gray-500 transition hover:text-brand-600"
               >
                 <XMarkIcon className="h-6 w-6" />
               </button>
@@ -1583,7 +1505,7 @@ const handleSaveEdit = async () => {
 
             {checkingBalance ? (
               <div className="py-4 text-center">
-                <div className="mx-auto mb-2 h-8 w-8 animate-spin rounded-full border-b-2 border-[#800080]"></div>
+                <div className="mx-auto mb-2 h-8 w-8 animate-spin rounded-full border-b-2 border-brand-600"></div>
                 <p className="text-gray-500">Checking leave balance...</p>
               </div>
             ) : balanceError ? (
@@ -1610,7 +1532,7 @@ const handleSaveEdit = async () => {
                   href={calendarLink(selectedRequest)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="mb-4 inline-flex items-center gap-1.5 text-sm font-medium text-[#800080] hover:underline"
+                  className="mb-4 inline-flex items-center gap-1.5 text-sm font-medium text-brand-600 hover:underline"
                 >
                   <CalendarDaysIcon className="h-4 w-4" />
                   See who is off on these dates (opens in a new tab)
@@ -1637,7 +1559,7 @@ const handleSaveEdit = async () => {
                       <button
                         type="button"
                         onClick={() => setEditDates(!editDates)}
-                        className="inline-flex items-center text-xs text-[#800080] hover:text-[#660066]"
+                        className="inline-flex items-center text-xs text-brand-600 hover:text-brand-700"
                       >
                         <PencilIcon className="h-3 w-3 mr-1" />
                         {editDates ? "Cancel Edit" : "Edit Dates"}
@@ -1670,7 +1592,7 @@ const handleSaveEdit = async () => {
                             onChange={(e) =>
                               setAdjustedStartDate(e.target.value)
                             }
-                            className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#800080]/20 focus:border-[#800080]"
+                            className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-600/20 focus:border-brand-600"
                           />
                         </div>
                         <div>
@@ -1681,7 +1603,7 @@ const handleSaveEdit = async () => {
                             type="date"
                             value={adjustedEndDate}
                             onChange={(e) => setAdjustedEndDate(e.target.value)}
-                            className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#800080]/20 focus:border-[#800080]"
+                            className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-600/20 focus:border-brand-600"
                           />
                         </div>
                         <div>
@@ -1694,7 +1616,7 @@ const handleSaveEdit = async () => {
                               setAdjustmentReason(e.target.value)
                             }
                             rows="2"
-                            className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#800080]/20 focus:border-[#800080]"
+                            className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-600/20 focus:border-brand-600"
                             placeholder="e.g., Coverage issue, employee requested change, etc."
                           />
                         </div>
@@ -1717,7 +1639,7 @@ const handleSaveEdit = async () => {
                           type="radio"
                           checked={approvePayType === "with_pay"}
                           onChange={() => setApprovePayType("with_pay")}
-                          className="h-4 w-4 text-[#800080]"
+                          className="h-4 w-4 text-brand-600"
                         />
                         <span className="ml-2 text-sm text-gray-700">
                           With Pay
@@ -1728,7 +1650,7 @@ const handleSaveEdit = async () => {
                           type="radio"
                           checked={approvePayType === "without_pay"}
                           onChange={() => setApprovePayType("without_pay")}
-                          className="h-4 w-4 text-[#800080]"
+                          className="h-4 w-4 text-brand-600"
                         />
                         <span className="ml-2 text-sm text-gray-700">
                           Without Pay
@@ -1749,14 +1671,14 @@ const handleSaveEdit = async () => {
                           type="checkbox"
                           checked={approveMedCert}
                           onChange={(e) => setApproveMedCert(e.target.checked)}
-                          className="h-4 w-4 rounded text-[#800080]"
+                          className="h-4 w-4 rounded text-brand-600"
                         />
                         <span className="ml-2 text-sm text-gray-700">
                           With Medical Certificate
                         </span>
                       </label>
                       {approveMedCert && (
-                        <p className="mt-1 text-xs text-[#800080]">
+                        <p className="mt-1 text-xs text-brand-600">
                           Employee must submit a medical certificate for this
                           sick leave.
                         </p>
@@ -1781,7 +1703,7 @@ const handleSaveEdit = async () => {
                             )}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="text-xs text-[#800080] hover:text-[#660066] underline"
+                            className="text-xs text-brand-600 hover:text-brand-700 underline"
                           >
                             View Attachment →
                           </a>
@@ -1789,7 +1711,7 @@ const handleSaveEdit = async () => {
                       </div>
                     )}
 
-                  <div className="mt-3 rounded-xl bg-[#faf5fb] p-3">
+                  <div className="mt-3 rounded-xl bg-brand-50 p-3">
                     <p className="mb-2 text-sm font-medium text-gray-700">
                       Leave Balance & Impact:
                     </p>
@@ -1798,7 +1720,7 @@ const handleSaveEdit = async () => {
                         <span>
                           Current {selectedRequest.leave_type} Balance:
                         </span>
-                        <span className="font-bold text-[#800080]">
+                        <span className="font-bold text-brand-600">
                           {getCurrentBalance()} days
                         </span>
                       </div>
@@ -1813,7 +1735,7 @@ const handleSaveEdit = async () => {
                       {approvePayType === "with_pay" && (
                         <div className="flex justify-between text-sm">
                           <span>Remaining After Approval:</span>
-                          <span className="font-bold text-[#800080]">
+                          <span className="font-bold text-brand-600">
                             {getCurrentBalance() - getAdjustedDays()} days
                           </span>
                         </div>
@@ -1845,7 +1767,7 @@ const handleSaveEdit = async () => {
                   )}
 
                   {approvePayType === "without_pay" && (
-                    <div className="rounded-lg border border-purple-200 bg-purple-50 px-3 py-2 text-sm text-[#660066]">
+                    <div className="rounded-lg border border-purple-200 bg-purple-50 px-3 py-2 text-sm text-brand-700">
                       <strong>✓ Without Pay Approval</strong>
                       <br />
                       No leave balance will be deducted. Employee will not
@@ -1862,7 +1784,7 @@ const handleSaveEdit = async () => {
                       value={approvalNotes}
                       onChange={(e) => setApprovalNotes(e.target.value)}
                       rows="3"
-                      className="w-full rounded-lg border border-[#e6cce6] px-3 py-2 focus:border-[#800080] focus:outline-none focus:ring-2 focus:ring-[#800080]/20"
+                      className="w-full rounded-lg border border-brand-200 px-3 py-2 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/20"
                       placeholder="Add notes about this approval (these will be visible to the employee)..."
                     />
                     <p className="mt-1 text-xs text-gray-400">
@@ -1875,7 +1797,7 @@ const handleSaveEdit = async () => {
                 <div className="flex space-x-3">
                   <button
                     onClick={resetApproveModal}
-                    className="flex-1 rounded-lg border border-[#e6cce6] px-4 py-2 text-gray-700 transition hover:bg-[#faf5fb]"
+                    className="flex-1 rounded-lg border border-brand-200 px-4 py-2 text-gray-700 transition hover:bg-brand-50"
                   >
                     Cancel
                   </button>
@@ -1884,7 +1806,7 @@ const handleSaveEdit = async () => {
                     className={`flex-1 rounded-lg px-4 py-2 text-white ${
                       approvePayType === "with_pay" && !hasSufficientBalance()
                         ? "cursor-not-allowed bg-gray-400"
-                        : "bg-[#800080] hover:bg-[#660066]"
+                        : "bg-brand-600 hover:bg-brand-700"
                     }`}
                   >
                     Approve
@@ -1899,7 +1821,7 @@ const handleSaveEdit = async () => {
       {/* Edit Request Modal - Admin can edit any request */}
       {showEditModal && selectedRequest && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm">
-          <div className="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-[24px] border border-[#e6cce6] bg-white p-6 shadow-2xl">
+          <div className="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-[24px] border border-brand-200 bg-white p-6 shadow-2xl">
             <div className="mb-4 flex items-center justify-between">
               <h3 className="text-lg font-bold text-gray-800">
                 {!isActionable(selectedRequest.status)
@@ -1908,7 +1830,7 @@ const handleSaveEdit = async () => {
               </h3>
               <button
                 onClick={() => setShowEditModal(false)}
-                className="text-gray-500 transition hover:text-[#800080]"
+                className="text-gray-500 transition hover:text-brand-600"
               >
                 <XMarkIcon className="h-6 w-6" />
               </button>
@@ -1947,7 +1869,7 @@ const handleSaveEdit = async () => {
                       leave_type: e.target.value,
                     })
                   }
-                  className="w-full rounded-lg border border-[#e6cce6] px-3 py-2 focus:border-[#800080] focus:outline-none focus:ring-2 focus:ring-[#800080]/20"
+                  className="w-full rounded-lg border border-brand-200 px-3 py-2 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/20"
                 >
                   <option value="Vacation Leave">Vacation Leave</option>
                   <option value="Sick Leave">Sick Leave</option>
@@ -1971,7 +1893,7 @@ const handleSaveEdit = async () => {
                         start_date: e.target.value,
                       })
                     }
-                    className="w-full rounded-lg border border-[#e6cce6] px-3 py-2 focus:border-[#800080] focus:outline-none focus:ring-2 focus:ring-[#800080]/20"
+                    className="w-full rounded-lg border border-brand-200 px-3 py-2 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/20"
                   />
                 </div>
                 <div>
@@ -1987,7 +1909,7 @@ const handleSaveEdit = async () => {
                         end_date: e.target.value,
                       })
                     }
-                    className="w-full rounded-lg border border-[#e6cce6] px-3 py-2 focus:border-[#800080] focus:outline-none focus:ring-2 focus:ring-[#800080]/20"
+                    className="w-full rounded-lg border border-brand-200 px-3 py-2 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/20"
                   />
                 </div>
               </div>
@@ -2005,7 +1927,7 @@ const handleSaveEdit = async () => {
       setEditFormData({ ...editFormData, regular_days_off: e.target.value })
     }
     placeholder="e.g., Friday, or 05/15/2026"
-    className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-[#800080] focus:outline-none focus:ring-2 focus:ring-[#800080]/20"
+    className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/20"
   />
   <p className="mt-1 text-xs text-gray-500">
     Indicate your regular day(s) off for HR reference
@@ -2023,7 +1945,7 @@ const handleSaveEdit = async () => {
                     setEditFormData({ ...editFormData, reason: e.target.value })
                   }
                   rows="3"
-                  className="w-full rounded-lg border border-[#e6cce6] px-3 py-2 focus:border-[#800080] focus:outline-none focus:ring-2 focus:ring-[#800080]/20"
+                  className="w-full rounded-lg border border-brand-200 px-3 py-2 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/20"
                   placeholder="Reason for leave..."
                 />
               </div>
@@ -2044,7 +1966,7 @@ const handleSaveEdit = async () => {
                           leave_pay_type: "with_pay",
                         })
                       }
-                      className="h-4 w-4 text-[#800080]"
+                      className="h-4 w-4 text-brand-600"
                     />
                     <span className="ml-2 text-sm text-gray-700">With Pay</span>
                   </label>
@@ -2058,7 +1980,7 @@ const handleSaveEdit = async () => {
                           leave_pay_type: "without_pay",
                         })
                       }
-                      className="h-4 w-4 text-[#800080]"
+                      className="h-4 w-4 text-brand-600"
                     />
                     <span className="ml-2 text-sm text-gray-700">
                       Without Pay
@@ -2077,7 +1999,7 @@ const handleSaveEdit = async () => {
                   onChange={(e) =>
                     setEditFormData({ ...editFormData, status: e.target.value })
                   }
-                  className="w-full rounded-lg border border-[#e6cce6] px-3 py-2 focus:border-[#800080] focus:outline-none focus:ring-2 focus:ring-[#800080]/20"
+                  className="w-full rounded-lg border border-brand-200 px-3 py-2 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/20"
                 >
                   <option value="pending_supervisor">Waiting for supervisor</option>
                   <option value="pending">Pending (for admin)</option>
@@ -2110,7 +2032,7 @@ const handleSaveEdit = async () => {
                     })
                   }
                   rows="2"
-                  className="w-full rounded-lg border border-[#e6cce6] px-3 py-2 focus:border-[#800080] focus:outline-none focus:ring-2 focus:ring-[#800080]/20"
+                  className="w-full rounded-lg border border-brand-200 px-3 py-2 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/20"
                   placeholder="Note why you're editing this request..."
                 />
               </div>
@@ -2119,10 +2041,10 @@ const handleSaveEdit = async () => {
               {editFormData.leave_pay_type === "with_pay" &&
                 editFormData.status === "approved" && (
                   <div className="rounded-lg bg-purple-50 p-3">
-                    <p className="text-sm font-medium text-[#660066]">
+                    <p className="text-sm font-medium text-brand-700">
                       Balance Impact:
                     </p>
-                    <p className="text-xs text-[#800080] mt-1">
+                    <p className="text-xs text-brand-600 mt-1">
                       {calculateDays(
                         editFormData.start_date,
                         editFormData.end_date,
@@ -2137,13 +2059,13 @@ const handleSaveEdit = async () => {
             <div className="mt-6 flex space-x-3">
               <button
                 onClick={() => setShowEditModal(false)}
-                className="flex-1 rounded-lg border border-[#e6cce6] px-4 py-2 text-gray-700 transition hover:bg-[#faf5fb]"
+                className="flex-1 rounded-lg border border-brand-200 px-4 py-2 text-gray-700 transition hover:bg-brand-50"
               >
                 Cancel
               </button>
               <button
                 onClick={handleSaveEdit}
-                className="flex-1 rounded-lg bg-[#800080] px-4 py-2 text-white transition hover:bg-[#660066]"
+                className="flex-1 rounded-lg bg-brand-600 px-4 py-2 text-white transition hover:bg-brand-700"
               >
                 Save Changes
               </button>
