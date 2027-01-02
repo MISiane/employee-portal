@@ -495,9 +495,7 @@ const MyLeaveRequests = () => {
                                   ? "bg-green-100"
                                   : request.leave_type === "Vacation Leave"
                                     ? "bg-blue-100"
-                                    : request.leave_type === "Emergency Leave"
-                                      ? "bg-red-100"
-                                      : "bg-purple-100"
+                                    : "bg-gray-100"
                               }`}
                             >
                               <CalendarIcon
@@ -506,9 +504,7 @@ const MyLeaveRequests = () => {
                                     ? "text-green-600"
                                     : request.leave_type === "Vacation Leave"
                                       ? "text-blue-600"
-                                      : request.leave_type === "Emergency Leave"
-                                        ? "text-red-600"
-                                        : "text-purple-600"
+                                      : "text-gray-600"
                                 }`}
                               />
                             </div>

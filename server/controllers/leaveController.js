@@ -13,6 +13,11 @@ const { rangeOfPeriod } = require('../utils/cutoff');
 const { notify, notifyMany } = require('../utils/notify');
 const { attachClashes } = require('../utils/leaveClashes');
 
+// The only leave types the portal offers. Emergency and Special Leave are retired;
+// older requests keep their stored type so they can still be viewed and refunded.
+const LEAVE_TYPES = ['Vacation Leave', 'Sick Leave'];
+const INVALID_LEAVE_TYPE = `Leave type must be one of: ${LEAVE_TYPES.join(', ')}`;
+
 // Supervisors who must approve a request from `userId` (in `department`) before the
 // admin sees it. Empty means it goes straight to the admin: nobody supervises the
 // department, or the requester is a supervisor themselves. Never throws; on any
@@ -157,7 +162,7 @@ const updateLeaveBalances = async (req, res) => {
   }
 
   const values = {};
-  for (const field of ['vacation_leave', 'sick_leave', 'emergency_leave', 'special_leave']) {
+  for (const field of ['vacation_leave', 'sick_leave']) {
     const raw = req.body[field];
     const value = raw === '' || raw === null || raw === undefined ? NaN : Number(raw);
     if (!Number.isFinite(value) || value < 0) {
@@ -187,15 +192,13 @@ const updateLeaveBalances = async (req, res) => {
 
     const result = await client.query(
       `INSERT INTO leave_balances (user_id, year, vacation_leave, sick_leave, emergency_leave, special_leave)
-       VALUES ($1, $2, $3, $4, $5, $6)
+       VALUES ($1, $2, $3, $4, 0, 0)
        ON CONFLICT (user_id, year) DO UPDATE
          SET vacation_leave = EXCLUDED.vacation_leave,
              sick_leave = EXCLUDED.sick_leave,
-             emergency_leave = EXCLUDED.emergency_leave,
-             special_leave = EXCLUDED.special_leave,
              updated_at = CURRENT_TIMESTAMP
        RETURNING *`,
-      [userId, year, values.vacation_leave, values.sick_leave, values.emergency_leave, values.special_leave]
+      [userId, year, values.vacation_leave, values.sick_leave]
     );
 
     await logBalanceAudit(client, {
@@ -443,6 +446,9 @@ const getMyLeaveRequests = async (req, res) => {
 const createLeaveRequest = async (req, res) => {
   const { leave_type, start_date, end_date, reason, leave_pay_type } = req.body;
   const userId = req.user.id;
+  if (!LEAVE_TYPES.includes(leave_type)) {
+    return res.status(400).json({ error: INVALID_LEAVE_TYPE });
+  }
   
   // Handle Cloudinary file upload
   let medicalCertUrl = null;
@@ -497,15 +503,8 @@ const createLeaveRequest = async (req, res) => {
         [userId, year]
       );
       
-      if (leave_type === 'Vacation Leave') {
-        currentBalance = balance.rows[0]?.vacation_leave || 0;
-      } else if (leave_type === 'Sick Leave') {
-        currentBalance = balance.rows[0]?.sick_leave || 0;
-      } else if (leave_type === 'Emergency Leave') {
-        currentBalance = balance.rows[0]?.emergency_leave || 0;
-      } else if (leave_type === 'Special Leave') {
-        currentBalance = balance.rows[0]?.special_leave || 0;
-      }
+      const balanceField = leave_type === 'Vacation Leave' ? 'vacation_leave' : 'sick_leave';
+      currentBalance = balance.rows[0]?.[balanceField] || 0;
       
       if (currentBalance < days) {
         hasSufficientBalance = false;
@@ -1020,6 +1019,10 @@ const editLeaveRequest = async (req, res) => {
     if (!isAdmin && !isOwner) {
       return res.status(403).json({ error: 'Access denied' });
     }
+
+    if (leave_type && !LEAVE_TYPES.includes(leave_type)) {
+      return res.status(400).json({ error: INVALID_LEAVE_TYPE });
+    }
     
     // For employees: only allow editing of requests still waiting for a decision
     // (with the supervisor, or with the admin)
@@ -1272,7 +1275,10 @@ const adminEditLeaveRequest = async (req, res) => {
     regular_days_off 
   } = req.body;
 
-  
+  if (!LEAVE_TYPES.includes(leave_type)) {
+    return res.status(400).json({ error: INVALID_LEAVE_TYPE });
+  }
+
   // Update and balance adjustment happen in one transaction: if the new state
   // is WITH PAY without enough days, nothing is saved.
   const client = await pool.connect();

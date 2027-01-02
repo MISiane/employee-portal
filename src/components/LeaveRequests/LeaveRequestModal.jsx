@@ -159,10 +159,6 @@ const LeaveRequestModal = ({ isOpen, onClose, onSuccess }) => {
         return leaveBalances.vacation_leave || 0;
       case "Sick Leave":
         return leaveBalances.sick_leave || 0;
-      case "Emergency Leave":
-        return leaveBalances.emergency_leave || 0;
-      case "Special Leave":
-        return leaveBalances.special_leave || 0;
       default:
         return 0;
     }
@@ -243,9 +239,7 @@ const LeaveRequestModal = ({ isOpen, onClose, onSuccess }) => {
   const sufficientBalance = hasSufficientBalance();
   const hasNoBalance = Boolean(leaveBalances)
     && Number(leaveBalances.vacation_leave || 0) === 0
-    && Number(leaveBalances.sick_leave || 0) === 0
-    && Number(leaveBalances.emergency_leave || 0) === 0
-    && Number(leaveBalances.special_leave || 0) === 0;
+    && Number(leaveBalances.sick_leave || 0) === 0;
   const isSubmitDisabled =
     loading ||
     !formData.leave_type ||
