@@ -98,9 +98,9 @@ const getTenureRank = (years, months) => {
     return { title: "Rising Star", bgClass: "bg-brand-100", textClass: "text-brand-700" };
   }
   if (totalMonths >= 3) {
-    return { title: "Rookie", bgClass: "bg-brand-50", textClass: "text-brand-700" };
+    return { title: "Apprentice", bgClass: "bg-brand-50", textClass: "text-brand-700" };
   }
-  return { title: "Newbie", bgClass: "bg-gray-100", textClass: "text-gray-600" };
+  return { title: "Rookie", bgClass: "bg-gray-100", textClass: "text-gray-600" };
 };
 
 const Avatar = ({ person, className = "h-10 w-10" }) => (
