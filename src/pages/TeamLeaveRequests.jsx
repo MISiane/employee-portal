@@ -1,15 +1,17 @@
 import { useState, useEffect, useCallback } from 'react';
 import {
+  CalendarIcon,
   CheckCircleIcon,
   XCircleIcon,
   ClockIcon,
-  MagnifyingGlassIcon,
-  XMarkIcon,
   DocumentTextIcon,
 } from '@heroicons/react/24/outline';
 import { useAuth } from '../context/AuthContext';
 import { getSupervisorRequests, decideAsSupervisor } from '../api/leave';
 import ClashNotice from '../components/LeaveRequests/ClashNotice';
+import {
+  Badge, Button, Card, EmptyState, FilterBar, Modal, Notice, PageHeader, Pagination, Tabs, Textarea, TableSkeleton,
+} from '../components/ui';
 
 const TABS = [
   { key: 'pending_supervisor', label: 'Waiting for me' },
@@ -58,13 +60,8 @@ const stageOf = (r) => {
   return { label: r.status, tone: 'gray' };
 };
 
-const TONES = {
-  amber: 'bg-amber-100 text-amber-800',
-  blue: 'bg-blue-100 text-blue-800',
-  green: 'bg-green-100 text-green-800',
-  red: 'bg-red-100 text-red-800',
-  gray: 'bg-gray-100 text-gray-700',
-};
+// stage colours -> Badge tones
+const BADGE_TONE = { amber: 'warn', blue: 'info', green: 'ok', red: 'bad', gray: 'mute' };
 
 const getFileUrl = (fileUrl) => {
   if (!fileUrl) return null;
@@ -135,16 +132,6 @@ const TeamLeaveRequests = () => {
     setSelected(null);
   };
 
-  // Escape closes the dialog
-  useEffect(() => {
-    if (!selected) return undefined;
-    const onKey = (e) => {
-      if (e.key === 'Escape' && !saving) setSelected(null);
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [selected, saving]);
-
   const decide = async (decision) => {
     if (decision === 'reject' && !notes.trim()) {
       setModalError('Please write a short reason. The employee will see it.');
@@ -171,9 +158,7 @@ const TeamLeaveRequests = () => {
 
   if (!isSupervisor) {
     return (
-      <div className="rounded-[24px] border border-[#e6cce6] bg-white p-8 text-center text-gray-600">
-        You are not a supervisor of any department.
-      </div>
+      <Card className="p-8 text-center text-gray-600">You are not a supervisor of any department.</Card>
     );
   }
 
@@ -185,68 +170,43 @@ const TeamLeaveRequests = () => {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold text-gray-900">Team Leave Requests</h1>
-        <p className="mt-1 text-sm text-gray-600">
-          Requests from {user.supervised_departments.join(', ')}. Approve to send a request on to
-          the admin, or reject it with a reason.
-        </p>
-      </div>
+      <PageHeader
+        icon={CalendarIcon}
+        title="Team Leave Requests"
+        subtitle={`Requests from ${user.supervised_departments.join(', ')}. Approve to send a request on to the admin, or reject it with a reason.`}
+      >
+        <Tabs
+          label="Request views"
+          items={TABS}
+          value={tab}
+          onChange={(key) => {
+            setTab(key);
+            setPage(1);
+          }}
+        />
+      </PageHeader>
 
-      {flash && (
-        <div className="rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800">
-          {flash}
-        </div>
-      )}
+      {flash && <Notice tone="ok">{flash}</Notice>}
 
-      <div className="rounded-[24px] border border-[#e6cce6] bg-white p-4 shadow-sm">
-        <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-          <div className="flex flex-wrap gap-2">
-            {TABS.map((t) => (
-              <button
-                key={t.key}
-                onClick={() => {
-                  setTab(t.key);
-                  setPage(1);
-                }}
-                className={`rounded-full px-4 py-2 text-sm font-medium transition ${
-                  tab === t.key
-                    ? 'bg-[#800080] text-white'
-                    : 'bg-[#faf5fb] text-[#800080] hover:bg-[#f3e6f3]'
-                }`}
-              >
-                {t.label}
-              </button>
-            ))}
-          </div>
-          <div className="relative md:w-72">
-            <MagnifyingGlassIcon className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-[#a07aa0]" />
-            <input
-              type="text"
-              value={searchInput}
-              onChange={(e) => setSearchInput(e.target.value)}
-              placeholder="Search name or employee code"
-              className="w-full rounded-xl border border-[#e6cce6] bg-[#faf5fb] py-2 pl-10 pr-4 text-gray-700 focus:border-[#800080] focus:outline-none focus:ring-2 focus:ring-[#800080]/20"
-            />
-          </div>
-        </div>
-      </div>
+      <FilterBar
+        search={{ value: searchInput, onChange: setSearchInput, placeholder: 'Search name or employee code' }}
+        count={loading || loadError ? undefined : pagination.total}
+        countLabel="requests"
+      />
 
       <div className="space-y-3">
         {loading ? (
-          <div className="rounded-[24px] border border-[#e6cce6] bg-white p-8 text-center text-gray-500">
-            Loading...
-          </div>
+          <Card padded={false}><TableSkeleton rows={4} cols={3} /></Card>
         ) : loadError ? (
-          <div className="rounded-[24px] border border-red-200 bg-red-50 p-8 text-center text-red-700">
-            {loadError}
-          </div>
+          <Notice tone="bad">{loadError}</Notice>
         ) : requests.length === 0 ? (
-          <div className="rounded-[24px] border border-[#e6cce6] bg-white p-8 text-center text-gray-500">
-            {tab === 'pending_supervisor'
-              ? 'Nothing is waiting for your approval.'
-              : 'No leave requests found.'}
-          </div>
+          <Card padded={false}>
+            <EmptyState
+              icon={CalendarIcon}
+              title={tab === 'pending_supervisor' ? 'Nothing is waiting for your approval' : 'No leave requests found'}
+              text={tab === 'pending_supervisor' ? 'New requests from your team show up here.' : undefined}
+            />
+          </Card>
         ) : (
           requests.map((r) => {
             const stage = stageOf(r);
@@ -254,7 +214,7 @@ const TeamLeaveRequests = () => {
               <button
                 key={r.id}
                 onClick={() => openRequest(r)}
-                className="w-full rounded-[24px] border border-[#e6cce6] bg-white p-4 text-left shadow-sm transition hover:border-[#800080]"
+                className="w-full rounded-2xl border border-brand-200 bg-white p-4 text-left shadow-sm transition hover:border-brand-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
               >
                 <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                   <div>
@@ -270,11 +230,7 @@ const TeamLeaveRequests = () => {
                       {countDays(r.start_date, r.end_date)} day(s)
                     </p>
                   </div>
-                  <span
-                    className={`inline-flex w-fit rounded-full px-3 py-1 text-xs font-medium ${TONES[stage.tone]}`}
-                  >
-                    {stage.label}
-                  </span>
+                  <Badge tone={BADGE_TONE[stage.tone]} className="w-fit">{stage.label}</Badge>
                 </div>
                 {r.status === 'pending_supervisor' && (
                   <ClashNotice clashes={r.clashes} department={r.department} className="mt-3" />
@@ -286,53 +242,30 @@ const TeamLeaveRequests = () => {
       </div>
 
       {pagination.totalPages > 1 && (
-        <div className="flex items-center justify-between text-sm text-gray-600">
-          <span>
-            Page {pagination.page} of {pagination.totalPages} · {pagination.total} requests
-          </span>
-          <div className="flex gap-2">
-            <button
-              disabled={page <= 1}
-              onClick={() => setPage((p) => p - 1)}
-              className="rounded-lg border border-[#e6cce6] px-3 py-1 disabled:opacity-40"
-            >
-              Previous
-            </button>
-            <button
-              disabled={page >= pagination.totalPages}
-              onClick={() => setPage((p) => p + 1)}
-              className="rounded-lg border border-[#e6cce6] px-3 py-1 disabled:opacity-40"
-            >
-              Next
-            </button>
-          </div>
-        </div>
+        <Pagination bare page={pagination.page} totalPages={pagination.totalPages} onChange={setPage} />
       )}
 
-      {selected && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
-          onClick={closeModal}
-        >
-          <div
-            className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-[24px] bg-white p-6 shadow-xl"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-start justify-between">
-              <div>
-                <h2 className="text-lg font-bold text-gray-900">
-                  {selected.first_name} {selected.last_name}
-                </h2>
-                <p className="text-xs text-gray-500">
-                  {selected.employee_code} · {selected.department}
-                </p>
-              </div>
-              <button onClick={closeModal} aria-label="Close">
-                <XMarkIcon className="h-6 w-6 text-gray-500" />
-              </button>
-            </div>
+      <Modal
+        isOpen={Boolean(selected)}
+        onClose={closeModal}
+        title={selected ? `${selected.first_name} ${selected.last_name}` : ''}
+        size="lg"
+        footer={
+          selected && selected.status === 'pending_supervisor' ? (
+            <>
+              <Button variant="danger" icon={XCircleIcon} disabled={saving} onClick={() => decide('reject')}>Reject</Button>
+              <Button icon={CheckCircleIcon} loading={saving} onClick={() => decide('approve')}>Approve</Button>
+            </>
+          ) : undefined
+        }
+      >
+        {selected && (
+          <div className="space-y-4 p-6">
+            <p className="-mt-2 text-xs text-gray-500">
+              {selected.employee_code} · {selected.department}
+            </p>
 
-            <dl className="mt-4 space-y-3 text-sm">
+            <dl className="space-y-3 text-sm">
               <div className="flex justify-between gap-4">
                 <dt className="text-gray-500">Leave type</dt>
                 <dd className="font-medium text-gray-900">{selected.leave_type}</dd>
@@ -350,9 +283,7 @@ const TeamLeaveRequests = () => {
               {selected.regular_days_off && (
                 <div className="flex justify-between gap-4">
                   <dt className="text-gray-500">Regular days off</dt>
-                  <dd className="text-right font-medium text-gray-900">
-                    {selected.regular_days_off}
-                  </dd>
+                  <dd className="text-right font-medium text-gray-900">{selected.regular_days_off}</dd>
                 </div>
               )}
               {balanceFor(selected) !== null && (
@@ -363,7 +294,7 @@ const TeamLeaveRequests = () => {
               )}
               <div>
                 <dt className="text-gray-500">Reason</dt>
-                <dd className="mt-1 whitespace-pre-wrap rounded-xl bg-[#faf5fb] p-3 text-gray-800">
+                <dd className="mt-1 whitespace-pre-wrap rounded-xl bg-brand-50 p-3 text-gray-800">
                   {selected.reason || 'No reason given.'}
                 </dd>
               </div>
@@ -373,7 +304,7 @@ const TeamLeaveRequests = () => {
                     href={getFileUrl(selected.medical_certificate_url)}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 text-[#800080] underline"
+                    className="inline-flex items-center gap-2 text-brand-600 underline"
                   >
                     <DocumentTextIcon className="h-5 w-5" />
                     {selected.medical_certificate_filename || 'Medical certificate'}
@@ -383,46 +314,30 @@ const TeamLeaveRequests = () => {
             </dl>
 
             {selected.status === 'pending_supervisor' && (
-              <ClashNotice clashes={selected.clashes} department={selected.department} detailed className="mt-4" />
+              <ClashNotice clashes={selected.clashes} department={selected.department} detailed />
             )}
 
             {selected.status === 'pending_supervisor' ? (
-              <div className="mt-5">
-                <label className="mb-2 block text-sm font-medium text-gray-700">
+              <div>
+                <label htmlFor="supervisor-note" className="mb-2 block text-sm font-semibold text-gray-800">
                   Note (required when rejecting)
                 </label>
-                <textarea
+                <Textarea
+                  id="supervisor-note"
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
                   maxLength={1000}
                   rows={3}
-                  className="w-full rounded-xl border border-[#e6cce6] px-3 py-2 text-gray-700 focus:border-[#800080] focus:outline-none focus:ring-2 focus:ring-[#800080]/20"
                   placeholder="Visible to the employee and the admin"
                 />
-                {modalError && <p className="mt-2 text-sm text-red-600">{modalError}</p>}
-                <div className="mt-4 flex gap-3">
-                  <button
-                    disabled={saving}
-                    onClick={() => decide('reject')}
-                    className="flex flex-1 items-center justify-center gap-2 rounded-xl border border-red-300 px-4 py-2 font-medium text-red-700 hover:bg-red-50 disabled:opacity-50"
-                  >
-                    <XCircleIcon className="h-5 w-5" /> Reject
-                  </button>
-                  <button
-                    disabled={saving}
-                    onClick={() => decide('approve')}
-                    className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-[#800080] px-4 py-2 font-medium text-white hover:bg-[#6b006b] disabled:opacity-50"
-                  >
-                    <CheckCircleIcon className="h-5 w-5" /> Approve
-                  </button>
-                </div>
+                {modalError && <p className="mt-2 text-sm text-red-600" role="alert">{modalError}</p>}
                 <p className="mt-3 text-xs text-gray-500">
                   Approving sends the request to the admin, who makes the final decision and
                   decides whether it is with or without pay.
                 </p>
               </div>
             ) : (
-              <div className="mt-5 rounded-xl bg-[#faf5fb] p-3 text-sm text-gray-700">
+              <div className="rounded-xl bg-brand-50 p-3 text-sm text-gray-700">
                 <p className="flex items-center gap-2 font-medium">
                   <ClockIcon className="h-5 w-5" /> {stageOf(selected).label}
                 </p>
@@ -433,15 +348,13 @@ const TeamLeaveRequests = () => {
                     {selected.supervisor_notes && `: "${selected.supervisor_notes}"`}
                   </p>
                 )}
-                {selected.admin_override && (
-                  <p className="mt-1">The admin decided this before a supervisor did.</p>
-                )}
+                {selected.admin_override && <p className="mt-1">The admin decided this before a supervisor did.</p>}
                 {modalError && <p className="mt-2 text-red-600">{modalError}</p>}
               </div>
             )}
           </div>
-        </div>
-      )}
+        )}
+      </Modal>
     </div>
   );
 };

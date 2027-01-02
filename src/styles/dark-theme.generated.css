@@ -124,7 +124,6 @@ html[data-theme="dark"] .group:hover .group-hover\:text-\[\#660066\] { color: #f
 html[data-theme="dark"] .group:hover .group-hover\:text-purple-600 { color: #ae6ddd; }
 html[data-theme="dark"] .hover\:bg-\[\#ecd3ee\]:hover { background-color: #492e4b; }
 html[data-theme="dark"] .hover\:bg-\[\#edd8ef\]:hover { background-color: #452d47; }
-html[data-theme="dark"] .hover\:bg-\[\#f3e6f3\]:hover { background-color: #3b283b; }
 html[data-theme="dark"] .hover\:bg-\[\#f5e6f7\]:hover { background-color: #3a223e; }
 html[data-theme="dark"] .hover\:bg-\[\#f7edf8\]:hover { background-color: #352237; }
 html[data-theme="dark"] .hover\:bg-\[\#f8ecf8\]:hover { background-color: #382138; }
