@@ -485,7 +485,7 @@ const EmployeeDirectory = () => {
             className="inline-flex items-center gap-1.5 rounded-lg bg-brand-600 px-3 py-2 text-sm font-medium text-white transition hover:bg-brand-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2 disabled:opacity-50"
           >
             <SparklesIcon className="h-4 w-4" />
-            Surprise me
+            Random colleague
           </button>
         }
         subtitle={
