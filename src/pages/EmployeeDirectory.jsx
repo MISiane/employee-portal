@@ -175,7 +175,7 @@ const TenureBadge = ({ employee }) => {
   );
 };
 
-const PropsButton = ({ employeeId, employeeName, onPropsSuccess }) => {
+const PropsButton = ({ employeeId, employeeName, count = 0, onPropsSuccess }) => {
   const { user } = useAuth();
   const [hasGivenProps, setHasGivenProps] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -218,19 +218,24 @@ const PropsButton = ({ employeeId, employeeName, onPropsSuccess }) => {
         type="button"
         onClick={handleGiveProps}
         disabled={hasGivenProps || loading}
-        aria-label={hasGivenProps ? `Props already sent to ${employeeName}` : `Send props to ${employeeName}`}
-        className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-medium transition focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2 ${
+        title={hasGivenProps ? "Props already sent" : `Send props to ${employeeName}`}
+        aria-label={
+          hasGivenProps
+            ? `Props already sent to ${employeeName}`
+            : `Send props to ${employeeName}. ${count} props so far.`
+        }
+        className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-medium transition focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2 ${
           hasGivenProps
             ? "cursor-default bg-green-50 text-green-700"
-            : "bg-brand-600 text-white hover:bg-brand-700 disabled:opacity-60"
+            : "bg-brand-50 text-brand-700 hover:bg-brand-100 active:scale-95 disabled:opacity-60"
         }`}
       >
         {loading ? (
-          <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" />
+          <span className="h-4 w-4 animate-spin rounded-full border-2 border-brand-200 border-t-brand-600" />
         ) : (
           <HandThumbUpIcon className="h-4 w-4" />
         )}
-        {loading ? "Sending..." : hasGivenProps ? "Props sent" : "Send props"}
+        {count}
       </button>
       {error && (
         <p role="alert" className="text-xs text-red-600">
@@ -905,18 +910,20 @@ const EmployeeDirectory = () => {
               </p>
 
               <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
-                <span
-                  aria-label={`${selectedEmployee.high_five_count || 0} props`}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-brand-50 px-3 py-1.5 text-sm font-medium text-brand-700"
-                >
-                  <HandThumbUpIcon className="h-4 w-4" />
-                  {selectedEmployee.high_five_count || 0}
-                </span>
-                {selectedEmployee.id !== user?.id && (
+                {selectedEmployee.id === user?.id ? (
+                  <span
+                    aria-label={`${selectedEmployee.high_five_count || 0} props`}
+                    className="inline-flex items-center gap-1.5 rounded-full bg-brand-50 px-3 py-1.5 text-sm font-medium text-brand-700"
+                  >
+                    <HandThumbUpIcon className="h-4 w-4" />
+                    {selectedEmployee.high_five_count || 0}
+                  </span>
+                ) : (
                   <PropsButton
                     key={selectedEmployee.id}
                     employeeId={selectedEmployee.id}
                     employeeName={selectedEmployee.first_name}
+                    count={selectedEmployee.high_five_count || 0}
                     onPropsSuccess={(newCount) => {
                       setSelectedEmployee((prev) =>
                         prev ? { ...prev, high_five_count: newCount } : prev,
