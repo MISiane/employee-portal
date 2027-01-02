@@ -1,249 +1,342 @@
 import { PageHeader } from "../components/ui";
-import { useState, useEffect, useCallback } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useAuth } from "../context/AuthContext";
 import {
-  MagnifyingGlassIcon,
-  UserGroupIcon,
-  CalendarIcon,
+  ArrowPathIcon,
   BuildingOfficeIcon,
   CakeIcon,
-  SparklesIcon,
-  XMarkIcon,
   ChevronLeftIcon,
   ChevronRightIcon,
+  HandThumbUpIcon,
+  MagnifyingGlassIcon,
+  SparklesIcon,
+  UserGroupIcon,
+  XMarkIcon,
 } from "@heroicons/react/24/outline";
 import api from "../api/config";
+import Modal from "../components/Common/Modal";
+import EmployeeAvatar from "../components/Common/EmployeeAvatar";
 
-const HighFiveButton = ({ employeeId, employeeName, onHighFiveSuccess }) => {
-  const [hasHighFived, setHasHighFived] = useState(false);
-  const [loading, setLoading] = useState(false);
-  const { user } = useAuth();
+const parseDate = (value) => {
+  if (!value) return null;
+  const match = String(value).match(/^(\d{4})-(\d{2})-(\d{2})/);
+  const date = match
+    ? new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]))
+    : new Date(value);
+  return Number.isNaN(date.getTime()) ? null : date;
+};
 
-  useEffect(() => {
-    const checkHighFive = async () => {
-      try {
-        const response = await api.get(
-          `/employees/${employeeId}/has-high-fived`,
-        );
-        setHasHighFived(response.data.hasHighFived);
-      } catch (error) {
-        console.error("Error checking props:", error);
+const fullName = (person) =>
+  `${person?.first_name || ""} ${person?.last_name || ""}`.trim() || "Team member";
+
+const formatBirthday = (value) => {
+  const date = parseDate(value);
+  return date
+    ? date.toLocaleDateString("en-US", { month: "short", day: "numeric" })
+    : "Not set";
+};
+
+const getUpcomingBirthdays = (employeesList) => {
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const currentYear = today.getFullYear();
+
+  return employeesList
+    .map((emp) => {
+      const birthDate = parseDate(emp.date_of_birth);
+      if (!birthDate) return null;
+
+      let nextBirthday = new Date(currentYear, birthDate.getMonth(), birthDate.getDate());
+      if (nextBirthday < today) {
+        nextBirthday = new Date(currentYear + 1, birthDate.getMonth(), birthDate.getDate());
       }
+      const daysUntil = Math.round((nextBirthday - today) / 86400000);
+      return { ...emp, nextBirthday, daysUntil };
+    })
+    .filter((emp) => emp && emp.daysUntil <= 30)
+    .sort((a, b) => a.daysUntil - b.daysUntil);
+};
+
+const getUpcomingAnniversaries = (employeesList) => {
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const currentYear = today.getFullYear();
+
+  return employeesList
+    .map((emp) => {
+      const hireDate = parseDate(emp.hire_date);
+      if (!hireDate) return null;
+
+      let nextAnniversary = new Date(currentYear, hireDate.getMonth(), hireDate.getDate());
+      if (nextAnniversary < today) {
+        nextAnniversary = new Date(currentYear + 1, hireDate.getMonth(), hireDate.getDate());
+      }
+      const daysUntil = Math.round((nextAnniversary - today) / 86400000);
+      const yearsAtAnniversary = nextAnniversary.getFullYear() - hireDate.getFullYear();
+      return { ...emp, nextAnniversary, daysUntil, yearsAtAnniversary };
+    })
+    .filter((emp) => emp && emp.daysUntil <= 30 && emp.yearsAtAnniversary >= 1)
+    .sort((a, b) => a.daysUntil - b.daysUntil);
+};
+
+const getTenureRank = (years, months) => {
+  const totalMonths = (years || 0) * 12 + (months || 0);
+
+  if (totalMonths >= 120) {
+    return {
+      title: "Cornerstone",
+      emoji: "💎",
+      bgColor: "bg-gradient-to-r from-yellow-100 to-amber-100",
+      textColor: "text-amber-700",
     };
-    if (user && employeeId) {
-      checkHighFive();
-    }
-  }, [employeeId, user]);
-
-  const handleHighFive = async () => {
-    if (hasHighFived || loading) return;
-
-    setLoading(true);
-    try {
-      const response = await api.post(`/employees/${employeeId}/high-five`);
-      setHasHighFived(true);
-      if (onHighFiveSuccess) {
-        onHighFiveSuccess(response.data.high_five_count);
-      }
-    } catch (error) {
-      console.error("Error giving props:", error);
-      alert(
-        error.response?.data?.error ||
-          "Failed to send props. Please try again.",
-      );
-    } finally {
-      setLoading(false);
-    }
+  }
+  if (totalMonths >= 60) {
+    return {
+      title: "Pillar",
+      emoji: "🏛️",
+      bgColor: "bg-gradient-to-r from-purple-100 to-indigo-100",
+      textColor: "text-indigo-700",
+    };
+  }
+  if (totalMonths >= 36) {
+    return {
+      title: "Veteran",
+      emoji: "🚀",
+      bgColor: "bg-gradient-to-r from-purple-100 to-purple-50",
+      textColor: "text-brand-700",
+    };
+  }
+  if (totalMonths >= 12) {
+    return {
+      title: "Expert",
+      emoji: "⭐",
+      bgColor: "bg-gradient-to-r from-green-100 to-emerald-100",
+      textColor: "text-emerald-700",
+    };
+  }
+  if (totalMonths >= 6) {
+    return {
+      title: "Rising Star",
+      emoji: "📈",
+      bgColor: "bg-gradient-to-r from-teal-100 to-green-100",
+      textColor: "text-teal-700",
+    };
+  }
+  if (totalMonths >= 3) {
+    return {
+      title: "Rookie",
+      emoji: "⚡",
+      bgColor: "bg-gradient-to-r from-orange-100 to-yellow-100",
+      textColor: "text-orange-700",
+    };
+  }
+  return {
+    title: "Newbie",
+    emoji: "🌱",
+    bgColor: "bg-gradient-to-r from-gray-100 to-gray-100",
+    textColor: "text-gray-600",
   };
+};
 
+const Avatar = ({ person, className = "h-10 w-10" }) => (
+  <EmployeeAvatar person={person} className={className} />
+);
+
+const TenureBadge = ({ employee }) => {
+  if (!employee?.hire_date || !employee.tenure || employee.tenure === "Not specified") {
+    return null;
+  }
+  const rank = getTenureRank(employee.years_at_company, employee.months_at_company);
   return (
-    <button
-      onClick={handleHighFive}
-      disabled={hasHighFived || loading}
-      className={`flex items-center gap-1 px-3 py-1.5 rounded-full text-sm font-medium transition ${
-        hasHighFived
-          ? "bg-green-500/30 text-white cursor-default"
-          : "bg-white/20 text-white hover:bg-white/30 active:scale-95"
-      }`}
-      title={
-        hasHighFived
-          ? `Already high-fived ${employeeName}`
-          : `High-five ${employeeName}`
-      }
+    <span
+      className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium ${rank.bgColor} ${rank.textColor}`}
     >
-      {loading ? (
-        <div className="animate-spin rounded-full h-3 w-3 border-b-2 border-white"></div>
-      ) : hasHighFived ? (
-        <>
-          <span>👏</span>
-          <span>sent!</span>
-        </>
-      ) : (
-        <>
-          <span>Send a</span>
-          <span>👏</span>
-        </>
-      )}
-    </button>
+      <span aria-hidden="true">{rank.emoji}</span>
+      {rank.title}
+    </span>
   );
 };
 
-// Leaderboard Modal Component
-const LeaderboardModal = ({ isOpen, onClose }) => {
-  const [leaderboard, setLeaderboard] = useState([]);
+const PropsButton = ({ employeeId, employeeName, count = 0, onPropsSuccess }) => {
+  const { user } = useAuth();
+  const [hasGivenProps, setHasGivenProps] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
 
   useEffect(() => {
-    if (isOpen) {
-      fetchLeaderboard();
-    }
-  }, [isOpen]);
+    let cancelled = false;
+    const checkProps = async () => {
+      try {
+        const response = await api.get(`/employees/${employeeId}/has-high-fived`);
+        if (!cancelled) setHasGivenProps(Boolean(response.data.hasHighFived));
+      } catch (err) {
+        console.error("Error checking props:", err);
+      }
+    };
+    if (user && employeeId) checkProps();
+    return () => {
+      cancelled = true;
+    };
+  }, [employeeId, user]);
 
-  const fetchLeaderboard = async () => {
+  const handleGiveProps = async () => {
+    if (hasGivenProps || loading) return;
     setLoading(true);
+    setError("");
     try {
-      const response = await api.get('/employees/leaderboard/high-fives');
-      setLeaderboard(response.data);
-    } catch (error) {
-      console.error('Error fetching leaderboard:', error);
+      const response = await api.post(`/employees/${employeeId}/high-five`);
+      setHasGivenProps(true);
+      onPropsSuccess?.(response.data.high_five_count);
+    } catch (err) {
+      setError(err.response?.data?.error || "Could not send props. Please try again.");
     } finally {
       setLoading(false);
     }
   };
 
-  // Calculate position-based ranking with tenure tie-breaker
-  const getRankedLeaderboard = () => {
-    // Sort by high-five count DESC, then by hire date ASC (older first)
-    const sorted = [...leaderboard].sort((a, b) => {
-      if ((a.high_five_count || 0) !== (b.high_five_count || 0)) {
-        return (b.high_five_count || 0) - (a.high_five_count || 0);
-      }
-      // Tie-breaker: older hire date gets higher rank
-      return new Date(a.hire_date) - new Date(b.hire_date);
-    });
-    
-    // Add rank and medal to each item
-    return sorted.map((person, index) => {
-      const position = index + 1;
-      let medal = null;
-      let medalIcon = null;
-      
-      if (position === 1) {
-        medal = 1;
-        medalIcon = '👑';
-      } else if (position === 2) {
-        medal = 2;
-        medalIcon = '🥈';
-      } else if (position === 3) {
-        medal = 3;
-        medalIcon = '🥉';
-      }
-      
-      return {
-        ...person,
-        rank: position,
-        medal,
-        medalIcon
-      };
-    });
-  };
+  return (
+    <div className="flex flex-col items-center gap-1">
+      <button
+        type="button"
+        onClick={handleGiveProps}
+        disabled={hasGivenProps || loading}
+        title={hasGivenProps ? "Props already sent" : `Send props to ${employeeName}`}
+        aria-label={
+          hasGivenProps
+            ? `Props already sent to ${employeeName}`
+            : `Send props to ${employeeName}. ${count} props so far.`
+        }
+        className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-medium transition focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2 ${
+          hasGivenProps
+            ? "cursor-default bg-green-50 text-green-700"
+            : "bg-brand-50 text-brand-700 hover:bg-brand-100 active:scale-95 disabled:opacity-60"
+        }`}
+      >
+        {loading ? (
+          <span className="h-4 w-4 animate-spin rounded-full border-2 border-brand-200 border-t-brand-600" />
+        ) : (
+          <HandThumbUpIcon className="h-4 w-4" />
+        )}
+        {count}
+      </button>
+      {error && (
+        <p role="alert" className="text-xs text-red-600">
+          {error}
+        </p>
+      )}
+    </div>
+  );
+};
 
-  if (!isOpen) return null;
+const LeaderboardModal = ({ isOpen, onClose }) => {
+  const [leaderboard, setLeaderboard] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
 
-  const rankedLeaderboard = getRankedLeaderboard();
+  const fetchLeaderboard = useCallback(async () => {
+    setLoading(true);
+    setError("");
+    try {
+      const response = await api.get("/employees/leaderboard/high-fives");
+      setLeaderboard(response.data || []);
+    } catch (err) {
+      console.error("Error fetching leaderboard:", err);
+      setError("Could not load the props leaderboard.");
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (isOpen) fetchLeaderboard();
+  }, [isOpen, fetchLeaderboard]);
+
+  const ranked = [...leaderboard]
+    .sort((a, b) => {
+      const countDiff = (b.high_five_count || 0) - (a.high_five_count || 0);
+      if (countDiff !== 0) return countDiff;
+      const aDate = parseDate(a.hire_date);
+      const bDate = parseDate(b.hire_date);
+      return (aDate?.getTime() ?? Infinity) - (bDate?.getTime() ?? Infinity);
+    })
+    .map((person, index) => ({ ...person, rank: index + 1 }));
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" onClick={onClose}>
-      <div className="bg-white rounded-2xl max-w-md w-full max-h-[80vh] overflow-hidden" onClick={(e) => e.stopPropagation()}>
-        <div className="bg-gradient-to-r from-purple-600 to-pink-600 p-4 text-white">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <span className="text-2xl">🏆</span>
-              <h3 className="text-xl font-bold">Leaderboard</h3>
-            </div>
-            <button onClick={onClose} className="text-white/80 hover:text-white text-2xl leading-none">
-              ×
+    <Modal isOpen={isOpen} onClose={onClose} title="Props Leaderboard" size="md">
+      <div className="p-6">
+        <p className="text-sm text-gray-500">
+          The most high-fived colleagues in the company.
+        </p>
+
+        {loading ? (
+          <div className="flex justify-center py-10">
+            <div className="h-8 w-8 animate-spin rounded-full border-2 border-brand-200 border-t-brand-600" />
+          </div>
+        ) : error ? (
+          <div className="py-8 text-center">
+            <p className="text-sm text-gray-500">{error}</p>
+            <button
+              type="button"
+              onClick={fetchLeaderboard}
+              className="mt-3 inline-flex items-center gap-2 rounded-lg border border-gray-300 px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50"
+            >
+              <ArrowPathIcon className="h-4 w-4" />
+              Try again
             </button>
           </div>
-          <p className="text-white/80 text-sm mt-1">
-            Top Props Receivers {rankedLeaderboard.length > 0 ? `(${rankedLeaderboard.length} total)` : ''}
-          </p>
-        </div>
-        
-        <div className="p-4 overflow-y-auto max-h-[60vh]">
-          {loading ? (
-            <div className="flex justify-center py-8">
-              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-purple-600"></div>
-            </div>
-          ) : rankedLeaderboard.length === 0 ? (
-            <div className="text-center py-8 text-gray-500">
-              <span className="text-4xl mb-2 block">✋</span>
-              <p>No props given yet</p>
-              <p className="text-sm mt-1">Be the first to give a props to a colleague!</p>
-            </div>
-          ) : (
-            <div className="space-y-2">
-              {rankedLeaderboard.map((person) => {
-                const medalBg = person.medal === 1 ? 'from-yellow-400 to-amber-500' 
-                              : person.medal === 2 ? 'from-gray-300 to-gray-400' 
-                              : person.medal === 3 ? 'from-amber-600 to-orange-500' 
-                              : 'from-gray-100 to-gray-100';
-                
-                return (
-                  <div 
-                    key={person.id} 
-                    className={`flex items-center justify-between p-3 rounded-xl transition ${
-                      person.medal ? 'bg-gradient-to-r ' + medalBg + ' bg-opacity-10' : 'bg-gray-50'
+        ) : ranked.length === 0 ? (
+          <div className="py-10 text-center">
+            <HandThumbUpIcon className="mx-auto h-10 w-10 text-gray-300" />
+            <p className="mt-3 text-sm font-medium text-gray-900">No props given yet</p>
+            <p className="mt-1 text-sm text-gray-500">
+              Be the first to give props to a colleague.
+            </p>
+          </div>
+        ) : (
+          <>
+            <ol className="mt-4 space-y-2">
+              {ranked.map((person) => (
+                <li
+                  key={person.id}
+                  className="flex items-center gap-3 rounded-xl border border-gray-100 bg-gray-50 p-3"
+                >
+                  <span
+                    className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-semibold ${
+                      person.rank === 1
+                        ? "bg-amber-100 text-amber-800"
+                        : person.rank === 2
+                          ? "bg-gray-200 text-gray-700"
+                          : person.rank === 3
+                            ? "bg-orange-100 text-orange-800"
+                            : "text-gray-400"
                     }`}
                   >
-                    <div className="flex items-center gap-3">
-                      <div className="w-8 text-center">
-                        {person.medalIcon ? (
-                          <span className="text-2xl">{person.medalIcon}</span>
-                        ) : (
-                          <span className="text-sm font-semibold text-gray-400">#{person.rank}</span>
-                        )}
-                      </div>
-                      {person.avatar_url ? (
-                        <img loading="lazy" src={person.avatar_url} className="h-10 w-10 rounded-full object-cover" />
-                      ) : (
-                        <div className={`h-10 w-10 rounded-full bg-gradient-to-r ${medalBg} flex items-center justify-center`}>
-                          <span className="text-sm font-bold text-gray-700">
-                            {person.first_name?.charAt(0)}{person.last_name?.charAt(0)}
-                          </span>
-                        </div>
-                      )}
-                      <div>
-                        <p className="font-semibold text-gray-800">{person.first_name} {person.last_name}</p>
-                        <p className="text-xs text-gray-500">{person.department} • {person.position}</p>
-                        {person.hire_date && (
-                          <p className="text-xs text-gray-400 mt-0.5">
-                            📅 Joined {new Date(person.hire_date).toLocaleDateString('en-US', { year: 'numeric', month: 'short' })}
-                          </p>
-                        )}
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-1 bg-white/50 rounded-full px-3 py-1">
-                      <span className="text-purple-500">✋</span>
-                      <span className="font-bold text-gray-700">{person.high_five_count}</span>
-                    </div>
+                    {person.rank}
+                  </span>
+                  <Avatar person={person} className="h-10 w-10" textClassName="text-xs" />
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm font-semibold text-gray-900">
+                      {fullName(person)}
+                    </p>
+                    <p className="truncate text-xs text-gray-500">
+                      {[person.position, person.department].filter(Boolean).join(" · ") ||
+                        "Team member"}
+                    </p>
                   </div>
-                );
-              })}
-            </div>
-          )}
-        </div>
-        
-        <div className="p-4 border-t bg-gray-50">
-          <p className="text-xs text-center text-gray-500">
-            ✨ Each props is unique. You can only give someone once!<br />
-            {rankedLeaderboard.length > 0 && rankedLeaderboard[0]?.high_five_count === rankedLeaderboard[1]?.high_five_count && (
-              <span className="text-purple-500">🏆 Ties broken by hire date (tenure)</span>
-            )}
-          </p>
-        </div>
+                  <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-white px-2.5 py-1 text-sm font-semibold text-brand-700 ring-1 ring-brand-100">
+                    <HandThumbUpIcon className="h-3.5 w-3.5" />
+                    {person.high_five_count}
+                  </span>
+                </li>
+              ))}
+            </ol>
+            <p className="mt-4 text-center text-xs text-gray-400">
+              You can give each colleague props once. Ties are broken by tenure.
+            </p>
+          </>
+        )}
       </div>
-    </div>
+    </Modal>
   );
 };
 
@@ -251,6 +344,7 @@ const EmployeeDirectory = () => {
   const { user } = useAuth();
   const [employees, setEmployees] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState("");
   const [searchTerm, setSearchTerm] = useState("");
   const [departmentFilter, setDepartmentFilter] = useState("");
   const [departments, setDepartments] = useState([]);
@@ -258,176 +352,34 @@ const EmployeeDirectory = () => {
   const [selectedEmployee, setSelectedEmployee] = useState(null);
   const [photoOpen, setPhotoOpen] = useState(false);
   const [filterUpcomingBirthdays, setFilterUpcomingBirthdays] = useState(false);
+  const [filterUpcomingAnniversaries, setFilterUpcomingAnniversaries] = useState(false);
   const [upcomingBirthdays, setUpcomingBirthdays] = useState([]);
   const [upcomingAnniversaries, setUpcomingAnniversaries] = useState([]);
-  const [filterUpcomingAnniversaries, setFilterUpcomingAnniversaries] =
-    useState(false);
-    const [todayBirthdaysList, setTodayBirthdaysList] = useState([]);
-const [todayAnniversariesList, setTodayAnniversariesList] = useState([]);
-  const [highFiveLoading, setHighFiveLoading] = useState(false);
   const [showLeaderboard, setShowLeaderboard] = useState(false);
+  const secretClicks = useRef(0);
+  const secretTimer = useRef(null);
 
-  useEffect(() => {
-    fetchEmployees();
-    fetchDepartments();
+  const fetchEmployees = useCallback(async () => {
+    setLoading(true);
+    setLoadError("");
+    try {
+      const response = await api.get("/employees/directory");
+      const list = response.data || [];
+      setEmployees(list);
+      setUpcomingBirthdays(getUpcomingBirthdays(list));
+      setUpcomingAnniversaries(getUpcomingAnniversaries(list));
+    } catch (error) {
+      console.error("Error fetching employees:", error);
+      setLoadError("Could not load the team directory. Please try again.");
+    } finally {
+      setLoading(false);
+    }
   }, []);
 
-const fetchEmployees = async () => {
-  setLoading(true);
-  try {
-    const response = await api.get('/employees/directory');
-    setEmployees(response.data);
-    
-    // Calculate upcoming (future) celebrations
-    const upcoming = getUpcomingBirthdays(response.data);
-    const anniversaries = getUpcomingAnniversaries(response.data);
-    setUpcomingBirthdays(upcoming);
-    setUpcomingAnniversaries(anniversaries);
-    
-    // Calculate today's anniversaries from employee data
-    const todayAnnivs = getTodayAnniversariesFromData(response.data);
-    setTodayAnniversariesList(todayAnnivs);
-    
-    // Fetch today's birthdays from API
-    fetchTodayBirthdays();
-    
-  } catch (error) {
-    console.error('Error fetching employees:', error);
-  } finally {
-    setLoading(false);
-  }
-};
-
-  // Fetch today's birthdays from backend
-const fetchTodayBirthdays = async () => {
-  try {
-    const response = await api.get('/employees/today-birthdays');
-    if (response.data.success) {
-      setTodayBirthdaysList(response.data.birthdays);
-    }
-  } catch (error) {
-    console.error('Error fetching today\'s birthdays:', error);
-  }
-};
-
-// Calculate today's anniversaries from existing employee data
-const getTodayAnniversariesFromData = (employeesList) => {
-  const today = new Date();
-  const todayMonth = today.getMonth();
-  const todayDate = today.getDate();
-  
-  return employeesList.filter(emp => {
-    if (!emp.hire_date) return false;
-    const hireDate = new Date(emp.hire_date);
-    const yearsAtCompany = today.getFullYear() - hireDate.getFullYear();
-    return hireDate.getMonth() === todayMonth && 
-           hireDate.getDate() === todayDate && 
-           yearsAtCompany >= 1;
-  }).map(emp => {
-    const hireDate = new Date(emp.hire_date);
-    const yearsAtCompany = today.getFullYear() - hireDate.getFullYear();
-    return {
-      ...emp,
-      yearsAtAnniversary: yearsAtCompany,
-      daysUntil: 0
-    };
-  });
-};
-
-  // Calculate upcoming birthdays (next 30 days)
-  const getUpcomingBirthdays = (employeesList) => {
-    const today = new Date();
-    const currentYear = today.getFullYear();
-
-    // First, calculate the next birthday date for each employee
-    const birthdaysWithDates = employeesList
-      .map((emp) => {
-        if (!emp.date_of_birth) return null;
-
-        const birthDate = new Date(emp.date_of_birth);
-        // Get birthday this year
-        let nextBirthday = new Date(
-          currentYear,
-          birthDate.getMonth(),
-          birthDate.getDate(),
-        );
-
-        // If birthday already passed this year, use next year
-        if (nextBirthday < today) {
-          nextBirthday = new Date(
-            currentYear + 1,
-            birthDate.getMonth(),
-            birthDate.getDate(),
-          );
-        }
-
-        const daysUntil = Math.ceil(
-          (nextBirthday - today) / (1000 * 60 * 60 * 24),
-        );
-
-        return {
-          ...emp,
-          nextBirthday,
-          daysUntil,
-        };
-      })
-      .filter((emp) => emp && emp.daysUntil <= 30); // Only keep those within 30 days
-
-    // Sort by days until birthday (closest first)
-    return birthdaysWithDates.sort((a, b) => a.daysUntil - b.daysUntil);
-  };
-
-  // Calculate upcoming work anniversaries (next 30 days)
-  const getUpcomingAnniversaries = (employeesList) => {
-    const today = new Date();
-    const currentYear = today.getFullYear();
-
-    const anniversariesWithDates = employeesList
-      .map((emp) => {
-        if (!emp.hire_date) return null;
-
-        const hireDate = new Date(emp.hire_date);
-        // Get anniversary this year
-        let nextAnniversary = new Date(
-          currentYear,
-          hireDate.getMonth(),
-          hireDate.getDate(),
-        );
-
-        // If anniversary already passed this year, use next year
-        if (nextAnniversary < today) {
-          nextAnniversary = new Date(
-            currentYear + 1,
-            hireDate.getMonth(),
-            hireDate.getDate(),
-          );
-        }
-
-        const daysUntil = Math.ceil(
-          (nextAnniversary - today) / (1000 * 60 * 60 * 24),
-        );
-        const yearsAtAnniversary =
-          currentYear -
-          hireDate.getFullYear() +
-          (nextAnniversary > today ? 0 : 1);
-
-        return {
-          ...emp,
-          nextAnniversary,
-          daysUntil,
-          yearsAtAnniversary,
-        };
-      })
-      .filter((emp) => emp && emp.daysUntil <= 30); // Only keep those within 30 days
-
-    // Sort by days until anniversary (closest first)
-    return anniversariesWithDates.sort((a, b) => a.daysUntil - b.daysUntil);
-  };
-
-  const fetchDepartments = async () => {
+  const fetchDepartments = useCallback(async () => {
     try {
       const response = await api.get("/employees/departments");
-      let depts = response.data;
+      const depts = response.data || [];
       if (depts.length > 0 && typeof depts[0] === "object") {
         setDepartments(depts.map((d) => d.name).filter(Boolean));
       } else {
@@ -436,94 +388,64 @@ const getTodayAnniversariesFromData = (employeesList) => {
     } catch (error) {
       console.error("Error fetching departments:", error);
     }
-  };
+  }, []);
+
+  useEffect(() => {
+    fetchEmployees();
+    fetchDepartments();
+  }, [fetchEmployees, fetchDepartments]);
+
+  useEffect(() => () => clearTimeout(secretTimer.current), []);
+
+  const birthdayById = new Map(upcomingBirthdays.map((item) => [item.id, item]));
+  const anniversaryById = new Map(upcomingAnniversaries.map((item) => [item.id, item]));
 
   const getSortedEmployees = () => {
-    let filtered = employees.filter((emp) => {
+    const term = searchTerm.trim().toLowerCase();
+    const filtered = employees.filter((emp) => {
       const matchesSearch =
-        searchTerm === "" ||
-        `${emp.first_name} ${emp.last_name}`
-          .toLowerCase()
-          .includes(searchTerm.toLowerCase()) ||
-        emp.employee_code?.toLowerCase().includes(searchTerm.toLowerCase());
+        !term ||
+        `${emp.first_name || ""} ${emp.last_name || ""}`.toLowerCase().includes(term) ||
+        emp.employee_code?.toLowerCase().includes(term) ||
+        emp.position?.toLowerCase().includes(term);
       const matchesDept =
         departmentFilter === "" || emp.department === departmentFilter;
       const matchesBirthday =
-        !filterUpcomingBirthdays ||
-        upcomingBirthdays.some((b) => b.id === emp.id);
+        !filterUpcomingBirthdays || birthdayById.has(emp.id);
       const matchesAnniversary =
-        !filterUpcomingAnniversaries ||
-        upcomingAnniversaries.some((a) => a.id === emp.id);
-      return (
-        matchesSearch && matchesDept && matchesBirthday && matchesAnniversary
-      );
+        !filterUpcomingAnniversaries || anniversaryById.has(emp.id);
+      return matchesSearch && matchesDept && matchesBirthday && matchesAnniversary;
     });
 
     switch (sortBy) {
-      case "name":
-        return [...filtered].sort((a, b) =>
-          `${a.first_name} ${a.last_name}`.localeCompare(
-            `${b.first_name} ${b.last_name}`,
-          ),
-        );
       case "department":
         return [...filtered].sort((a, b) =>
           (a.department || "").localeCompare(b.department || ""),
         );
       case "years":
-        // Sort by total months for accuracy
         return [...filtered].sort((a, b) => {
-          const aMonths =
-            (a.years_at_company || 0) * 12 + (a.months_at_company || 0);
-          const bMonths =
-            (b.years_at_company || 0) * 12 + (b.months_at_company || 0);
+          const aMonths = (a.years_at_company || 0) * 12 + (a.months_at_company || 0);
+          const bMonths = (b.years_at_company || 0) * 12 + (b.months_at_company || 0);
           return bMonths - aMonths;
         });
+      case "name":
       default:
-        return filtered;
+        return [...filtered].sort((a, b) => fullName(a).localeCompare(fullName(b)));
     }
   };
 
-  const formatBirthday = (dateOfBirth) => {
-    if (!dateOfBirth) return "Not set";
-    const date = new Date(dateOfBirth);
-    return date.toLocaleDateString("en-US", { month: "short", day: "numeric" });
-  };
-
-  const handleFilterBirthdays = () => {
-    setFilterUpcomingBirthdays(!filterUpcomingBirthdays);
-    setDepartmentFilter("");
-    setSearchTerm("");
-  };
-
-  const getDepartmentIcon = (department) => {
-    const icons = {
-      IT: "💻",
-      HR: "🤝",
-      Sales: "📈",
-      Marketing: "📢",
-      Finance: "💰",
-      Operations: "⚙️",
-      Admin: "📋",
-      Frontoffice: "🏨",
-      Default: "👥",
-    };
-    return icons[department] || icons.Default;
-  };
-
   const filteredEmployees = getSortedEmployees();
-
-  // Previous / next employee in the list the person is currently looking at
   const selectedIndex = selectedEmployee
     ? filteredEmployees.findIndex((e) => e.id === selectedEmployee.id)
     : -1;
   const canBrowse = selectedIndex !== -1 && filteredEmployees.length > 1;
+
   const browseCard = useCallback(
     (delta) => {
       if (!canBrowse) return;
-      const n = filteredEmployees.length;
+      const count = filteredEmployees.length;
       setPhotoOpen(false);
-      setSelectedEmployee(filteredEmployees[(selectedIndex + delta + n) % n]);
+      setSelectedEmployee(filteredEmployees[(selectedIndex + delta + count) % count]);
     },
     [canBrowse, filteredEmployees, selectedIndex],
   );
@@ -531,415 +453,190 @@ const getTodayAnniversariesFromData = (employeesList) => {
   useEffect(() => {
     if (!selectedEmployee) return undefined;
     const onKey = (e) => {
-      if (e.key === "Escape") {
-        if (photoOpen) setPhotoOpen(false);
-        else setSelectedEmployee(null);
-      } else if (e.key === "ArrowLeft" && !photoOpen) browseCard(-1);
-      else if (e.key === "ArrowRight" && !photoOpen) browseCard(1);
+      if (photoOpen) return;
+      if (e.key === "ArrowLeft") browseCard(-1);
+      else if (e.key === "ArrowRight") browseCard(1);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [selectedEmployee, photoOpen, browseCard]);
 
-  const stats = {
-    total: employees.length,
-    departments: departments.length,
-    upcomingBirthdays: upcomingBirthdays.length,
-    upcomingAnniversaries: upcomingAnniversaries.length,
+  const openEmployee = (person) => {
+    setSelectedEmployee(employees.find((emp) => emp.id === person.id) || person);
   };
 
-  // Get rank badge based on tenure (professional but fun)
-  const getTenureRank = (years, months) => {
-    const totalMonths = (years || 0) * 12 + (months || 0);
-
-    if (totalMonths >= 120) {
-      // 10+ years
-      return {
-        title: "Cornerstone",
-        emoji: "💎",
-        color: "from-yellow-400 to-amber-600",
-        bgColor: "bg-gradient-to-r from-yellow-100 to-amber-100",
-        textColor: "text-amber-700",
-        description: "A founding pillar of our company",
-      };
-    } else if (totalMonths >= 60) {
-      // 5-9 years
-      return {
-        title: "Pillar",
-        emoji: "🏛️",
-        color: "from-purple-400 to-indigo-600",
-        bgColor: "bg-gradient-to-r from-purple-100 to-indigo-100",
-        textColor: "text-indigo-700",
-        description: "Essential to our foundation",
-      };
-    } else if (totalMonths >= 36) {
-      // 3-4 years
-      return {
-        title: "Veteran",
-        emoji: "🚀",
-        color: "from-brand-600 to-purple-600",
-        bgColor: "bg-gradient-to-r from-purple-100 to-purple-50",
-        textColor: "text-cyan-700",
-        description: "Paving the way forward",
-      };
-    } else if (totalMonths >= 12) {
-      // 1-2 years
-      return {
-        title: "Expert",
-        emoji: "⭐",
-        color: "from-green-400 to-emerald-600",
-        bgColor: "bg-gradient-to-r from-green-100 to-emerald-100",
-        textColor: "text-emerald-700",
-        description: "Making a real difference",
-      };
-    } else if (totalMonths >= 6) {
-      // 6-11 months
-      return {
-        title: "Rising Star",
-        emoji: "📈",
-        color: "from-teal-400 to-green-500",
-        bgColor: "bg-gradient-to-r from-teal-100 to-green-100",
-        textColor: "text-teal-700",
-        description: "Building momentum",
-      };
-    } else if (totalMonths >= 3) {
-      // 3-5 months
-      return {
-        title: "Rookie",
-        emoji: "⚡",
-        color: "from-orange-400 to-yellow-500",
-        bgColor: "bg-gradient-to-r from-orange-100 to-yellow-100",
-        textColor: "text-orange-700",
-        description: "Hitting the ground running",
-      };
-    } else {
-      // Less than 3 months
-      return {
-        title: "Newbie",
-        emoji: "🌱",
-        color: "from-gray-400 to-gray-500",
-        bgColor: "bg-gradient-to-r from-gray-100 to-gray-100",
-        textColor: "text-gray-600",
-        description: "Getting settled in",
-      };
-    }
+  const clearFilters = () => {
+    setSearchTerm("");
+    setDepartmentFilter("");
+    setFilterUpcomingBirthdays(false);
+    setFilterUpcomingAnniversaries(false);
   };
 
-// Check if employee is in top 3 high-fives (position-based, with tenure tie-breaker)
-const getTop3Rank = (employeeId) => {
-  if (!employees.length) return null;
-  
-  // Sort by high-five count DESC, then by hire date ASC (older employees first)
-  const sorted = [...employees].sort((a, b) => {
-    // First by high-five count
-    if ((a.high_five_count || 0) !== (b.high_five_count || 0)) {
-      return (b.high_five_count || 0) - (a.high_five_count || 0);
+  const showBirthdayMatches = () => {
+    setFilterUpcomingBirthdays(true);
+    setFilterUpcomingAnniversaries(false);
+  };
+
+  const showAnniversaryMatches = () => {
+    setFilterUpcomingAnniversaries(true);
+    setFilterUpcomingBirthdays(false);
+  };
+
+  const handleSecretClick = () => {
+    secretClicks.current += 1;
+    clearTimeout(secretTimer.current);
+    if (secretClicks.current >= 5) {
+      secretClicks.current = 0;
+      setShowLeaderboard(true);
+      return;
     }
-    // Tie-breaker: older hire date gets higher rank (ASC)
-    return new Date(a.hire_date) - new Date(b.hire_date);
-  });
-  
-  // Find position (1-indexed)
-  const position = sorted.findIndex(emp => emp.id === employeeId) + 1;
-  
-  // Only top 3 positions get medals
-  if (position === 1) {
-    return { rank: 1, icon: '👑', color: 'text-yellow-500', label: 'High-Five Champion!' };
-  } else if (position === 2) {
-    return { rank: 2, icon: '🥈', color: 'text-gray-400', label: '2nd Place' };
-  } else if (position === 3) {
-    return { rank: 3, icon: '🥉', color: 'text-amber-600', label: '3rd Place' };
-  }
-  
-  return null;
-};
+    secretTimer.current = setTimeout(() => {
+      secretClicks.current = 0;
+    }, 1500);
+  };
+
+  const hasCelebrations = upcomingBirthdays.length > 0 || upcomingAnniversaries.length > 0;
+  const hasActiveFilters = Boolean(
+    searchTerm || departmentFilter || filterUpcomingBirthdays || filterUpcomingAnniversaries,
+  );
+  const selectedBirthday = selectedEmployee ? birthdayById.get(selectedEmployee.id) : null;
+  const selectedAnniversary = selectedEmployee
+    ? anniversaryById.get(selectedEmployee.id)
+    : null;
+
+  const celebrationChip = (person, meta, metaClass) => (
+    <button
+      key={`${person.id}-${meta}`}
+      type="button"
+      onClick={() => openEmployee(person)}
+      className="flex min-w-0 items-center gap-2 rounded-full border border-gray-200 bg-white py-1 pl-1 pr-3 text-left transition hover:border-brand-200 hover:bg-brand-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
+    >
+      <Avatar person={person} className="h-7 w-7" textClassName="text-[10px]" />
+      <span className="max-w-[9rem] truncate text-xs font-medium text-gray-800">
+        {fullName(person)}
+      </span>
+      <span className={`shrink-0 text-xs ${metaClass}`}>{meta}</span>
+    </button>
+  );
 
   return (
-    <div className="space-y-6">
+    <div className="mx-auto max-w-6xl space-y-5">
       {/* Header */}
-      <PageHeader icon={UserGroupIcon} title="Meet the Team!" subtitle="Get to know your colleagues" />
+      <PageHeader
+        icon={(props) => (
+          <button type="button" onClick={handleSecretClick} tabIndex={-1} aria-hidden="true" className="cursor-default">
+            <UserGroupIcon {...props} />
+          </button>
+        )}
+        title="Meet the Team"
+        subtitle={
+          !loading && !loadError
+            ? `Get to know your colleagues · ${employees.length} ${employees.length === 1 ? "person" : "people"}${departments.length > 0 ? ` · ${departments.length} ${departments.length === 1 ? "department" : "departments"}` : ""}`
+            : "Get to know your colleagues"
+        }
+      />
 
-      {/* Stats Bar */}
-      <div className="grid grid-cols-1 sm:grid-cols-1 gap-3">
-        <div
-          onClick={() => {
-            setFilterUpcomingBirthdays(false);
-            setDepartmentFilter("");
-            setSearchTerm("");
-          }}
-          className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-xl p-3 text-center hover:scale-105 transition cursor-pointer"
-        >
-          <p className="text-2xl font-bold text-brand-600">{stats.total}</p>
-          <p className="text-xs text-gray-600">Members</p>
-        </div>
-      </div>
-
-{/* TODAY'S CELEBRATIONS SECTION */}
-{(todayBirthdaysList.length > 0 || todayAnniversariesList.length > 0) && (
-  <div className="bg-gradient-to-r from-green-50 to-emerald-50 rounded-xl p-4 border-2 border-green-200 shadow-md">
-    <div className="flex items-center gap-2 mb-3">
-      <span className="text-xl">🎉</span>
-      <h3 className="font-semibold text-gray-800">Today's Celebrations!</h3>
-      <span className="text-xs bg-green-200 text-green-700 px-2 py-0.5 rounded-full animate-pulse">
-        Happening Now
-      </span>
-    </div>
-
-    <div className="space-y-3">
-      {/* Today's Birthdays */}
-      {todayBirthdaysList.length > 0 && (
-        <div>
-          <div className="flex items-center gap-2 mb-2">
-            <CakeIcon className="h-4 w-4 text-pink-500" />
-            <span className="text-sm font-medium text-gray-700">
-              Birthdays 🎂
-            </span>
+      {/* Compact celebrations */}
+      {hasCelebrations && (
+        <section className="rounded-2xl border border-gray-200 bg-white p-4">
+          <div className="flex items-center gap-2">
+            <SparklesIcon className="h-4 w-4 text-brand-600" />
+            <h2 className="text-sm font-semibold text-gray-900">Celebrations</h2>
+            <span className="text-xs text-gray-400">Next 30 days</span>
           </div>
-          <div className="flex flex-wrap gap-2">
-            {todayBirthdaysList.map((emp) => (
-              <div
-                key={`today-bday-${emp.id}`}
-                className="flex items-center gap-2 bg-white rounded-lg px-3 py-2 shadow-md hover:shadow-lg transition cursor-pointer border-l-4 border-pink-400"
-                onClick={() => {
-                  const fullEmp = employees.find(e => e.id === emp.id);
-                  if (fullEmp) setSelectedEmployee(fullEmp);
-                }}
-              >
-                {emp.avatar_url ? (
-                  <img loading="lazy" src={emp.avatar_url}
-                    className="h-8 w-8 rounded-full object-cover"
-                  />
-                ) : (
-                  <div className="h-8 w-8 rounded-full bg-gradient-to-r from-pink-400 to-purple-400 flex items-center justify-center">
-                    <span className="text-xs font-bold text-white">
-                      {emp.first_name?.charAt(0)}
-                    </span>
-                  </div>
+
+          <div className="mt-3 space-y-3">
+            {upcomingBirthdays.length > 0 && (
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-gray-500">
+                  <CakeIcon className="h-4 w-4 text-pink-500" />
+                  Birthdays
+                </span>
+                {upcomingBirthdays.slice(0, 3).map((person) =>
+                  celebrationChip(
+                    person,
+                    person.daysUntil === 0
+                      ? "Today"
+                      : `In ${person.daysUntil} day${person.daysUntil === 1 ? "" : "s"}`,
+                    person.daysUntil === 0 ? "font-medium text-pink-600" : "text-gray-500",
+                  ),
                 )}
-                <div>
-                  <p className="text-sm font-medium">
-                    {emp.first_name} {emp.last_name}
-                  </p>
-                  <p className="text-xs text-green-600 font-medium">
-                    🎉 Celebrating today! Wish them well 🎉
-                  </p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {/* Today's Anniversaries */}
-      {todayAnniversariesList.length > 0 && (
-        <div>
-          <div className="flex items-center gap-2 mb-2">
-            <BuildingOfficeIcon className="h-4 w-4 text-brand-600" />
-            <span className="text-sm font-medium text-gray-700">
-              Work Anniversaries 🏆
-            </span>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            {todayAnniversariesList.map((emp) => {
-              const rank = getTenureRank(
-                emp.years_at_company,
-                emp.months_at_company,
-              );
-              return (
-                <div
-                  key={`today-anniv-${emp.id}`}
-                  className="flex items-center gap-2 bg-white rounded-lg px-3 py-2 shadow-md hover:shadow-lg transition cursor-pointer border-l-4 border-purple-400"
-                  onClick={() => setSelectedEmployee(emp)}
-                >
-                  {emp.avatar_url ? (
-                    <img loading="lazy" src={emp.avatar_url}
-                      className="h-8 w-8 rounded-full object-cover"
-                    />
-                  ) : (
-                    <div className="h-8 w-8 rounded-full bg-gradient-to-r from-brand-600 to-purple-500 flex items-center justify-center">
-                      <span className="text-xs font-bold text-white">
-                        {emp.first_name?.charAt(0)}
-                      </span>
-                    </div>
-                  )}
-                  <div>
-                    <p className="text-sm font-medium">
-                      {emp.first_name} {emp.last_name}
-                    </p>
-                    <p className="text-xs text-brand-600 font-medium">
-                      🏆 {emp.yearsAtAnniversary} year{emp.yearsAtAnniversary !== 1 ? 's' : ''}! {rank.emoji}
-                    </p>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      )}
-    </div>
-  </div>
-)}
-
-{/* Upcoming Celebrations - Birthdays & Anniversaries */}
-{(upcomingBirthdays.length > 0 || upcomingAnniversaries.length > 0) &&
-  !filterUpcomingBirthdays &&
-  !filterUpcomingAnniversaries && (
-    <div className="bg-gradient-to-r from-pink-50 to-purple-50 rounded-xl p-4 border border-pink-100">
-      <div className="flex items-center gap-2 mb-3">
-        <SparklesIcon className="h-5 w-5 text-purple-500" />
-        <h3 className="font-semibold text-gray-800">
-          Upcoming Celebrations 🎉
-        </h3>
-        <span className="text-xs text-purple-600 bg-purple-100 px-2 py-0.5 rounded-full">
-          {upcomingBirthdays.length + upcomingAnniversaries.length}
-        </span>
-      </div>
-
-      <div className="space-y-3">
-        {/* Birthdays Section */}
-        {upcomingBirthdays.length > 0 && (
-          <div>
-            <div className="flex items-center gap-2 mb-2">
-              <CakeIcon className="h-4 w-4 text-pink-500" />
-              <span className="text-sm font-medium text-gray-700">
-                Birthdays
-              </span>
-            </div>
-            <div className="flex flex-wrap gap-2">
-              {upcomingBirthdays.slice(0, 3).map((emp) => (
-                <div
-                  key={`bday-${emp.id}`}
-                  className="flex items-center gap-2 bg-white rounded-lg px-3 py-2 shadow-sm hover:shadow-md transition cursor-pointer"
-                  onClick={() => setSelectedEmployee(emp)}
-                >
-                  {emp.avatar_url ? (
-                    <img loading="lazy" src={emp.avatar_url}
-                      className="h-8 w-8 rounded-full object-cover"
-                    />
-                  ) : (
-                    <div className="h-8 w-8 rounded-full bg-gradient-to-r from-pink-400 to-purple-400 flex items-center justify-center">
-                      <span className="text-xs font-bold text-white">
-                        {emp.first_name?.charAt(0)}
-                      </span>
-                    </div>
-                  )}
-                  <div>
-                    <p className="text-sm font-medium">
-                      {emp.first_name} {emp.last_name}
-                    </p>
-                    <p className="text-xs text-gray-500">
-                      {formatBirthday(emp.date_of_birth)} •{" "}
-                      {emp.daysUntil} day{emp.daysUntil !== 1 ? "s" : ""}{" "}
-                      away
-                    </p>
-                  </div>
-                </div>
-              ))}
-              {upcomingBirthdays.length > 3 && (
-                <button
-                  onClick={() => setFilterUpcomingBirthdays(true)}
-                  className="text-sm text-pink-600 hover:text-pink-700 flex items-center gap-1 px-3"
-                >
-                  +{upcomingBirthdays.length - 3} more birthdays →
-                </button>
-              )}
-            </div>
-          </div>
-        )}
-
-        {/* Anniversaries Section */}
-        {upcomingAnniversaries.length > 0 && (
-          <div>
-            <div className="flex items-center gap-2 mb-2">
-              <BuildingOfficeIcon className="h-4 w-4 text-brand-600" />
-              <span className="text-sm font-medium text-gray-700">
-                Work Anniversaries
-              </span>
-            </div>
-            <div className="flex flex-wrap gap-2">
-              {upcomingAnniversaries.slice(0, 3).map((emp) => {
-                const rank = getTenureRank(
-                  emp.years_at_company,
-                  emp.months_at_company,
-                );
-                const yearText =
-                  emp.yearsAtAnniversary === 1
-                    ? "1 year"
-                    : `${emp.yearsAtAnniversary} years`;
-                return (
-                  <div
-                    key={`anniv-${emp.id}`}
-                    className="flex items-center gap-2 bg-white rounded-lg px-3 py-2 shadow-sm hover:shadow-md transition cursor-pointer"
-                    onClick={() => setSelectedEmployee(emp)}
+                {!filterUpcomingBirthdays && upcomingBirthdays.length > 3 && (
+                  <button
+                    type="button"
+                    onClick={showBirthdayMatches}
+                    className="rounded-full px-2 py-1 text-xs font-medium text-pink-600 hover:bg-pink-50 hover:text-pink-700"
                   >
-                    {emp.avatar_url ? (
-                      <img loading="lazy" src={emp.avatar_url}
-                        className="h-8 w-8 rounded-full object-cover"
-                      />
-                    ) : (
-                      <div className="h-8 w-8 rounded-full bg-gradient-to-r from-brand-600 to-purple-500 flex items-center justify-center">
-                        <span className="text-xs font-bold text-white">
-                          {emp.first_name?.charAt(0)}
-                        </span>
-                      </div>
-                    )}
-                    <div>
-                      <p className="text-sm font-medium">
-                        {emp.first_name} {emp.last_name}
-                      </p>
-                      <p className="text-xs text-gray-500">
-                        🏆 {yearText} • {rank.title} • {emp.daysUntil} day
-                        {emp.daysUntil !== 1 ? "s" : ""} away
-                      </p>
-                    </div>
-                  </div>
-                );
-              })}
-              {upcomingAnniversaries.length > 3 && (
-                <button
-                  onClick={() => setFilterUpcomingAnniversaries(true)}
-                  className="text-sm text-brand-600 hover:text-brand-700 flex items-center gap-1 px-3"
-                >
-                  +{upcomingAnniversaries.length - 3} more anniversaries →
-                </button>
-              )}
-            </div>
+                    +{upcomingBirthdays.length - 3} more
+                  </button>
+                )}
+              </div>
+            )}
+
+            {upcomingAnniversaries.length > 0 && (
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-gray-500">
+                  <SparklesIcon className="h-4 w-4 text-brand-600" />
+                  Anniversaries
+                </span>
+                {upcomingAnniversaries.slice(0, 3).map((person) =>
+                  celebrationChip(
+                    person,
+                    `${person.yearsAtAnniversary} year${person.yearsAtAnniversary === 1 ? "" : "s"} · ${
+                      person.daysUntil === 0
+                        ? "Today"
+                        : `In ${person.daysUntil} day${person.daysUntil === 1 ? "" : "s"}`
+                    }`,
+                    person.daysUntil === 0 ? "font-medium text-brand-700" : "text-gray-500",
+                  ),
+                )}
+                {!filterUpcomingAnniversaries && upcomingAnniversaries.length > 3 && (
+                  <button
+                    type="button"
+                    onClick={showAnniversaryMatches}
+                    className="rounded-full px-2 py-1 text-xs font-medium text-brand-700 hover:bg-brand-50"
+                  >
+                    +{upcomingAnniversaries.length - 3} more
+                  </button>
+                )}
+              </div>
+            )}
           </div>
-        )}
-        {/* In the celebrations section, at the bottom */}
-<div className="text-center mt-2">
-  <div className="inline-flex items-center gap-1 text-xs text-purple-400 animate-pulse">
-    <span>↓</span>
-    <span>scroll for employee list</span>
-    <span>↓</span>
-  </div>
-</div>
-      </div>
-    </div>
-  )}
+        </section>
+      )}
 
-  
-
-      {/* Filters & Sorting */}
-      <div className="flex flex-col sm:flex-row gap-4">
-        <div className="flex-1 relative">
+      {/* Filters & sorting */}
+      <div className="flex flex-col gap-3 sm:flex-row">
+        <div className="relative flex-1">
           <MagnifyingGlassIcon className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-gray-400" />
           <input
             type="text"
-            placeholder="Search by name or employee ID..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full rounded-xl border border-gray-200 py-2 pl-10 pr-4 focus:border-purple-500 focus:outline-none focus:ring-2 focus:ring-purple-200"
+            placeholder="Search by name, role or employee ID..."
+            aria-label="Search employees"
+            className="w-full rounded-xl border border-gray-200 bg-white py-2 pl-10 pr-9 text-sm text-gray-900 placeholder:text-gray-400 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/20"
           />
+          {searchTerm && (
+            <button
+              type="button"
+              onClick={() => setSearchTerm("")}
+              aria-label="Clear search"
+              className="absolute right-2 top-1/2 -translate-y-1/2 rounded-lg p-1 text-gray-400 hover:bg-gray-100 hover:text-gray-600"
+            >
+              <XMarkIcon className="h-4 w-4" />
+            </button>
+          )}
         </div>
         <select
           value={departmentFilter}
           onChange={(e) => setDepartmentFilter(e.target.value)}
-          className="rounded-xl border border-gray-200 px-4 py-2 focus:border-purple-500 focus:outline-none"
+          aria-label="Filter by department"
+          className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm text-gray-700 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/20 sm:w-auto"
         >
           <option value="">All Departments</option>
-          {departments.map((dept, index) => (
-            <option key={index} value={dept}>
+          {departments.map((dept) => (
+            <option key={dept} value={dept}>
               {dept}
             </option>
           ))}
@@ -947,7 +644,8 @@ const getTop3Rank = (employeeId) => {
         <select
           value={sortBy}
           onChange={(e) => setSortBy(e.target.value)}
-          className="rounded-xl border border-gray-200 px-4 py-2 focus:border-purple-500 focus:outline-none"
+          aria-label="Sort employees"
+          className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm text-gray-700 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/20 sm:w-auto"
         >
           <option value="name">Sort by Name</option>
           <option value="department">Sort by Department</option>
@@ -955,344 +653,338 @@ const getTop3Rank = (employeeId) => {
         </select>
       </div>
 
-      {/* Filter Active Badge */}
-      {filterUpcomingBirthdays && (
-        <div className="flex items-center justify-between bg-pink-50 rounded-lg px-3 py-2">
-          <span className="text-sm text-pink-700">
-            Showing employees with upcoming birthdays
-          </span>
-          <button
-            onClick={() => setFilterUpcomingBirthdays(false)}
-            className="text-pink-600 hover:text-pink-800 text-sm"
-          >
-            Clear filter →
-          </button>
+      {/* Active filters */}
+      {(filterUpcomingBirthdays || filterUpcomingAnniversaries) && (
+        <div className="flex flex-wrap items-center gap-2">
+          {filterUpcomingBirthdays && (
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-pink-50 px-3 py-1 text-xs font-medium text-pink-700">
+              Upcoming birthdays
+              <button
+                type="button"
+                onClick={() => setFilterUpcomingBirthdays(false)}
+                aria-label="Clear upcoming birthdays filter"
+                className="rounded-full p-0.5 hover:bg-pink-100"
+              >
+                <XMarkIcon className="h-3.5 w-3.5" />
+              </button>
+            </span>
+          )}
+          {filterUpcomingAnniversaries && (
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-50 px-3 py-1 text-xs font-medium text-brand-700">
+              Upcoming work anniversaries
+              <button
+                type="button"
+                onClick={() => setFilterUpcomingAnniversaries(false)}
+                aria-label="Clear upcoming anniversaries filter"
+                className="rounded-full p-0.5 hover:bg-brand-100"
+              >
+                <XMarkIcon className="h-3.5 w-3.5" />
+              </button>
+            </span>
+          )}
         </div>
       )}
-      {filterUpcomingAnniversaries && ( // Add this block
-        <div className="flex items-center justify-between bg-purple-50 rounded-lg px-3 py-2">
-          <span className="text-sm text-brand-700">
-            🏆 Showing employees with upcoming work anniversaries
-          </span>
+
+      {loadError && employees.length > 0 && (
+        <div
+          role="alert"
+          className="flex items-center justify-between gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800"
+        >
+          <span>{loadError}</span>
           <button
-            onClick={() => setFilterUpcomingAnniversaries(false)}
-            className="text-brand-600 hover:text-brand-700 text-sm"
+            type="button"
+            onClick={fetchEmployees}
+            className="font-medium text-red-700 underline hover:text-red-900"
           >
-            Clear filter →
+            Retry
           </button>
         </div>
       )}
 
-      {/* Employee Grid */}
-      {loading ? (
-        <div className="flex justify-center py-12">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-purple-600"></div>
-        </div>
-      ) : filteredEmployees.length === 0 ? (
-        <div className="text-center py-12 text-gray-500">
-          <UserGroupIcon className="h-12 w-12 mx-auto mb-2 text-gray-300" />
-          <p>No employees found</p>
-        </div>
-      ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-          {filteredEmployees.map((emp) => (
+      {/* Employee grid */}
+      {loading && employees.length === 0 ? (
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          {Array.from({ length: 8 }).map((_, index) => (
             <div
-              key={emp.id}
-              onClick={() => setSelectedEmployee(emp)}
-              className="group bg-white rounded-xl border border-gray-200 p-4 hover:shadow-lg hover:-translate-y-1 transition-all duration-300 cursor-pointer"
+              key={index}
+              className="animate-pulse rounded-2xl border border-gray-200 bg-white p-4"
             >
               <div className="flex items-center gap-3">
-                {/* Avatar */}
-                <div className="relative">
-                  {emp.avatar_url ? (
-                    <img loading="lazy" src={emp.avatar_url}
-                      alt={`${emp.first_name} ${emp.last_name}`}
-                      className="h-14 w-14 rounded-full object-cover ring-2 ring-purple-200 group-hover:ring-purple-400 transition"
-                    />
-                  ) : (
-                    <div className="h-14 w-14 rounded-full bg-gradient-to-r from-purple-500 to-pink-500 flex items-center justify-center ring-2 ring-purple-200 group-hover:ring-purple-400 transition">
-                      <span className="text-lg font-bold text-white">
-                        {emp.first_name?.charAt(0)}
-                        {emp.last_name?.charAt(0)}
-                      </span>
-                    </div>
-                  )}
-                </div>
-
-                <div className="flex-1">
-                  
-                  <h3 className="font-semibold text-gray-800 group-hover:text-purple-600 transition">
-                      {getTop3Rank(emp.id) && (
-  <span className={`inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded-full bg-yellow-100 ${getTop3Rank(emp.id).color}`} title={getTop3Rank(emp.id).label}>
-    <span>{getTop3Rank(emp.id).icon}</span>
-  </span>
-)}
-                    {emp.first_name} {emp.last_name}
-                  </h3>
-                  <p className="text-sm text-gray-500">
-                    {emp.position || "Team Member"}
-                  </p>
-                  <div className="flex flex-wrap items-center gap-2 mt-1">
-                    <span className="inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded-full bg-purple-100 text-purple-700">
-                      <span>{getDepartmentIcon(emp.department)}</span>
-                      {emp.department || "General"}
-                    </span>
-                  
-                    {emp.tenure &&
-                      (() => {
-                        const rank = getTenureRank(
-                          emp.years_at_company,
-                          emp.months_at_company,
-                        );
-                        return (
-                          <div className="flex items-center gap-1.5 mt-1 flex-wrap">
-                            <span
-                              className={`inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded-full ${rank.bgColor} ${rank.textColor}`}
-                            >
-                              <span>{rank.emoji}</span>
-                              <span>{rank.title}</span>
-                            </span>
-                            <span className="text-xs text-gray-500">
-                              {emp.tenure}
-                            </span>
-                          </div>
-                        );
-                      })()}
-                  </div>
+                <div className="h-14 w-14 rounded-full bg-gray-100" />
+                <div className="flex-1 space-y-2">
+                  <div className="h-4 w-3/4 rounded bg-gray-100" />
+                  <div className="h-3 w-1/2 rounded bg-gray-100" />
+                  <div className="h-3 w-2/3 rounded bg-gray-100" />
                 </div>
               </div>
-
-              {/* Show birthday indicator if upcoming */}
-              {upcomingBirthdays.some((b) => b.id === emp.id) && (
-                <div className="mt-2 text-xs text-pink-600 flex items-center gap-1">
-                  <CakeIcon className="h-3 w-3" />
-                  Birthday {formatBirthday(emp.date_of_birth)}
-                </div>
-              )}
-              {/* Show anniversary indicator if upcoming */}
-              {upcomingAnniversaries.some((a) => a.id === emp.id) && (
-                <div className="mt-2 text-xs text-brand-600 flex items-center gap-1">
-                  <BuildingOfficeIcon className="h-3 w-3" />
-                  Work anniversary soon!
-                  {(() => {
-                    const anniv = upcomingAnniversaries.find(
-                      (a) => a.id === emp.id,
-                    );
-                    return (
-                      anniv && (
-                        <span>
-                          {anniv.yearsAtAnniversary} year
-                          {anniv.yearsAtAnniversary !== 1 ? "s" : ""} 🏆
-                        </span>
-                      )
-                    );
-                  })()}
-                </div>
-              )}
+              <div className="mt-4 h-5 w-24 rounded-full bg-gray-100" />
             </div>
           ))}
         </div>
+      ) : loadError && employees.length === 0 ? (
+        <div className="rounded-2xl border border-gray-200 bg-white p-8 text-center">
+          <p className="text-sm text-gray-600">{loadError}</p>
+          <button
+            type="button"
+            onClick={fetchEmployees}
+            className="mt-4 inline-flex items-center gap-2 rounded-xl bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2"
+          >
+            <ArrowPathIcon className="h-4 w-4" />
+            Try again
+          </button>
+        </div>
+      ) : filteredEmployees.length === 0 ? (
+        <div className="rounded-2xl border border-gray-200 bg-white p-8 text-center">
+          <UserGroupIcon className="mx-auto h-10 w-10 text-gray-300" />
+          <p className="mt-3 text-sm font-medium text-gray-900">No employees found</p>
+          <p className="mt-1 text-sm text-gray-500">
+            {hasActiveFilters
+              ? "Try a different search or clear the filters."
+              : "There are no employees in the directory yet."}
+          </p>
+          {hasActiveFilters && (
+            <button
+              type="button"
+              onClick={clearFilters}
+              className="mt-4 rounded-xl border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
+            >
+              Clear filters
+            </button>
+          )}
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          {filteredEmployees.map((emp) => {
+            const birthday = birthdayById.get(emp.id);
+            const anniversary = anniversaryById.get(emp.id);
+            return (
+              <button
+                key={emp.id}
+                type="button"
+                onClick={() => openEmployee(emp)}
+                className="group flex h-full w-full flex-col rounded-2xl border border-gray-200 bg-white p-4 text-left transition hover:border-brand-200 hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2"
+              >
+                <div className="flex items-start gap-3">
+                  <Avatar
+                    person={emp}
+                    className="h-14 w-14 ring-2 ring-brand-100"
+                    textClassName="text-lg"
+                  />
+                  <div className="min-w-0 flex-1">
+                    <h3 className="truncate text-sm font-semibold text-gray-900 transition group-hover:text-brand-700">
+                      {fullName(emp)}
+                    </h3>
+                    <p className="mt-0.5 truncate text-sm text-gray-500">
+                      {emp.position || "Team Member"}
+                    </p>
+                    {emp.department && (
+                      <p className="mt-1 flex items-center gap-1 text-xs text-gray-500">
+                        <BuildingOfficeIcon className="h-3.5 w-3.5 shrink-0 text-gray-400" />
+                        <span className="truncate">{emp.department}</span>
+                      </p>
+                    )}
+                  </div>
+                </div>
+
+                {(emp.hire_date || birthday || anniversary) && (
+                  <div className="mt-4 space-y-2 border-t border-gray-100 pt-3">
+                    {emp.hire_date && (
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <TenureBadge employee={emp} />
+                        <span className="text-xs text-gray-500">{emp.tenure}</span>
+                      </div>
+                    )}
+                    {birthday && (
+                      <p className="flex items-center gap-1 text-xs text-pink-600">
+                        <CakeIcon className="h-3.5 w-3.5 shrink-0" />
+                        Birthday {birthday.daysUntil === 0 ? "today" : `in ${birthday.daysUntil} day${birthday.daysUntil === 1 ? "" : "s"}`}
+                      </p>
+                    )}
+                    {anniversary && (
+                      <p className="flex items-center gap-1 text-xs text-brand-700">
+                        <SparklesIcon className="h-3.5 w-3.5 shrink-0" />
+                        {anniversary.yearsAtAnniversary} year
+                        {anniversary.yearsAtAnniversary === 1 ? "" : "s"} work anniversary{" "}
+                        {anniversary.daysUntil === 0
+                          ? "today"
+                          : `in ${anniversary.daysUntil} day${anniversary.daysUntil === 1 ? "" : "s"}`}
+                      </p>
+                    )}
+                  </div>
+                )}
+              </button>
+            );
+          })}
+        </div>
       )}
 
-      {/* Employee Detail Modal */}
-      {selectedEmployee && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
-          onClick={() => setSelectedEmployee(null)}
-        >
-          <div
-            className="relative bg-white rounded-2xl max-w-md w-full overflow-hidden max-h-[92vh] overflow-y-auto"
-            onClick={(e) => e.stopPropagation()}
-            role="dialog"
-            aria-label={`${selectedEmployee.first_name} ${selectedEmployee.last_name}`}
-          >
-            <div className="relative bg-gradient-to-r from-purple-600 to-pink-600 px-6 pt-8 pb-6 text-white text-center">
+      {/* Employee detail modal */}
+      <Modal
+        isOpen={Boolean(selectedEmployee)}
+        onClose={() => setSelectedEmployee(null)}
+        title={selectedEmployee ? fullName(selectedEmployee) : "Employee"}
+        size="md"
+        closeOnEsc={!photoOpen}
+        closeOnBackdrop={!photoOpen}
+        footer={
+          canBrowse ? (
+            <div className="flex w-full items-center justify-between gap-2">
               <button
                 type="button"
-                onClick={() => setSelectedEmployee(null)}
-                className="absolute top-3 right-3 h-9 w-9 flex items-center justify-center rounded-full bg-white/20 hover:bg-white/30 transition"
-                aria-label="Close"
+                onClick={() => browseCard(-1)}
+                className="inline-flex items-center gap-1 rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
               >
-                <XMarkIcon className="h-5 w-5" />
+                <ChevronLeftIcon className="h-4 w-4" />
+                Previous
               </button>
-              {canBrowse && (
-                <>
-                  <button
-                    type="button"
-                    onClick={() => browseCard(-1)}
-                    className="absolute left-3 top-[4.5rem] h-9 w-9 flex items-center justify-center rounded-full bg-white/20 hover:bg-white/30 transition"
-                    aria-label="Previous employee"
-                  >
-                    <ChevronLeftIcon className="h-5 w-5" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => browseCard(1)}
-                    className="absolute right-3 top-[4.5rem] h-9 w-9 flex items-center justify-center rounded-full bg-white/20 hover:bg-white/30 transition"
-                    aria-label="Next employee"
-                  >
-                    <ChevronRightIcon className="h-5 w-5" />
-                  </button>
-                </>
-              )}
+              <button
+                type="button"
+                onClick={() => browseCard(1)}
+                className="inline-flex items-center gap-1 rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
+              >
+                Next
+                <ChevronRightIcon className="h-4 w-4" />
+              </button>
+            </div>
+          ) : undefined
+        }
+      >
+        {selectedEmployee && (
+          <div className="space-y-5 p-6">
+            <div className="flex flex-col items-center text-center">
               {selectedEmployee.avatar_url ? (
                 <button
                   type="button"
                   onClick={() => setPhotoOpen(true)}
-                  className="block mx-auto rounded-full focus:outline-none focus:ring-2 focus:ring-white"
                   title="View photo"
-                  aria-label="View full photo"
+                  aria-label={`View ${fullName(selectedEmployee)}'s photo`}
+                  className="rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2"
                 >
-                  <img loading="lazy" src={selectedEmployee.avatar_url}
-                    alt=""
-                    className="h-28 w-28 rounded-full mx-auto ring-4 ring-white object-cover cursor-zoom-in"
+                  <Avatar
+                    person={selectedEmployee}
+                    className="h-28 w-28"
+                    textClassName="text-3xl"
                   />
                 </button>
               ) : (
-                <div className="h-28 w-28 rounded-full bg-white/20 flex items-center justify-center mx-auto ring-4 ring-white">
-                  <span className="text-4xl font-bold text-white">
-                    {selectedEmployee.first_name?.charAt(0)}
-                    {selectedEmployee.last_name?.charAt(0)}
+                <Avatar
+                  person={selectedEmployee}
+                  className="h-28 w-28"
+                  textClassName="text-3xl"
+                />
+              )}
+
+              <p className="mt-3 text-sm text-gray-600">
+                {[selectedEmployee.position, selectedEmployee.department]
+                  .filter(Boolean)
+                  .join(" · ") || "Team member"}
+              </p>
+
+              <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+                {selectedEmployee.id === user?.id ? (
+                  <span
+                    aria-label={`${selectedEmployee.high_five_count || 0} props`}
+                    className="inline-flex items-center gap-1.5 rounded-full bg-brand-50 px-3 py-1.5 text-sm font-medium text-brand-700"
+                  >
+                    <HandThumbUpIcon className="h-4 w-4" />
+                    {selectedEmployee.high_five_count || 0}
+                  </span>
+                ) : (
+                  <PropsButton
+                    key={selectedEmployee.id}
+                    employeeId={selectedEmployee.id}
+                    employeeName={selectedEmployee.first_name}
+                    count={selectedEmployee.high_five_count || 0}
+                    onPropsSuccess={(newCount) => {
+                      setSelectedEmployee((prev) =>
+                        prev ? { ...prev, high_five_count: newCount } : prev,
+                      );
+                      setEmployees((prev) =>
+                        prev.map((emp) =>
+                          emp.id === selectedEmployee.id
+                            ? { ...emp, high_five_count: newCount }
+                            : emp,
+                        ),
+                      );
+                    }}
+                  />
+                )}
+              </div>
+            </div>
+
+            {selectedEmployee.about_me && (
+              <div className="rounded-xl bg-gray-50 p-4">
+                <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-gray-500">
+                  About me
+                </p>
+                <p className="whitespace-pre-wrap break-words text-sm leading-relaxed text-gray-700">
+                  {selectedEmployee.about_me}
+                </p>
+              </div>
+            )}
+
+            <div className="divide-y divide-gray-100 rounded-xl border border-gray-200">
+              <div className="flex items-center justify-between gap-3 px-4 py-3">
+                <span className="text-sm text-gray-500">Time with the company</span>
+                <div className="flex flex-col items-end gap-1">
+                  <span className="text-sm font-medium text-gray-900">
+                    {selectedEmployee.tenure || "Less than 1 month"}
+                  </span>
+                  <TenureBadge employee={selectedEmployee} />
+                </div>
+              </div>
+              {selectedEmployee.date_of_birth && (
+                <div className="flex items-center justify-between gap-3 px-4 py-3">
+                  <span className="text-sm text-gray-500">Birthday</span>
+                  <span className="text-sm font-medium text-gray-900">
+                    {formatBirthday(selectedEmployee.date_of_birth)}
                   </span>
                 </div>
               )}
-              <div className="flex items-center justify-center gap-2 mt-3">
-                {(() => {
-                  const rank = getTop3Rank(selectedEmployee.id);
-                  if (rank) {
-                    return (
-                      <button
-                        onClick={() => setShowLeaderboard(true)}
-                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white/20 text-sm hover:bg-white/30 transition cursor-pointer"
-                        title={`${rank.label} - Click to view leaderboard`}
-                      >
-                        <span>{rank.icon}</span>
-                      </button>
-                    );
-                  }
-                  return null;
-                })()}
-                <h3 className="text-xl font-bold">
-                  {selectedEmployee.first_name} {selectedEmployee.last_name}
-                </h3>
-              </div>
-              <p className="text-white/90">{selectedEmployee.position || "Team Member"}</p>
-              <p className="text-white/80 text-sm mt-1">{selectedEmployee.department || "General"}</p>
-
-              {/* High-five count with inline button */}
-              <div className="flex items-center justify-center gap-3 mt-3">
-                <button
-                  onClick={() => setShowLeaderboard(true)}
-                  className="flex items-center gap-1 px-3 py-1.5 bg-white/20 rounded-full text-sm hover:bg-white/30 transition cursor-pointer group"
-                  title="View leaderboard"
-                >
-                  <span>👏</span>
-                  <span className="font-semibold">{selectedEmployee.high_five_count || 0}</span>
-                </button>
-                <HighFiveButton
-                  employeeId={selectedEmployee.id}
-                  employeeName={selectedEmployee.first_name}
-                  onHighFiveSuccess={(newCount) => {
-                    setSelectedEmployee((prev) => ({ ...prev, high_five_count: newCount }));
-                    setEmployees((prev) =>
-                      prev.map((emp) =>
-                        emp.id === selectedEmployee.id ? { ...emp, high_five_count: newCount } : emp,
-                      ),
-                    );
-                  }}
-                />
-              </div>
             </div>
 
-            <div className="p-6 space-y-3">
-              {selectedEmployee.about_me && (
-                <div className="rounded-xl bg-purple-50 p-4">
-                  <p className="text-xs font-semibold uppercase tracking-wide text-purple-700 mb-1">About me</p>
-                  <p className="text-sm text-gray-700 whitespace-pre-wrap break-words">
-                    {selectedEmployee.about_me}
-                  </p>
-                </div>
-              )}
-
-              <div className="flex justify-between py-2 border-b">
-                <span className="text-gray-500">Time with the Company</span>
-                <div className="flex flex-col items-end gap-1">
-                  <span className="font-medium">{selectedEmployee.tenure || "Less than 1 month"}</span>
-                  {selectedEmployee.tenure &&
-                    (() => {
-                      const rank = getTenureRank(
-                        selectedEmployee.years_at_company,
-                        selectedEmployee.months_at_company,
-                      );
-                      return (
-                        <span
-                          className={`inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded-full ${rank.bgColor} ${rank.textColor}`}
-                        >
-                          <span>{rank.emoji}</span>
-                          <span>{rank.title}</span>
-                        </span>
-                      );
-                    })()}
-                </div>
-              </div>
-
-              {selectedEmployee.date_of_birth && (
-                <div className="flex justify-between py-2 border-b">
-                  <span className="text-gray-500">Birthday</span>
-                  <span className="font-medium">{formatBirthday(selectedEmployee.date_of_birth)}</span>
-                </div>
-              )}
-
-              {/* Celebration alerts */}
-              {upcomingBirthdays.some((b) => b.id === selectedEmployee.id) && (
-                <div className="bg-pink-50 rounded-lg p-3 text-center">
-                  <p className="text-pink-600 font-medium text-sm">🎂 Birthday coming up soon!</p>
-                </div>
-              )}
-
-              {upcomingAnniversaries.some((a) => a.id === selectedEmployee.id) &&
-                (() => {
-                  const anniv = upcomingAnniversaries.find((a) => a.id === selectedEmployee.id);
-                  return (
-                    <div className="bg-purple-50 rounded-lg p-3 text-center">
-                      <p className="text-brand-600 font-medium text-sm">
-                        🏆 Work anniversary soon! {anniv.yearsAtAnniversary} year
-                        {anniv.yearsAtAnniversary !== 1 ? "s" : ""} with us!
-                      </p>
-                    </div>
-                  );
-                })()}
-            </div>
+            {selectedBirthday && (
+              <p className="flex items-center gap-2 rounded-xl bg-pink-50 px-3 py-2 text-sm text-pink-700">
+                <CakeIcon className="h-4 w-4 shrink-0" />
+                {selectedBirthday.daysUntil === 0
+                  ? "Birthday today"
+                  : `Birthday in ${selectedBirthday.daysUntil} day${selectedBirthday.daysUntil === 1 ? "" : "s"}`}
+              </p>
+            )}
+            {selectedAnniversary && (
+              <p className="flex items-center gap-2 rounded-xl bg-brand-50 px-3 py-2 text-sm text-brand-700">
+                <SparklesIcon className="h-4 w-4 shrink-0" />
+                {selectedAnniversary.yearsAtAnniversary} year
+                {selectedAnniversary.yearsAtAnniversary === 1 ? "" : "s"} work anniversary{" "}
+                {selectedAnniversary.daysUntil === 0
+                  ? "today"
+                  : `in ${selectedAnniversary.daysUntil} day${selectedAnniversary.daysUntil === 1 ? "" : "s"}`}
+              </p>
+            )}
           </div>
-        </div>
-      )}
+        )}
+      </Modal>
 
       {/* Full-size photo */}
-      {selectedEmployee && photoOpen && selectedEmployee.avatar_url && (
-        <div
-          className="fixed inset-0 z-[60] flex items-center justify-center bg-black/85 p-4"
-          onClick={() => setPhotoOpen(false)}
-        >
-          <img loading="lazy" src={selectedEmployee.avatar_url}
-            alt={`${selectedEmployee.first_name} ${selectedEmployee.last_name}`}
-            className="max-h-full max-w-full rounded-xl object-contain"
-          />
-          <button
-            type="button"
-            onClick={() => setPhotoOpen(false)}
-            className="absolute top-4 right-4 h-10 w-10 flex items-center justify-center rounded-full bg-white/20 text-white hover:bg-white/30"
-            aria-label="Close photo"
-          >
-            <XMarkIcon className="h-6 w-6" />
-          </button>
-        </div>
-      )}
-      {/* Leaderboard Modal */}
-      <LeaderboardModal
-        isOpen={showLeaderboard}
-        onClose={() => setShowLeaderboard(false)}
-        employees={employees}
-      />
+      <Modal
+        isOpen={Boolean(selectedEmployee && photoOpen && selectedEmployee.avatar_url)}
+        onClose={() => setPhotoOpen(false)}
+        title={selectedEmployee ? `${fullName(selectedEmployee)} photo` : "Photo"}
+        size="2xl"
+      >
+        {selectedEmployee?.avatar_url && (
+          <div className="flex items-center justify-center bg-gray-50 p-4">
+            <img
+              src={selectedEmployee.avatar_url}
+              alt={fullName(selectedEmployee)}
+              className="max-h-[70vh] w-full rounded-lg object-contain"
+            />
+          </div>
+        )}
+      </Modal>
+
+      {/* Props leaderboard is an easter egg: click the header icon 5 times. */}
+      <LeaderboardModal isOpen={showLeaderboard} onClose={() => setShowLeaderboard(false)} />
     </div>
   );
 };

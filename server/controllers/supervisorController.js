@@ -29,7 +29,8 @@ const SUPERVISOR_VIEW_COLUMNS = `
   TO_CHAR(lr.created_at, 'YYYY-MM-DD HH24:MI:SS') AS created_at,
   ep.first_name, ep.last_name, ep.employee_code, ep.department,
   sp.first_name AS supervisor_first_name, sp.last_name AS supervisor_last_name,
-  lb.vacation_leave, lb.sick_leave, lb.emergency_leave, lb.special_leave
+  COALESCE(lb.vacation_leave, 0) AS vacation_leave,
+  COALESCE(lb.sick_leave, 0) AS sick_leave
 `;
 
 // ===== Who am I supervising, and how many requests are waiting? =====
@@ -109,7 +110,8 @@ const getSupervisorRequests = async (req, res) => {
       JOIN employee_profiles ep ON ep.user_id = lr.user_id
       LEFT JOIN employee_profiles sp ON sp.user_id = lr.supervisor_id
       LEFT JOIN leave_balances lb
-        ON lb.user_id = lr.user_id AND lb.year = EXTRACT(YEAR FROM lr.start_date)::int
+        ON lb.user_id = lr.user_id
+       AND lb.year = COALESCE(lr.balance_year, (SELECT active_year FROM leave_balance_settings WHERE id = 1))
       ${where}`;
 
     const order = status === 'pending_supervisor' ? 'ASC' : 'DESC';

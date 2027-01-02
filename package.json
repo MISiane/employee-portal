@@ -13,6 +13,7 @@
     "@sentry/react": "^7.100.0",
     "@sentry/tracing": "^7.100.0",
     "axios": "^1.6.0",
+    "boring-avatars": "^2.0.4",
     "dayjs": "^1.11.20",
     "dompurify": "^3.2.4",
     "quill": "^2.0.3",

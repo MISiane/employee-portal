@@ -26,6 +26,7 @@ import EmployeeModal from '../components/Employees/EmployeeModal';
 import DeleteConfirmModal from '../components/Employees/DeleteConfirmModal';
 import ReactivateConfirmModal from '../components/Employees/ReactivateConfirmModal';
 import SupervisorModal from '../components/Employees/SupervisorModal';
+import ResetLeaveBalancesModal from '../components/Employees/ResetLeaveBalancesModal';
 import { getSupervisorAssignments } from '../api/leave';
 import { getDepartmentStyle } from '../utils/departments';
 import RowActionsMenu from '../components/LeaveRequests/RowActionsMenu';
@@ -64,6 +65,7 @@ const Employees = () => {
   const [sortDirection, setSortDirection] = useState('asc');
 
   const [showEmployeeModal, setShowEmployeeModal] = useState(false);
+  const [showResetBalancesModal, setShowResetBalancesModal] = useState(false);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [showReactivateModal, setShowReactivateModal] = useState(false);
   const [showPasswordModal, setShowPasswordModal] = useState(false);
@@ -384,7 +386,16 @@ const Employees = () => {
         icon={UserGroupIcon}
         title="Employees"
         subtitle={hasActiveFilters ? `Manage your team members · Filtered: ${totalEmployees} employee${totalEmployees !== 1 ? 's' : ''} found` : "Manage your team members"}
-        actions={<Button icon={PlusIcon} onClick={handleAdd}>Add Employee</Button>}
+        actions={
+          <>
+            {isAdmin && (
+              <Button variant="secondary" icon={ArrowPathIcon} onClick={() => setShowResetBalancesModal(true)}>
+                Reset Leave Balances
+              </Button>
+            )}
+            <Button icon={PlusIcon} onClick={handleAdd}>Add Employee</Button>
+          </>
+        }
       />
 
       {/* Inline Feedback Banner */}
@@ -841,6 +852,11 @@ const Employees = () => {
       />
 
       {/* Modals */}
+      <ResetLeaveBalancesModal
+        isOpen={showResetBalancesModal}
+        onClose={() => setShowResetBalancesModal(false)}
+      />
+
       <EmployeeModal
         isOpen={showEmployeeModal}
         onClose={handleModalClose}

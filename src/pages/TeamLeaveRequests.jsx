@@ -22,8 +22,6 @@ const TABS = [
 const BALANCE_FIELD = {
   'Vacation Leave': 'vacation_leave',
   'Sick Leave': 'sick_leave',
-  'Emergency Leave': 'emergency_leave',
-  'Special Leave': 'special_leave',
 };
 
 const formatDate = (value) => {

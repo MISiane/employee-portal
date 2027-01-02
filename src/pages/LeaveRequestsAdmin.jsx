@@ -208,10 +208,6 @@ const LeaveRequestsAdmin = () => {
         return leaveBalances.vacation_leave >= days;
       case "Sick Leave":
         return leaveBalances.sick_leave >= days;
-      case "Emergency Leave":
-        return leaveBalances.emergency_leave >= days;
-      case "Special Leave":
-        return leaveBalances.special_leave >= days;
       default:
         return true;
     }
@@ -225,10 +221,6 @@ const LeaveRequestsAdmin = () => {
         return leaveBalances.vacation_leave;
       case "Sick Leave":
         return leaveBalances.sick_leave;
-      case "Emergency Leave":
-        return leaveBalances.emergency_leave;
-      case "Special Leave":
-        return leaveBalances.special_leave;
       default:
         return 0;
     }
@@ -537,10 +529,6 @@ const handleSaveEdit = async () => {
         return "bg-blue-100 text-blue-800";
       case "Sick Leave":
         return "bg-green-100 text-green-800";
-      case "Emergency Leave":
-        return "bg-red-100 text-red-800";
-      case "Special Leave":
-        return "bg-purple-100 text-purple-800";
       default:
         return "bg-gray-100 text-gray-800";
     }
@@ -1873,8 +1861,6 @@ const handleSaveEdit = async () => {
                 >
                   <option value="Vacation Leave">Vacation Leave</option>
                   <option value="Sick Leave">Sick Leave</option>
-                  <option value="Emergency Leave">Emergency Leave</option>
-                  <option value="Special Leave">Special Leave</option>
                 </select>
               </div>
 

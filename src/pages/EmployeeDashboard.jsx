@@ -28,13 +28,10 @@ import RefreshButton from "../components/Dashboard/RefreshButton";
 import useAutoRefresh from "../hooks/useAutoRefresh";
 import { previewHtml } from "../utils/sanitize";
 
-// Remaining-day bars. Vacation and sick are the types employees can request today;
-// emergency/special only appear if an older balance is still left.
+// Remaining-day bars for the two leave types the portal offers.
 const LEAVE_BALANCE_ROWS = [
   { key: "vacation_leave", label: "Vacation Leave", entitlement: 15, bar: "bg-blue-500", always: true },
   { key: "sick_leave", label: "Sick Leave", entitlement: 10, bar: "bg-green-500", always: true },
-  { key: "emergency_leave", label: "Emergency Leave", entitlement: 3, bar: "bg-rose-400", always: false },
-  { key: "special_leave", label: "Special Leave", entitlement: 3, bar: "bg-violet-400", always: false },
 ];
 
 const EmployeeDashboard = () => {
@@ -429,7 +426,7 @@ const EmployeeDashboard = () => {
                 Leave Balance
               </h2>
               <span className="text-xs text-gray-400">
-                {new Date().getFullYear()}
+                {stats.leaveBalances?.year ?? "—"}
               </span>
             </div>
             {stats.leaveBalances ? (

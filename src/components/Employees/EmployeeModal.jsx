@@ -3,6 +3,37 @@ import { XMarkIcon, ClipboardDocumentIcon, CheckIcon } from '@heroicons/react/24
 import { createEmployee, updateEmployee } from '../../api/employees';
 import api from '../../api/config';
 import CredentialCard from './CredentialCard';
+import ConfirmModal from '../Common/ConfirmModal';
+
+const BALANCE_FIELDS = [
+  { key: 'vacation_leave', label: 'Vacation Leave' },
+  { key: 'sick_leave', label: 'Sick Leave' },
+];
+
+const SOURCE_LABELS = {
+  manual_edit: 'Manual edit',
+  cycle_reset: 'Cycle reset',
+  leave_approval: 'Leave approval',
+  leave_refund: 'Leave refund',
+};
+
+const normalizeBalances = (data) => ({
+  vacation_leave: Number(data?.vacation_leave) || 0,
+  sick_leave: Number(data?.sick_leave) || 0,
+  year: data?.year ?? null,
+});
+
+const changedByName = (row) =>
+  `${row.changed_by_first_name || ''} ${row.changed_by_last_name || ''}`.trim()
+  || row.changed_by_email
+  || 'System';
+
+const formatBalanceChange = (row) => {
+  const parts = BALANCE_FIELDS
+    .filter(({ key }) => Number(row[`old_${key}`]) !== Number(row[`new_${key}`]))
+    .map(({ key, label }) => `${label.replace(' Leave', '')}: ${Number(row[`old_${key}`])} → ${Number(row[`new_${key}`])}`);
+  return parts.length ? parts.join(', ') : 'Initialized at 0';
+};
 
 const EmployeeModal = ({ isOpen, onClose, employee, mode, departments }) => {
   const [formData, setFormData] = useState({
@@ -33,12 +64,14 @@ const EmployeeModal = ({ isOpen, onClose, employee, mode, departments }) => {
   });
   
   const [leaveBalances, setLeaveBalances] = useState({
-    vacation_leave: 15,
-    sick_leave: 10,
-    emergency_leave: 5,
-    special_leave: 0,
-    year: new Date().getFullYear()
+    vacation_leave: 0,
+    sick_leave: 0,
+    year: null
   });
+  const [savedBalances, setSavedBalances] = useState(null);
+  const [previousBalance, setPreviousBalance] = useState(null);
+  const [balanceHistory, setBalanceHistory] = useState([]);
+  const [showBalanceConfirm, setShowBalanceConfirm] = useState(false);
   
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -131,15 +164,32 @@ useEffect(() => {
       probationary_end_date: '',
       role: 'employee'
     });
+    setLeaveBalances({ vacation_leave: 0, sick_leave: 0, year: null });
+    setSavedBalances(null);
+    setPreviousBalance(null);
+    setBalanceHistory([]);
   }
 }, [employee, mode]);
 
   const fetchLeaveBalances = async (userId) => {
     try {
       const response = await api.get(`/leave/balances/${userId}`);
-      setLeaveBalances(response.data);
+      const { previous, ...rest } = response.data;
+      const current = normalizeBalances(rest);
+      setLeaveBalances(current);
+      setSavedBalances(current);
+      setPreviousBalance(previous ? normalizeBalances(previous) : null);
     } catch (error) {
       console.error('Error fetching leave balances:', error);
+      setSavedBalances(null);
+      setPreviousBalance(null);
+    }
+    try {
+      const response = await api.get(`/leave/balances/${userId}/audit`);
+      setBalanceHistory(response.data.history || []);
+    } catch (error) {
+      console.error('Error fetching leave balance history:', error);
+      setBalanceHistory([]);
     }
   };
 
@@ -150,25 +200,54 @@ useEffect(() => {
 
   const handleLeaveBalanceChange = (e) => {
     const { name, value } = e.target;
-    setLeaveBalances(prev => ({ ...prev, [name]: parseFloat(value) || 0 }));
+    const parsed = parseFloat(value);
+    setLeaveBalances(prev => ({ ...prev, [name]: Number.isFinite(parsed) ? parsed : 0 }));
   };
 
-  const updateLeaveBalances = async () => {
+  const getBalanceChanges = () => BALANCE_FIELDS
+    .map(({ key, label }) => ({
+      key,
+      label,
+      from: Number(savedBalances?.[key] ?? 0),
+      to: Number(leaveBalances[key]) || 0,
+    }))
+    .filter((change) => change.from !== change.to);
+
+  const requestLeaveBalanceUpdate = () => {
     if (!employee || mode === 'add') {
       alert('Please save the employee first before updating leave balances.');
       return;
     }
-    
+    const changes = getBalanceChanges();
+    if (changes.length === 0) {
+      alert('No changes to save.');
+      return;
+    }
+    if (changes.some((change) => change.to < 0)) {
+      alert('Leave balances cannot be negative.');
+      return;
+    }
+    setShowBalanceConfirm(true);
+  };
+
+  const confirmLeaveBalanceUpdate = async () => {
+    if (!employee || mode === 'add') return;
     setUpdatingLeave(true);
     try {
-      await api.put(`/leave/balances/${employee.id}`, {
-        ...leaveBalances,
-        year: new Date().getFullYear()
+      const response = await api.put(`/leave/balances/${employee.id}`, {
+        vacation_leave: leaveBalances.vacation_leave,
+        sick_leave: leaveBalances.sick_leave,
       });
+      const saved = normalizeBalances(response.data);
+      setLeaveBalances(saved);
+      setSavedBalances(saved);
+      setShowBalanceConfirm(false);
       alert('Leave balances updated successfully!');
+      const history = await api.get(`/leave/balances/${employee.id}/audit`);
+      setBalanceHistory(history.data.history || []);
     } catch (error) {
       console.error('Error updating leave balances:', error);
-      alert('Error updating leave balances');
+      alert(error.response?.data?.error || 'Error updating leave balances');
     } finally {
       setUpdatingLeave(false);
     }
@@ -251,6 +330,9 @@ useEffect(() => {
 };
 
   if (!isOpen) return null;
+
+  const balanceChanges = getBalanceChanges();
+  const hasZeroDrop = balanceChanges.some((change) => change.from > 0 && change.to === 0);
 
   return (
     <>
@@ -458,36 +540,71 @@ useEffect(() => {
             {activeTab === 'leave' && mode !== 'add' && (
               <div className="space-y-4">
                 <div className="bg-purple-50 rounded-lg p-4">
-                  <p className="text-sm text-[#660066]"><strong>Leave Balances for {leaveBalances.year}</strong></p>
+                  <p className="text-sm text-[#660066]"><strong>Leave Balances for {leaveBalances.year ?? '…'}</strong></p>
                   <p className="text-xs text-[#800080] mt-1">These balances are automatically deducted when leave requests are approved.</p>
                 </div>
+                {previousBalance && (
+                  <div className="rounded-lg border border-gray-200 p-3">
+                    <p className="text-xs font-semibold text-gray-600 mb-2">
+                      Previous cycle ({previousBalance.year}) — reference only
+                    </p>
+                    <div className="grid grid-cols-2 md:grid-cols-4 gap-2 text-xs">
+                      {BALANCE_FIELDS.map(({ key, label }) => (
+                        <div key={key}>
+                          <div className="text-gray-500">{label}</div>
+                          <div className="font-semibold text-gray-800">{previousBalance[key]}</div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  {BALANCE_FIELDS.map(({ key, label }) => (
+                    <div key={key}>
+                      <label className="block text-sm font-medium text-gray-700 mb-2">{label} (days)</label>
+                      <input type="number" name={key} value={leaveBalances[key]} onChange={handleLeaveBalanceChange} disabled={mode === 'view'} min="0" step="0.5" className="w-full px-3 py-2 border border-gray-300 rounded-lg" />
+                    </div>
+                  ))}
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">Vacation Leave (days)</label>
-                    <input type="number" name="vacation_leave" value={leaveBalances.vacation_leave} onChange={handleLeaveBalanceChange} disabled={mode === 'view'} step="0.5" className="w-full px-3 py-2 border border-gray-300 rounded-lg" />
-                  </div>
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">Sick Leave (days)</label>
-                    <input type="number" name="sick_leave" value={leaveBalances.sick_leave} onChange={handleLeaveBalanceChange} disabled={mode === 'view'} step="0.5" className="w-full px-3 py-2 border border-gray-300 rounded-lg" />
-                  </div>
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">Emergency Leave (days)</label>
-                    <input type="number" name="emergency_leave" value={leaveBalances.emergency_leave} onChange={handleLeaveBalanceChange} disabled={mode === 'view'} step="0.5" className="w-full px-3 py-2 border border-gray-300 rounded-lg" />
-                  </div>
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">Special Leave (days)</label>
-                    <input type="number" name="special_leave" value={leaveBalances.special_leave} onChange={handleLeaveBalanceChange} disabled={mode === 'view'} step="0.5" className="w-full px-3 py-2 border border-gray-300 rounded-lg" />
-                  </div>
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">Year</label>
-                    <input type="number" value={leaveBalances.year} disabled className="w-full px-3 py-2 border border-gray-300 rounded-lg bg-gray-50" />
+                    <label className="block text-sm font-medium text-gray-700 mb-2">Cycle</label>
+                    <input type="number" value={leaveBalances.year ?? ''} disabled className="w-full px-3 py-2 border border-gray-300 rounded-lg bg-gray-50" />
                   </div>
                 </div>
                 {mode !== 'view' && (
                   <div className="flex justify-end">
-                    <button type="button" onClick={updateLeaveBalances} disabled={updatingLeave} className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700">
+                    <button type="button" onClick={requestLeaveBalanceUpdate} disabled={updatingLeave || !savedBalances} className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:opacity-50">
                       {updatingLeave ? 'Updating...' : 'Update Leave Balances'}
                     </button>
+                  </div>
+                )}
+                {balanceHistory.length > 0 && (
+                  <div>
+                    <h3 className="text-sm font-semibold text-gray-700 mb-2">Recent changes</h3>
+                    <div className="border border-gray-200 rounded-lg overflow-x-auto">
+                      <table className="w-full text-xs">
+                        <thead className="bg-gray-50 text-gray-500">
+                          <tr>
+                            <th className="px-3 py-2 text-left font-medium">When</th>
+                            <th className="px-3 py-2 text-left font-medium">By</th>
+                            <th className="px-3 py-2 text-left font-medium">Change</th>
+                            <th className="px-3 py-2 text-left font-medium">Cycle</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-gray-100">
+                          {balanceHistory.map((row) => (
+                            <tr key={row.id}>
+                              <td className="px-3 py-2 whitespace-nowrap text-gray-600">{row.changed_at}</td>
+                              <td className="px-3 py-2 text-gray-700">
+                                {changedByName(row)}
+                                <span className="block text-gray-400">{SOURCE_LABELS[row.source] || row.source}</span>
+                              </td>
+                              <td className="px-3 py-2 text-gray-700">{formatBalanceChange(row)}</td>
+                              <td className="px-3 py-2 text-gray-500">{row.year}</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
                   </div>
                 )}
               </div>
@@ -504,6 +621,37 @@ useEffect(() => {
           </form>
         </div>
       </div>
+
+      <ConfirmModal
+        isOpen={showBalanceConfirm}
+        onClose={() => { if (!updatingLeave) setShowBalanceConfirm(false); }}
+        onConfirm={confirmLeaveBalanceUpdate}
+        title="Confirm leave balance update"
+        confirmText={hasZeroDrop ? 'Yes, set to zero' : 'Update balances'}
+        variant={hasZeroDrop ? 'danger' : 'warning'}
+        loading={updatingLeave}
+      >
+        <p className="mb-3">
+          Update leave balances for{' '}
+          <strong>{employee?.first_name} {employee?.last_name}</strong>{' '}
+          in cycle <strong>{leaveBalances.year}</strong>?
+        </p>
+        <ul className="mb-2 space-y-1 rounded-lg bg-gray-50 p-2">
+          {balanceChanges.map((change) => (
+            <li key={change.key} className="flex justify-between gap-3">
+              <span>{change.label}</span>
+              <span className={`font-medium ${change.to < change.from ? 'text-red-700' : 'text-gray-900'}`}>
+                {change.from} → {change.to}
+              </span>
+            </li>
+          ))}
+        </ul>
+        {hasZeroDrop && (
+          <p className="rounded-lg bg-red-50 p-2 text-xs text-red-700">
+            Warning: a balance is being set to 0. The employee will not be able to take this leave with pay until days are added again.
+          </p>
+        )}
+      </ConfirmModal>
 
       {/* Password Display Modal (only shows after creating a new employee) */}
       {showPasswordModal && (
