@@ -233,7 +233,7 @@ const getBalanceResetPreview = async (req, res) => {
        FROM users u
        JOIN employee_profiles ep ON ep.user_id = u.id
        LEFT JOIN leave_balances lb ON lb.user_id = u.id
-       WHERE u.is_active = true
+       WHERE u.role = 'employee' AND u.is_active = true
        GROUP BY u.id, ep.first_name, ep.last_name, ep.department
        ORDER BY ep.last_name, ep.first_name`
     );
@@ -279,7 +279,7 @@ const resetLeaveBalances = async (req, res) => {
        SELECT u.id, $1, 0, 0, 0, 0
        FROM users u
        JOIN employee_profiles ep ON ep.user_id = u.id
-       WHERE u.is_active = true
+       WHERE u.role = 'employee' AND u.is_active = true
        ON CONFLICT (user_id, year) DO NOTHING
        RETURNING user_id`,
       [year]
@@ -306,7 +306,7 @@ const resetLeaveBalances = async (req, res) => {
     const activeCount = await client.query(
       `SELECT COUNT(*)::int AS count
        FROM users u JOIN employee_profiles ep ON ep.user_id = u.id
-       WHERE u.is_active = true`
+       WHERE u.role = 'employee' AND u.is_active = true`
     );
 
     await client.query('COMMIT');
