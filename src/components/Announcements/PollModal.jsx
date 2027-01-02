@@ -62,7 +62,7 @@ const PollModal = ({ isOpen, onClose, onSave }) => {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
       <div className="bg-white rounded-2xl shadow-xl max-w-md w-full max-h-[90vh] overflow-y-auto">
-        <div className="bg-gradient-to-r from-purple-600 to-purple-700 p-4 sticky top-0">
+        <div className="bg-gradient-to-r from-brand-600 to-brand-700 p-4 sticky top-0">
           <div className="flex items-center justify-between">
             <h3 className="text-white font-semibold">Create Poll</h3>
             <button onClick={onClose} className="text-white/80 hover:text-white">
@@ -82,7 +82,7 @@ const PollModal = ({ isOpen, onClose, onSave }) => {
               value={question}
               onChange={(e) => setQuestion(e.target.value)}
               placeholder="e.g., What feature would you like to see next?"
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 text-sm"
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-600 text-sm"
               maxLength="200"
             />
           </div>
@@ -99,7 +99,7 @@ const PollModal = ({ isOpen, onClose, onSave }) => {
                     value={option}
                     onChange={(e) => handleOptionChange(index, e.target.value)}
                     placeholder={`Option ${index + 1}`}
-                    className="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 text-sm"
+                    className="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-600 text-sm"
                     maxLength="100"
                   />
                   {options.length > 2 && (
@@ -116,7 +116,7 @@ const PollModal = ({ isOpen, onClose, onSave }) => {
             {options.length < 10 && (
               <button
                 onClick={handleAddOption}
-                className="mt-2 inline-flex items-center gap-1 text-sm text-purple-600 hover:text-purple-700"
+                className="mt-2 inline-flex items-center gap-1 text-sm text-brand-600 hover:text-brand-700"
               >
                 <PlusIcon className="h-4 w-4" />
                 Add Option
@@ -132,7 +132,7 @@ const PollModal = ({ isOpen, onClose, onSave }) => {
               type="datetime-local"
               value={expiresAt}
               onChange={(e) => setExpiresAt(e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 text-sm"
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-600 text-sm"
             />
             <p className="text-xs text-gray-400 mt-1">
               Leave empty for no expiration
@@ -150,7 +150,7 @@ const PollModal = ({ isOpen, onClose, onSave }) => {
           <button
             onClick={handleSubmit}
             disabled={saving || !question.trim() || options.filter(o => o.trim()).length < 2}
-            className="flex-1 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition disabled:opacity-50 text-sm"
+            className="flex-1 px-4 py-2 bg-brand-600 text-white rounded-lg hover:bg-brand-700 transition disabled:opacity-50 text-sm"
           >
             {saving ? 'Creating...' : 'Create Poll'}
           </button>

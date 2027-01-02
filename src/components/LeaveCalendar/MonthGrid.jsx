@@ -27,7 +27,7 @@ const MonthGrid = ({ days, visibleFrom, visibleTo, entries, today, highlight, ho
             type="button"
             onClick={() => onSelectDay(day)}
             aria-label={`${day}, ${list.length} off${holiday ? `, holiday: ${holiday.name}` : ''}`}
-            className={`flex min-h-[6.5rem] flex-col items-stretch gap-1 border-b border-r border-gray-100 p-1.5 text-left transition hover:bg-[#fbf3fc] focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 ${
+            className={`flex min-h-[6.5rem] flex-col items-stretch gap-1 border-b border-r border-gray-100 p-1.5 text-left transition hover:bg-brand-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 ${
               !inView ? 'bg-gray-50 opacity-60' : holiday ? 'bg-rose-50' : 'bg-white'
             } ${marked ? 'ring-2 ring-inset ring-amber-400' : ''}`}
           >

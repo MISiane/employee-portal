@@ -38,7 +38,7 @@ const PayslipViewModal = ({ isOpen, onClose, payslip }) => {
           <div className="flex space-x-2">
             <button
               onClick={handleDownload}
-              className="p-2 text-gray-600 hover:text-brand-600 hover:bg-purple-50 rounded-lg transition-colors"
+              className="p-2 text-gray-600 hover:text-brand-600 hover:bg-brand-50 rounded-lg transition-colors"
               title="Download PDF"
             >
               <DocumentArrowDownIcon className="h-5 w-5" />
@@ -76,7 +76,7 @@ const PayslipViewModal = ({ isOpen, onClose, payslip }) => {
           </div>
 
           {/* Salary Rates */}
-          <div className="bg-purple-50 rounded-xl p-4 mb-6">
+          <div className="bg-brand-50 rounded-xl p-4 mb-6">
             <h3 className="font-semibold text-gray-800 mb-3">Salary Rates</h3>
             <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
               <div>
@@ -245,7 +245,7 @@ const PayslipViewModal = ({ isOpen, onClose, payslip }) => {
               </div>
             </div>
 
-            <div className="bg-gradient-to-r from-purple-50 to-purple-100 rounded-xl p-4">
+            <div className="bg-gradient-to-r from-brand-50 to-brand-100 rounded-xl p-4">
               <div className="flex justify-between items-center">
                 <div>
                   <p className="text-sm text-brand-600 font-medium">NET SALARY</p>

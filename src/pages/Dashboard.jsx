@@ -395,7 +395,7 @@ const Dashboard = () => {
               value={stats ? stats.newThisMonth : '—'}
               hint={!stats ? "Couldn't load" : stats.newThisMonth === 1 ? 'new hire' : 'new hires'}
               icon={UserPlusIcon}
-              tone="bg-gradient-to-r from-purple-500 to-purple-600"
+              tone="bg-gradient-to-r from-brand-600 to-brand-600"
               onClick={() => navigate('/employees')}
             />
           </div>

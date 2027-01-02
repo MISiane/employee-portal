@@ -342,7 +342,7 @@ const Employees = () => {
         Active
       </span>
     ) : (
-      <span className="px-3 py-1 rounded-full text-xs font-semibold bg-gray-100 text-gray-500">
+      <span className="px-3 py-1 rounded-full text-xs font-semibold bg-gray-100 text-gray-700">
         Inactive
       </span>
     );
@@ -371,7 +371,7 @@ const Employees = () => {
     return (
       <div className="flex items-center justify-center h-96">
         <div className="text-center">
-          <UserCircleIcon className="h-16 w-16 text-purple-300 mx-auto mb-4" />
+          <UserCircleIcon className="h-16 w-16 text-brand-200 mx-auto mb-4" />
           <h2 className="text-xl font-semibold text-gray-800 mb-2">Access Denied</h2>
           <p className="text-gray-600">You don't have permission to view this page.</p>
         </div>
@@ -552,7 +552,7 @@ const Employees = () => {
                       }
                     }}
                   >
-                    <div className="h-10 w-10 rounded-full bg-brand-100 text-brand-700 flex items-center justify-center font-semibold shadow ring-2 ring-purple-200">
+                    <div className="h-10 w-10 rounded-full bg-brand-100 text-brand-700 flex items-center justify-center font-semibold shadow ring-2 ring-brand-200">
                       {emp.first_name?.[0]}{emp.last_name?.[0]}
                     </div>
                     <div>
@@ -610,36 +610,36 @@ const Employees = () => {
             <thead className="bg-brand-50">
               <tr>
                 <th 
-                  className="px-4 lg:px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wide cursor-pointer hover:bg-brand-100 transition whitespace-nowrap"
+                  className="px-4 lg:px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wide cursor-pointer hover:bg-brand-100 transition whitespace-nowrap"
                   onClick={() => handleSort('first_name')}
                 >
                   Employee {getSortIcon('first_name')}
                 </th>
                 <th 
-                  className="px-4 lg:px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wide cursor-pointer hover:bg-brand-100 transition whitespace-nowrap"
+                  className="px-4 lg:px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wide cursor-pointer hover:bg-brand-100 transition whitespace-nowrap"
                   onClick={() => handleSort('employee_code')}
                 >
                   Code {getSortIcon('employee_code')}
                 </th>
                 <th 
-                  className="px-4 lg:px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wide cursor-pointer hover:bg-brand-100 transition whitespace-nowrap"
+                  className="px-4 lg:px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wide cursor-pointer hover:bg-brand-100 transition whitespace-nowrap"
                   onClick={() => handleSort('department')}
                 >
                   Department {getSortIcon('department')}
                 </th>
                 <th 
-                  className="px-4 lg:px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wide cursor-pointer hover:bg-brand-100 transition whitespace-nowrap"
+                  className="px-4 lg:px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wide cursor-pointer hover:bg-brand-100 transition whitespace-nowrap"
                   onClick={() => handleSort('position')}
                 >
                   Position {getSortIcon('position')}
                 </th>
                 <th 
-                  className="px-4 lg:px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wide cursor-pointer hover:bg-brand-100 transition whitespace-nowrap"
+                  className="px-4 lg:px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wide cursor-pointer hover:bg-brand-100 transition whitespace-nowrap"
                   onClick={() => handleSort('is_active')}
                 >
                   Status {getSortIcon('is_active')}
                 </th>
-                <th className="px-4 lg:px-6 py-3 text-right text-xs font-semibold text-gray-500 uppercase tracking-wide whitespace-nowrap">
+                <th className="px-4 lg:px-6 py-3 text-right text-xs font-semibold text-gray-600 uppercase tracking-wide whitespace-nowrap">
                   Actions
                 </th>
               </tr>
@@ -682,7 +682,7 @@ const Employees = () => {
                   >
                     <td className="px-4 lg:px-6 py-4 whitespace-nowrap">
                       <div className="flex items-center">
-                        <div className="h-9 w-9 lg:h-10 lg:w-10 rounded-full bg-brand-100 text-brand-700 flex items-center justify-center font-semibold shadow ring-2 ring-purple-200">
+                        <div className="h-9 w-9 lg:h-10 lg:w-10 rounded-full bg-brand-100 text-brand-700 flex items-center justify-center font-semibold shadow ring-2 ring-brand-200">
                           {emp.first_name?.[0]}{emp.last_name?.[0]}
                         </div>
                         <div className="ml-3">

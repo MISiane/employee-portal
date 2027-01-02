@@ -279,7 +279,7 @@ const CreatePayslipModal = ({ isOpen, onClose, onSuccess, employees }) => {
       onClick={() => setActiveTab(id)}
       className={`px-4 py-2 text-sm font-medium rounded-lg transition-colors ${
         activeTab === id
-          ? 'bg-purple-100 text-brand-700'
+          ? 'bg-brand-100 text-brand-700'
           : 'text-gray-600 hover:bg-gray-100'
       }`}
     >
@@ -333,7 +333,7 @@ const CreatePayslipModal = ({ isOpen, onClose, onSuccess, employees }) => {
                 onClick={() => handlePeriodChange('first')}
                 className={`p-3 border rounded-lg text-center transition-all ${
                   selectedPeriod === 'first' 
-                    ? 'border-brand-600 bg-purple-50 text-brand-700' 
+                    ? 'border-brand-600 bg-brand-50 text-brand-700' 
                     : 'border-gray-300 hover:border-gray-400'
                 }`}
               >
@@ -347,7 +347,7 @@ const CreatePayslipModal = ({ isOpen, onClose, onSuccess, employees }) => {
                 onClick={() => handlePeriodChange('second')}
                 className={`p-3 border rounded-lg text-center transition-all ${
                   selectedPeriod === 'second' 
-                    ? 'border-brand-600 bg-purple-50 text-brand-700' 
+                    ? 'border-brand-600 bg-brand-50 text-brand-700' 
                     : 'border-gray-300 hover:border-gray-400'
                 }`}
               >
@@ -384,7 +384,7 @@ const CreatePayslipModal = ({ isOpen, onClose, onSuccess, employees }) => {
           {/* Basic Info Tab */}
           {activeTab === 'basic' && (
             <div className="space-y-4">
-              <div className="bg-purple-50 rounded-lg p-4 mb-4">
+              <div className="bg-brand-50 rounded-lg p-4 mb-4">
                 <h3 className="font-semibold text-gray-800 mb-2">Salary Rates</h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
@@ -794,7 +794,7 @@ const CreatePayslipModal = ({ isOpen, onClose, onSuccess, employees }) => {
                   </div>
                   <div className="bg-white rounded-lg p-3">
                     <p className="text-sm text-gray-600">Net Salary (with Allowance)</p>
-                    <p className="text-xl font-bold text-purple-600">{formatCurrency(calculateNetSalary())}</p>
+                    <p className="text-xl font-bold text-brand-600">{formatCurrency(calculateNetSalary())}</p>
                   </div>
                 </div>
               </div>

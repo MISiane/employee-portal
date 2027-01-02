@@ -30,7 +30,7 @@ const PayslipCard = ({ payslip, onView }) => {
       <div className="p-5">
         <div className="flex items-start justify-between mb-3">
           <div className="flex items-center space-x-3">
-            <div className="p-2 bg-purple-100 rounded-lg">
+            <div className="p-2 bg-brand-100 rounded-lg">
               <DocumentTextIcon className="h-6 w-6 text-brand-600" />
             </div>
             <div>

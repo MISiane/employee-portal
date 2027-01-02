@@ -1,4 +1,4 @@
-import { Button, PageHeader } from "../components/ui";
+import { Button, PageHeader, Pagination } from "../components/ui";
 import { useState, useEffect } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import {
@@ -420,22 +420,22 @@ const CutoffDetailView = ({ startDate, endDate, onBack, employees }) => {
           <table className="min-w-full divide-y divide-gray-200">
             <thead className="bg-gray-50">
               <tr>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">
+                <th className="px-4 py-3 text-left text-xs font-medium text-gray-600 uppercase">
                   Employee
                 </th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">
+                <th className="px-4 py-3 text-left text-xs font-medium text-gray-600 uppercase">
                   Pay Date
                 </th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">
+                <th className="px-4 py-3 text-left text-xs font-medium text-gray-600 uppercase">
                   Gross
                 </th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">
+                <th className="px-4 py-3 text-left text-xs font-medium text-gray-600 uppercase">
                   Net
                 </th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">
+                <th className="px-4 py-3 text-left text-xs font-medium text-gray-600 uppercase">
                   Status
                 </th>
-                <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">
+                <th className="px-4 py-3 text-right text-xs font-medium text-gray-600 uppercase">
                   Actions
                 </th>
               </tr>
@@ -535,29 +535,7 @@ const CutoffDetailView = ({ startDate, endDate, onBack, employees }) => {
         </div>
 
         {/* Pagination */}
-        {pagination.totalPages > 1 && (
-          <div className="px-4 py-3 border-t border-gray-200 flex justify-between items-center">
-            <button
-              onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-              disabled={currentPage === 1}
-              className="px-3 py-1 border rounded-md disabled:opacity-50"
-            >
-              Previous
-            </button>
-            <span className="text-sm">
-              Page {currentPage} of {pagination.totalPages}
-            </span>
-            <button
-              onClick={() =>
-                setCurrentPage((p) => Math.min(pagination.totalPages, p + 1))
-              }
-              disabled={currentPage === pagination.totalPages}
-              className="px-3 py-1 border rounded-md disabled:opacity-50"
-            >
-              Next
-            </button>
-          </div>
-        )}
+        <Pagination page={currentPage} totalPages={pagination.totalPages} onChange={setCurrentPage} />
       </div>
 
       {/* Modals */}
@@ -1177,30 +1155,8 @@ const getDeleteCount = (period, filter) => {
       )}
 
       {/* Pagination for main page */}
-      {pagination.totalPages > 1 && !loading && (
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 bg-white rounded-xl shadow-sm p-4">
-          <div className="text-sm text-gray-700">
-            Page {currentPage} of {pagination.totalPages}
-          </div>
-          <div className="flex space-x-2">
-            <button
-              onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-              disabled={currentPage === 1}
-              className="px-3 py-1 border rounded-md disabled:opacity-50"
-            >
-              Previous
-            </button>
-            <button
-              onClick={() =>
-                setCurrentPage((p) => Math.min(pagination.totalPages, p + 1))
-              }
-              disabled={currentPage === pagination.totalPages}
-              className="px-3 py-1 border rounded-md disabled:opacity-50"
-            >
-              Next
-            </button>
-          </div>
-        </div>
+      {!loading && (
+        <Pagination page={currentPage} totalPages={pagination.totalPages} onChange={setCurrentPage} className="rounded-2xl border border-brand-200 bg-white" />
       )}
 
       {/* Modals */}

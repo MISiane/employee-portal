@@ -8,13 +8,13 @@ import Modal from "./Modal";
 const VARIANT_CONFIG = {
   primary: {
     icon: InformationCircleIcon,
-    iconBg: "bg-purple-50",
+    iconBg: "bg-brand-50",
     iconColor: "text-brand-600",
     confirmBtn: "bg-brand-600 hover:bg-brand-700 focus-visible:ring-brand-600",
   },
   info: {
     icon: InformationCircleIcon,
-    iconBg: "bg-purple-50",
+    iconBg: "bg-brand-50",
     iconColor: "text-brand-600",
     confirmBtn: "bg-brand-600 hover:bg-brand-700 focus-visible:ring-brand-600",
   },

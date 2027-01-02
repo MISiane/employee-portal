@@ -548,7 +548,7 @@ const EmployeeDirectory = () => {
           <div className="mt-3 space-y-3">
             {upcomingBirthdays.length > 0 && (
               <div className="flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-gray-500">
+                <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-gray-600">
                   <CakeIcon className="h-4 w-4 text-pink-500" />
                   Birthdays
                 </span>
@@ -575,7 +575,7 @@ const EmployeeDirectory = () => {
 
             {upcomingAnniversaries.length > 0 && (
               <div className="flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-gray-500">
+                <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-gray-600">
                   <SparklesIcon className="h-4 w-4 text-brand-600" />
                   Anniversaries
                 </span>
@@ -914,7 +914,7 @@ const EmployeeDirectory = () => {
 
             {selectedEmployee.about_me && (
               <div className="rounded-xl bg-gray-50 p-4">
-                <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-gray-500">
+                <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-gray-600">
                   About me
                 </p>
                 <p className="whitespace-pre-wrap break-words text-sm leading-relaxed text-gray-700">

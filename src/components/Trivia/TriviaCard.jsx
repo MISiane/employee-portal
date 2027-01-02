@@ -86,7 +86,7 @@ const TriviaCard = ({ bare = false, onAnswered, onOpenLeaderboard }) => {
     return (
       <div className={shell}>
         {header}
-        <div className="rounded-xl bg-purple-50 p-5 text-center">
+        <div className="rounded-xl bg-brand-50 p-5 text-center">
           <p className="text-3xl">🎉</p>
           <p className="mt-2 text-lg font-bold text-brand-600">Coming soon!</p>
           <p className="mt-1 text-sm text-gray-700">
@@ -123,8 +123,8 @@ const TriviaCard = ({ bare = false, onAnswered, onOpenLeaderboard }) => {
           const isCorrect = answered && i === question.correct_index;
           const isWrongPick = answered && i === mine?.answer_index && i !== question.correct_index;
           const isSelected = !answered && selected === i;
-          let tone = 'border-gray-300 bg-white text-gray-800 hover:border-brand-600 hover:bg-purple-50';
-          if (isSelected) tone = 'border-brand-600 bg-purple-50 text-gray-900 ring-2 ring-brand-600/30';
+          let tone = 'border-gray-300 bg-white text-gray-800 hover:border-brand-600 hover:bg-brand-50';
+          if (isSelected) tone = 'border-brand-600 bg-brand-50 text-gray-900 ring-2 ring-brand-600/30';
           if (isCorrect) tone = 'border-green-400 bg-green-50 text-green-900';
           if (isWrongPick) tone = 'border-red-400 bg-red-50 text-red-900';
           if (answered && !isCorrect && !isWrongPick) tone = 'border-gray-200 bg-white text-gray-500';

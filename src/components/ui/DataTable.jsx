@@ -30,7 +30,7 @@ const DataTable = ({ columns, rows, rowKey = (r) => r.id, loading = false, empty
                     key={c.key}
                     scope="col"
                     className={cn(
-                      'whitespace-nowrap border-b border-brand-200 px-4 py-3 text-xs font-semibold uppercase tracking-wide text-gray-500',
+                      'whitespace-nowrap border-b border-brand-200 px-4 py-3 text-xs font-semibold uppercase tracking-wide text-gray-600',
                       ALIGN[c.align || 'left'],
                       c.headerClassName
                     )}

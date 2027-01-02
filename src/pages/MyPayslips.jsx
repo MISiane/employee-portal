@@ -1,4 +1,4 @@
-import { Button, PageHeader } from "../components/ui";
+import { Button, PageHeader, Pagination } from "../components/ui";
 import { useState, useEffect } from 'react';
 import { 
   CalendarIcon, 
@@ -340,32 +340,7 @@ const MyPayslips = () => {
           </div>
 
           {/* Pagination - Responsive */}
-          {pagination.totalPages > 1 && (
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4">
-              <button
-                onClick={() => setPagination(prev => ({ ...prev, page: prev.page - 1 }))}
-                disabled={pagination.page === 1}
-                className="px-3 py-1.5 border border-gray-300 rounded-md disabled:opacity-50 disabled:cursor-not-allowed hover:bg-gray-50 text-sm"
-              >
-                Previous
-              </button>
-              <div className="flex items-center gap-2">
-                <span className="text-sm text-gray-600 hidden sm:inline">
-                  Page
-                </span>
-                <span className="px-3 py-1 text-sm font-medium text-gray-800">
-                  {pagination.page} of {pagination.totalPages}
-                </span>
-              </div>
-              <button
-                onClick={() => setPagination(prev => ({ ...prev, page: prev.page + 1 }))}
-                disabled={pagination.page === pagination.totalPages}
-                className="px-3 py-1.5 border border-gray-300 rounded-md disabled:opacity-50 disabled:cursor-not-allowed hover:bg-gray-50 text-sm"
-              >
-                Next
-              </button>
-            </div>
-          )}
+          <Pagination page={pagination.page} totalPages={pagination.totalPages} onChange={(page) => setPagination((prev) => ({ ...prev, page }))} className="rounded-2xl border border-brand-200 bg-white" />
         </>
       )}
 

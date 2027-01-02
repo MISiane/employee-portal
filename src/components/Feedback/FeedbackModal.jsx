@@ -13,7 +13,7 @@ const FeedbackModal = ({ isOpen, onClose }) => {
     { id: 'bug', label: 'Bug Report', icon: BugAntIcon, color: 'text-red-600', bg: 'bg-red-50' },
     { id: 'suggestion', label: 'Suggestion', icon: LightBulbIcon, color: 'text-yellow-600', bg: 'bg-yellow-50' },
     { id: 'issue', label: 'System Issue', icon: ExclamationTriangleIcon, color: 'text-orange-600', bg: 'bg-orange-50' },
-    { id: 'question', label: 'Question', icon: QuestionMarkCircleIcon, color: 'text-brand-600', bg: 'bg-purple-50' },
+    { id: 'question', label: 'Question', icon: QuestionMarkCircleIcon, color: 'text-brand-600', bg: 'bg-brand-50' },
   ];
 
   const handleSubmit = async (e) => {
@@ -79,7 +79,7 @@ const FeedbackModal = ({ isOpen, onClose }) => {
                     onClick={() => setFeedbackType(type.id)}
                     className={`flex items-center justify-center space-x-2 p-3 rounded-lg border transition ${
                       feedbackType === type.id
-                        ? `${type.bg} border-purple-300 ring-2 ring-purple-200`
+                        ? `${type.bg} border-brand-200 ring-2 ring-brand-200`
                         : 'bg-white border-gray-200 hover:bg-gray-50'
                     }`}
                   >
@@ -103,7 +103,7 @@ const FeedbackModal = ({ isOpen, onClose }) => {
                 onChange={(e) => setTitle(e.target.value)}
                 required
                 placeholder="Brief summary of your feedback"
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-600"
               />
             </div>
 
@@ -118,7 +118,7 @@ const FeedbackModal = ({ isOpen, onClose }) => {
                 required
                 rows="5"
                 placeholder="Please provide detailed information..."
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-600"
               />
             </div>
 
@@ -140,7 +140,7 @@ const FeedbackModal = ({ isOpen, onClose }) => {
               <button
                 type="submit"
                 disabled={loading}
-                className="flex-1 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 disabled:opacity-50"
+                className="flex-1 px-4 py-2 bg-brand-600 text-white rounded-lg hover:bg-brand-700 disabled:opacity-50"
               >
                 {loading ? 'Submitting...' : 'Submit Feedback'}
               </button>

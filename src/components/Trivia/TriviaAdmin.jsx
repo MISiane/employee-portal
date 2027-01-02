@@ -41,7 +41,7 @@ const StatusPill = ({ q, today }) => {
   else if (q.status === 'retired') { label = 'Retired'; tone = 'bg-red-100 text-red-800'; }
   else if (q.scheduled_date === today) { label = 'Today'; tone = 'bg-green-100 text-green-800'; }
   else if (q.scheduled_date && q.scheduled_date > today) { label = 'Scheduled'; tone = 'bg-blue-100 text-blue-800'; }
-  else if (q.scheduled_date) { label = 'Asked'; tone = 'bg-purple-100 text-purple-800'; }
+  else if (q.scheduled_date) { label = 'Asked'; tone = 'bg-brand-100 text-brand-900'; }
   return <span className={`whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-medium ${tone}`}>{label}</span>;
 };
 
@@ -114,7 +114,7 @@ const QuestionForm = ({ initial, onSaved, onClose }) => {
     }
   };
 
-  const input = 'w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500';
+  const input = 'w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-600';
 
   return (
     <form onSubmit={save} className="space-y-4">
@@ -212,14 +212,14 @@ const ImportForm = ({ onDone, onClose }) => {
 
   return (
     <div className="space-y-4">
-      <div className="rounded-lg bg-purple-50 p-3 text-sm text-gray-700">
+      <div className="rounded-lg bg-brand-50 p-3 text-sm text-gray-700">
         <p className="font-medium">How to import</p>
         <p className="mt-1">Copy the rows from your spreadsheet (no need to include the header) and paste them below, or choose a CSV file. Columns in this order:</p>
         <p className="mt-1 font-mono text-xs break-words">Question | A | B | C | D | Correct answer | Explanation | Handbook section</p>
         <p className="mt-1 text-xs text-gray-600">Correct answer can be a letter (A–D), a number (1–4) or the exact text of the option. Leave C and D empty for two-option questions. Imported questions are added as approved but not scheduled.</p>
       </div>
       <input type="file" accept=".csv,.tsv,.txt,text/csv,text/plain" onChange={(e) => readFile(e.target.files?.[0])} className="block text-sm" />
-      <textarea className="h-44 w-full rounded-lg border border-gray-300 p-3 font-mono text-xs focus:outline-none focus:ring-2 focus:ring-purple-500" placeholder="Paste rows here…" value={text} onChange={(e) => setText(e.target.value)} />
+      <textarea className="h-44 w-full rounded-lg border border-gray-300 p-3 font-mono text-xs focus:outline-none focus:ring-2 focus:ring-brand-600" placeholder="Paste rows here…" value={text} onChange={(e) => setText(e.target.value)} />
       {text.trim() && (
         <div className="text-sm">
           <p><strong>{good.length}</strong> ready to import{bad.length > 0 && <>, <strong className="text-red-600">{bad.length}</strong> need fixing</>}</p>
@@ -334,7 +334,7 @@ const TriviaAdmin = () => {
           </div>
           <div className="flex flex-wrap gap-2">
             <button type="button" onClick={() => setEditing('new')} className="rounded-lg bg-brand-600 px-3 py-2 text-sm font-medium text-white hover:bg-brand-700">Add question</button>
-            <button type="button" onClick={() => setImporting(true)} className="rounded-lg border border-brand-600 px-3 py-2 text-sm font-medium text-brand-600 hover:bg-purple-50">Import</button>
+            <button type="button" onClick={() => setImporting(true)} className="rounded-lg border border-brand-600 px-3 py-2 text-sm font-medium text-brand-600 hover:bg-brand-50">Import</button>
             <button type="button" onClick={() => setScheduling(true)} disabled={summary.unscheduled === 0} className="rounded-lg border border-gray-300 px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50">Schedule…</button>
           </div>
         </div>

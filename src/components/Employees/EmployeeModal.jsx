@@ -360,28 +360,28 @@ useEffect(() => {
               <button
                 type="button"
                 onClick={() => setActiveTab('personal')}
-                className={`px-4 py-2 text-sm font-medium rounded-lg ${activeTab === 'personal' ? 'bg-purple-100 text-brand-700' : 'text-gray-600 hover:bg-gray-100'}`}
+                className={`px-4 py-2 text-sm font-medium rounded-lg ${activeTab === 'personal' ? 'bg-brand-100 text-brand-700' : 'text-gray-600 hover:bg-gray-100'}`}
               >
                 Personal Info
               </button>
               <button
                 type="button"
                 onClick={() => setActiveTab('employment')}
-                className={`px-4 py-2 text-sm font-medium rounded-lg ${activeTab === 'employment' ? 'bg-purple-100 text-brand-700' : 'text-gray-600 hover:bg-gray-100'}`}
+                className={`px-4 py-2 text-sm font-medium rounded-lg ${activeTab === 'employment' ? 'bg-brand-100 text-brand-700' : 'text-gray-600 hover:bg-gray-100'}`}
               >
                 Employment
               </button>
               <button
                 type="button"
                 onClick={() => setActiveTab('address')}
-                className={`px-4 py-2 text-sm font-medium rounded-lg ${activeTab === 'address' ? 'bg-purple-100 text-brand-700' : 'text-gray-600 hover:bg-gray-100'}`}
+                className={`px-4 py-2 text-sm font-medium rounded-lg ${activeTab === 'address' ? 'bg-brand-100 text-brand-700' : 'text-gray-600 hover:bg-gray-100'}`}
               >
                 Address
               </button>
               <button
                 type="button"
                 onClick={() => setActiveTab('ids')}
-                className={`px-4 py-2 text-sm font-medium rounded-lg ${activeTab === 'ids' ? 'bg-purple-100 text-brand-700' : 'text-gray-600 hover:bg-gray-100'}`}
+                className={`px-4 py-2 text-sm font-medium rounded-lg ${activeTab === 'ids' ? 'bg-brand-100 text-brand-700' : 'text-gray-600 hover:bg-gray-100'}`}
               >
                 IDs & Contact
               </button>
@@ -389,7 +389,7 @@ useEffect(() => {
                 <button
                   type="button"
                   onClick={() => setActiveTab('leave')}
-                  className={`px-4 py-2 text-sm font-medium rounded-lg ${activeTab === 'leave' ? 'bg-purple-100 text-brand-700' : 'text-gray-600 hover:bg-gray-100'}`}
+                  className={`px-4 py-2 text-sm font-medium rounded-lg ${activeTab === 'leave' ? 'bg-brand-100 text-brand-700' : 'text-gray-600 hover:bg-gray-100'}`}
                 >
                   Leave Balances
                 </button>
@@ -539,7 +539,7 @@ useEffect(() => {
             {/* Leave Balances Tab */}
             {activeTab === 'leave' && mode !== 'add' && (
               <div className="space-y-4">
-                <div className="bg-purple-50 rounded-lg p-4">
+                <div className="bg-brand-50 rounded-lg p-4">
                   <p className="text-sm text-brand-700"><strong>Leave Balances for {leaveBalances.year ?? '…'}</strong></p>
                   <p className="text-xs text-brand-600 mt-1">These balances are automatically deducted when leave requests are approved.</p>
                 </div>
