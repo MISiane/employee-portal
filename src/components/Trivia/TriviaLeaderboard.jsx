@@ -1,16 +1,8 @@
 import { useEffect, useState } from 'react';
 import { getTriviaLeaderboard } from '../../api/trivia';
+import EmployeeAvatar from '../Common/EmployeeAvatar';
 
 const medal = (rank) => (rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : null);
-
-const initials = (name) =>
-  (name || '?')
-    .split(' ')
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((p) => p[0])
-    .join('')
-    .toUpperCase();
 
 const Row = ({ row, isMe }) => (
   <li
@@ -20,13 +12,10 @@ const Row = ({ row, isMe }) => (
       {medal(row.rank) || row.rank}
       {row.tied && <span className="block text-[9px] font-medium leading-none text-gray-400">tied</span>}
     </span>
-    {row.avatar_url ? (
-      <img src={row.avatar_url} alt="" className="h-9 w-9 flex-shrink-0 rounded-full object-cover" />
-    ) : (
-      <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full bg-purple-100 text-xs font-semibold text-purple-700">
-        {initials(row.name)}
-      </span>
-    )}
+    <EmployeeAvatar
+      person={{ id: row.user_id, name: row.name, avatar_url: row.avatar_url }}
+      className="h-9 w-9 flex-shrink-0"
+    />
     <div className="min-w-0 flex-1">
       <p className="truncate text-sm font-medium text-gray-900">
         {row.name}

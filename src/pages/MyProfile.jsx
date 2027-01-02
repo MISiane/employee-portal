@@ -28,6 +28,7 @@ import { uploadAvatar, deleteAvatar } from "../api/auth";
 import ChangePasswordModal from "../components/Profile/ChangePasswordModal";
 import Modal from "../components/Common/Modal";
 import ConfirmModal from "../components/Common/ConfirmModal";
+import EmployeeAvatar from "../components/Common/EmployeeAvatar";
 
 const themes = [
   {
@@ -536,16 +537,8 @@ const MyProfile = () => {
       <div className={`rounded-2xl bg-gradient-to-r ${theme.primary} p-5 text-white sm:p-6`}>
         <div className="flex flex-col gap-5 md:flex-row md:items-center">
           <div className="relative mx-auto shrink-0 md:mx-0">
-            <div className="h-24 w-24 overflow-hidden rounded-full border-2 border-white/50 bg-white/20 sm:h-28 sm:w-28">
-              {profile.avatar_url ? (
-                <img src={profile.avatar_url} alt="Profile" className="h-full w-full object-cover" />
-              ) : (
-                <div
-                  className={`flex h-full w-full items-center justify-center bg-gradient-to-r ${theme.primary}`}
-                >
-                  <span className="text-3xl font-bold text-white">{initials}</span>
-                </div>
-              )}
+            <div className="h-24 w-24 overflow-hidden rounded-full border-2 border-white/50 sm:h-28 sm:w-28">
+              <EmployeeAvatar person={profile} className="h-full w-full" alt="Profile" />
             </div>
             <button
               type="button"
@@ -1082,18 +1075,9 @@ const MyProfile = () => {
                     <div className="mx-auto flex h-24 w-24 items-center justify-center rounded-full bg-gray-100">
                       <div className="h-7 w-7 animate-spin rounded-full border-2 border-brand-200 border-b-brand-600" />
                     </div>
-                  ) : profile.avatar_url ? (
-                    <img
-                      loading="lazy"
-                      src={profile.avatar_url}
-                      alt="Profile"
-                      className="mx-auto h-24 w-24 rounded-full object-cover shadow-md"
-                    />
                   ) : (
-                    <div
-                      className={`mx-auto flex h-24 w-24 items-center justify-center rounded-full bg-gradient-to-r ${theme.primary} shadow-md`}
-                    >
-                      <span className="text-3xl font-bold text-white">{initials}</span>
+                    <div className="mx-auto h-24 w-24 shadow-md">
+                      <EmployeeAvatar person={profile} className="h-24 w-24" alt="Profile" />
                     </div>
                   )}
                   <p className="mt-3 text-sm text-gray-600">Upload a profile picture</p>
@@ -1145,7 +1129,7 @@ const MyProfile = () => {
                     <span className="text-2xl font-bold text-white">{initials}</span>
                   </div>
                   <p className="text-sm text-gray-600">
-                    Choose a color scheme. It applies to your profile header, initials avatar, and buttons.
+                    Choose a color scheme. It applies to your profile header and buttons.
                   </p>
                 </div>
 
@@ -1193,7 +1177,7 @@ const MyProfile = () => {
         }}
         onConfirm={handleRemoveAvatar}
         title="Remove profile picture?"
-        message="Your initials avatar will be shown instead until you upload a new picture."
+        message="Your default avatar will be shown instead until you upload a new picture."
         confirmText="Remove picture"
         variant="danger"
         loading={removingAvatar}
