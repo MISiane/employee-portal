@@ -155,8 +155,6 @@ const EmployeeProfile = () => {
     ? [
         ['Vacation leave', balances.vacation_leave],
         ['Sick leave', balances.sick_leave],
-        ['Emergency leave', balances.emergency_leave],
-        ['Special leave', balances.special_leave],
       ]
     : [];
 

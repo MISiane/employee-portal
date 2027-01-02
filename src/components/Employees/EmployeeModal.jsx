@@ -8,8 +8,6 @@ import ConfirmModal from '../Common/ConfirmModal';
 const BALANCE_FIELDS = [
   { key: 'vacation_leave', label: 'Vacation Leave' },
   { key: 'sick_leave', label: 'Sick Leave' },
-  { key: 'emergency_leave', label: 'Emergency Leave' },
-  { key: 'special_leave', label: 'Special Leave' },
 ];
 
 const SOURCE_LABELS = {
@@ -22,8 +20,6 @@ const SOURCE_LABELS = {
 const normalizeBalances = (data) => ({
   vacation_leave: Number(data?.vacation_leave) || 0,
   sick_leave: Number(data?.sick_leave) || 0,
-  emergency_leave: Number(data?.emergency_leave) || 0,
-  special_leave: Number(data?.special_leave) || 0,
   year: data?.year ?? null,
 });
 
@@ -70,8 +66,6 @@ const EmployeeModal = ({ isOpen, onClose, employee, mode, departments }) => {
   const [leaveBalances, setLeaveBalances] = useState({
     vacation_leave: 0,
     sick_leave: 0,
-    emergency_leave: 0,
-    special_leave: 0,
     year: null
   });
   const [savedBalances, setSavedBalances] = useState(null);
@@ -170,7 +164,7 @@ useEffect(() => {
       probationary_end_date: '',
       role: 'employee'
     });
-    setLeaveBalances({ vacation_leave: 0, sick_leave: 0, emergency_leave: 0, special_leave: 0, year: null });
+    setLeaveBalances({ vacation_leave: 0, sick_leave: 0, year: null });
     setSavedBalances(null);
     setPreviousBalance(null);
     setBalanceHistory([]);
@@ -243,8 +237,6 @@ useEffect(() => {
       const response = await api.put(`/leave/balances/${employee.id}`, {
         vacation_leave: leaveBalances.vacation_leave,
         sick_leave: leaveBalances.sick_leave,
-        emergency_leave: leaveBalances.emergency_leave,
-        special_leave: leaveBalances.special_leave,
       });
       const saved = normalizeBalances(response.data);
       setLeaveBalances(saved);

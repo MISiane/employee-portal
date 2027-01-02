@@ -115,7 +115,7 @@ const ResetLeaveBalancesModal = ({ isOpen, onClose }) => {
           <>
             <p>
               The active leave cycle is <strong>{preview.activeYear}</strong>. Starting a new cycle creates a row at{' '}
-              <strong>0 vacation / 0 sick / 0 emergency / 0 special</strong> for every active employee. Nothing is carried over.
+              <strong>0 vacation / 0 sick</strong> for every active employee. Nothing is carried over.
             </p>
             <div>
               <label className="mb-1 block text-sm font-medium text-gray-700" htmlFor="new-cycle-year">

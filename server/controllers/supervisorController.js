@@ -30,9 +30,7 @@ const SUPERVISOR_VIEW_COLUMNS = `
   ep.first_name, ep.last_name, ep.employee_code, ep.department,
   sp.first_name AS supervisor_first_name, sp.last_name AS supervisor_last_name,
   COALESCE(lb.vacation_leave, 0) AS vacation_leave,
-  COALESCE(lb.sick_leave, 0) AS sick_leave,
-  COALESCE(lb.emergency_leave, 0) AS emergency_leave,
-  COALESCE(lb.special_leave, 0) AS special_leave
+  COALESCE(lb.sick_leave, 0) AS sick_leave
 `;
 
 // ===== Who am I supervising, and how many requests are waiting? =====

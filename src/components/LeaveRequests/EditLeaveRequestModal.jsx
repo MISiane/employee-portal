@@ -206,10 +206,6 @@ const EditLeaveRequestModal = ({
         return leaveBalances.vacation_leave || 0;
       case "Sick Leave":
         return leaveBalances.sick_leave || 0;
-      case "Emergency Leave":
-        return leaveBalances.emergency_leave || 0;
-      case "Special Leave":
-        return leaveBalances.special_leave || 0;
       default:
         return 0;
     }
@@ -318,8 +314,6 @@ const EditLeaveRequestModal = ({
                 <option value="">Select leave type</option>
                 <option value="Vacation Leave">Vacation Leave</option>
                 <option value="Sick Leave">Sick Leave</option>
-                <option value="Emergency Leave">Emergency Leave</option>
-                <option value="Special Leave">Special Leave</option>
               </select>
             </div>
 
