@@ -286,7 +286,7 @@ const EmployeeDirectory = () => {
   const [upcomingAnniversaries, setUpcomingAnniversaries] = useState([]);
   const [showLeaderboard, setShowLeaderboard] = useState(false);
   const [reveal, setReveal] = useState(null);
-  const [triviaRanks, setTriviaRanks] = useState(null); // Map of user_id -> rank (this week)
+  const [triviaRanks, setTriviaRanks] = useState(null); // { all, month, week } Maps of user_id -> rank
   const secretClicks = useRef(0);
   const secretTimer = useRef(null);
 
@@ -324,15 +324,22 @@ const EmployeeDirectory = () => {
   useEffect(() => {
     fetchEmployees();
     fetchDepartments();
-    getTriviaLeaderboard("week")
-      .then((d) => {
-        const map = new Map();
-        (d?.leaders || []).forEach((r) => {
-          if (r?.user_id) map.set(r.user_id, r.rank);
-        });
-        setTriviaRanks(map);
+    Promise.all([
+      getTriviaLeaderboard("all").catch(() => null),
+      getTriviaLeaderboard("month").catch(() => null),
+      getTriviaLeaderboard("week").catch(() => null),
+    ])
+      .then(([all, month, week]) => {
+        const buildMap = (d) => {
+          const map = new Map();
+          (d?.leaders || []).forEach((r) => {
+            if (r?.user_id) map.set(r.user_id, r.rank);
+          });
+          return map;
+        };
+        setTriviaRanks({ all: buildMap(all), month: buildMap(month), week: buildMap(week) });
       })
-      .catch(() => setTriviaRanks(new Map()));
+      .catch(() => setTriviaRanks({ all: new Map(), month: new Map(), week: new Map() }));
   }, [fetchEmployees, fetchDepartments]);
 
   useEffect(() => () => clearTimeout(secretTimer.current), []);
@@ -961,7 +968,7 @@ const EmployeeDirectory = () => {
         <EmployeeReveal
           key={reveal.token}
           employee={reveal.employee}
-          triviaRank={triviaRanks?.get(reveal.employee?.id) ?? null}
+          triviaRanks={triviaRanks}
           onAgain={surpriseMeAgain}
           onClose={closeReveal}
         />
