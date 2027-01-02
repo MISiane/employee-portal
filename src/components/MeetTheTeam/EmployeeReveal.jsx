@@ -61,7 +61,10 @@ const tenureFact = (employee) => {
   }
   const monthIndex = (months || 0) + 1;
   if (monthIndex <= 1) return "was hired this month";
-  return `is in their ${ordinalWord(monthIndex)} month`;
+  const department = employee?.department;
+  return department
+    ? `is in their ${ordinalWord(monthIndex)} month at ${department}`
+    : `is in their ${ordinalWord(monthIndex)} month`;
 };
 
 // Trivia rank fact: "is ranked #N all time" / "#N this month" / "#N this week" (top 10) / null.
