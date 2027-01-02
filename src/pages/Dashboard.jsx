@@ -93,10 +93,10 @@ const Chips = ({ options, value, onChange }) => (
         type="button"
         key={o.key}
         onClick={() => onChange(o.key)}
-        className={`rounded-full px-2.5 py-1 text-xs font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#800080] ${
+        className={`rounded-full px-2.5 py-1 text-xs font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 ${
           value === o.key
-            ? 'bg-[#800080] text-white'
-            : 'bg-[#f5e6f7] text-[#800080] hover:bg-[#ecd3ee]'
+            ? 'bg-brand-600 text-white'
+            : 'bg-brand-100 text-brand-600 hover:bg-brand-200'
         }`}
       >
         {o.label}
@@ -108,10 +108,10 @@ const Chips = ({ options, value, onChange }) => (
 const CardHeader = ({ icon: Icon, title, count, onViewAll }) => (
   <div className="mb-4 flex items-center justify-between">
     <h2 className="flex items-center text-base font-semibold text-gray-800 sm:text-lg">
-      <Icon className="mr-2 h-5 w-5 text-[#800080]" />
+      <Icon className="mr-2 h-5 w-5 text-brand-600" />
       {title}
       {count > 0 && (
-        <span className="ml-2 rounded-full bg-[#f5e6f7] px-2 py-0.5 text-xs font-semibold text-[#800080]">
+        <span className="ml-2 rounded-full bg-brand-100 px-2 py-0.5 text-xs font-semibold text-brand-600">
           {count}
         </span>
       )}
@@ -120,7 +120,7 @@ const CardHeader = ({ icon: Icon, title, count, onViewAll }) => (
       <button
         type="button"
         onClick={onViewAll}
-        className="flex items-center rounded text-sm font-medium text-[#800080] hover:text-[#660066] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#800080]"
+        className="flex items-center rounded text-sm font-medium text-brand-600 hover:text-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
       >
         View all <ChevronRightIcon className="ml-1 h-4 w-4" />
       </button>
@@ -242,8 +242,8 @@ const Dashboard = () => {
       text: `${a.first_name ? fullName(a) : 'HR Department'} posted: ${a.title}`,
       status: null,
       icon: MegaphoneIcon,
-      iconColor: 'text-[#800080]',
-      iconBg: 'bg-[#f5e6f7]',
+      iconColor: 'text-brand-600',
+      iconBg: 'bg-brand-100',
       to: '/announcements',
     })),
   ]
@@ -267,7 +267,7 @@ const Dashboard = () => {
     <button
       type="button"
       onClick={onClick}
-      className={`${CARD} ${CARD_HOVER} !p-4 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#800080] focus-visible:ring-offset-2`}
+      className={`${CARD} ${CARD_HOVER} !p-4 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2`}
     >
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
@@ -299,7 +299,7 @@ const Dashboard = () => {
 
   return (
     <div className="space-y-6">
-      <div className="rounded-xl bg-[#800080] p-4 text-white shadow-[0_20px_60px_-20px_rgba(128,0,128,0.45)] sm:rounded-[30px] sm:p-6">
+      <div className="rounded-xl bg-brand-600 p-4 text-white shadow-[0_20px_60px_-20px_rgba(128,0,128,0.45)] sm:rounded-2xl sm:p-6">
         <div className="flex items-center justify-between">
           <div>
             <h1 className="mb-2 text-xl font-bold sm:text-2xl">
@@ -415,14 +415,14 @@ const Dashboard = () => {
                     {resetRequests.map((r) => (
                       <div
                         key={r.id}
-                        className="flex items-center justify-between gap-2 rounded-lg p-1.5 transition hover:bg-[#f9f1fa]"
+                        className="flex items-center justify-between gap-2 rounded-lg p-1.5 transition hover:bg-brand-50"
                       >
                         <button
                           type="button"
                           onClick={() =>
                             navigate(`/employees?search=${encodeURIComponent(r.employee_code || fullName(r))}`)
                           }
-                          className="min-w-0 flex-1 rounded-lg p-1 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#800080]"
+                          className="min-w-0 flex-1 rounded-lg p-1 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
                         >
                           <p className="truncate font-medium text-gray-800">{fullName(r) || 'Employee'}</p>
                           <p className="truncate text-sm text-gray-500">
@@ -443,7 +443,7 @@ const Dashboard = () => {
                               employee_code: r.employee_code,
                             });
                           }}
-                          className="flex-shrink-0 rounded-lg bg-[#800080] px-2.5 py-1.5 text-xs font-medium text-white transition hover:bg-[#660066] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#800080] focus-visible:ring-offset-1"
+                          className="flex-shrink-0 rounded-lg bg-brand-600 px-2.5 py-1.5 text-xs font-medium text-white transition hover:bg-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-1"
                         >
                           Reset password
                         </button>
@@ -466,7 +466,7 @@ const Dashboard = () => {
                       <button
                         type="button"
                         key={request.id}
-                        className="flex w-full cursor-pointer items-center justify-between gap-3 rounded-lg p-2.5 text-left transition hover:bg-[#f9f1fa] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#800080]"
+                        className="flex w-full cursor-pointer items-center justify-between gap-3 rounded-lg p-2.5 text-left transition hover:bg-brand-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
                         onClick={() =>
                           navigate(`/leave-requests?status=pending&search=${encodeURIComponent(fullName(request))}`)
                         }
@@ -540,7 +540,7 @@ const Dashboard = () => {
               <div className={CARD}>
                 <div className="mb-3 flex items-center justify-between">
                   <h2 className="flex items-center text-base font-semibold text-gray-800 sm:text-lg">
-                    <ClockIcon className="mr-2 h-5 w-5 text-[#800080]" />
+                    <ClockIcon className="mr-2 h-5 w-5 text-brand-600" />
                     Recent Activity
                   </h2>
                 </div>
@@ -552,7 +552,7 @@ const Dashboard = () => {
                         type="button"
                         key={a.id}
                         onClick={() => navigate(a.to)}
-                        className="flex w-full cursor-pointer items-start gap-3 rounded-xl p-2.5 text-left transition-colors hover:bg-[#f9f1fa] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#800080]"
+                        className="flex w-full cursor-pointer items-start gap-3 rounded-xl p-2.5 text-left transition-colors hover:bg-brand-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
                       >
                         <div className={`${a.iconBg} rounded-lg p-2`}>
                           <a.icon className={`h-4 w-4 ${a.iconColor}`} />
@@ -564,7 +564,7 @@ const Dashboard = () => {
                         {a.status && (
                           <span
                             className={`flex-shrink-0 rounded-full px-2 py-0.5 text-xs ${
-                              STATUS_BADGE[a.status] || 'bg-[#f5e6f7] text-[#800080]'
+                              STATUS_BADGE[a.status] || 'bg-brand-100 text-brand-600'
                             }`}
                           >
                             {a.status === 'pending_supervisor' ? 'with supervisor' : a.status}
@@ -586,7 +586,7 @@ const Dashboard = () => {
                       <button
                         type="button"
                         key={announcement.id}
-                        className="block w-full cursor-pointer rounded-lg border border-[#ead5ec] bg-white p-3 text-left transition hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#800080]"
+                        className="block w-full cursor-pointer rounded-lg border border-brand-200 bg-white p-3 text-left transition hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
                         onClick={() => navigate('/announcements')}
                       >
                         <p className="text-sm font-medium text-gray-800">{announcement.title}</p>
@@ -609,7 +609,7 @@ const Dashboard = () => {
               <div className={CARD_TINT}>
                 <div className="mb-3 flex items-center justify-between">
                   <h2 className="flex items-center text-base font-semibold text-gray-800 sm:text-lg">
-                    <GiftIcon className="mr-2 h-5 w-5 text-[#800080]" />
+                    <GiftIcon className="mr-2 h-5 w-5 text-brand-600" />
                     Upcoming Celebrations
                   </h2>
                   <span className="text-xs text-gray-400">next 30 days</span>
@@ -640,7 +640,7 @@ const Dashboard = () => {
                         </div>
                         <p
                           className={`flex-shrink-0 text-sm font-semibold ${
-                            c.days_until === 0 ? 'text-pink-600' : 'text-[#800080]'
+                            c.days_until === 0 ? 'text-pink-600' : 'text-brand-600'
                           }`}
                         >
                           {celebrationWhen(c)}
@@ -668,17 +668,17 @@ const Dashboard = () => {
                           onClick={() =>
                             navigate(`/employees?department=${encodeURIComponent(dept.department)}&status=all`)
                           }
-                          className={`block w-full rounded-lg p-2 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#800080] ${
-                            clickable ? 'transition hover:bg-[#f9f1fa]' : 'cursor-default'
+                          className={`block w-full rounded-lg p-2 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 ${
+                            clickable ? 'transition hover:bg-brand-50' : 'cursor-default'
                           }`}
                         >
                           <div className="mb-1 flex justify-between text-sm">
                             <span className="text-gray-600">{dept.department}</span>
                             <span className="font-medium text-gray-800">{count}</span>
                           </div>
-                          <div className="h-2 w-full rounded-full bg-[#f3e6f4]">
+                          <div className="h-2 w-full rounded-full bg-brand-100">
                             <div
-                              className="h-2 rounded-full bg-[#800080]"
+                              className="h-2 rounded-full bg-brand-600"
                               style={{ width: `${stats?.total ? Math.min(100, (count / stats.total) * 100) : 0}%` }}
                             ></div>
                           </div>
@@ -699,9 +699,9 @@ const Dashboard = () => {
                       type="button"
                       key={q.label}
                       onClick={() => navigate(q.to)}
-                      className="flex items-center gap-2 rounded-xl border border-[#ead5ec] bg-[#faf5fb] px-3 py-2.5 text-left text-sm font-medium text-gray-700 transition hover:border-[#800080] hover:text-[#800080] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#800080]"
+                      className="flex items-center gap-2 rounded-xl border border-brand-200 bg-brand-50 px-3 py-2.5 text-left text-sm font-medium text-gray-700 transition hover:border-brand-600 hover:text-brand-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
                     >
-                      <q.icon className="h-5 w-5 flex-shrink-0 text-[#800080]" />
+                      <q.icon className="h-5 w-5 flex-shrink-0 text-brand-600" />
                       <span className="leading-tight">{q.label}</span>
                     </button>
                   ))}
@@ -748,7 +748,7 @@ const Dashboard = () => {
                 type="button"
                 onClick={handleCopyPassword}
                 aria-label="Copy temporary password"
-                className="rounded-lg p-1.5 text-yellow-600 transition hover:bg-yellow-100 hover:text-yellow-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#800080]"
+                className="rounded-lg p-1.5 text-yellow-600 transition hover:bg-yellow-100 hover:text-yellow-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
                 title="Copy to clipboard"
               >
                 {copied ? (
@@ -770,7 +770,7 @@ const Dashboard = () => {
               <button
                 type="button"
                 onClick={handleCopyPassword}
-                className="flex flex-1 items-center justify-center gap-2 rounded-lg bg-gray-100 px-4 py-2 text-gray-700 transition hover:bg-gray-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#800080]"
+                className="flex flex-1 items-center justify-center gap-2 rounded-lg bg-gray-100 px-4 py-2 text-gray-700 transition hover:bg-gray-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
               >
                 <ClipboardDocumentIcon className="h-4 w-4" />
                 {copied ? 'Copied' : 'Copy Password'}
@@ -788,14 +788,14 @@ const Dashboard = () => {
                     },
                   })
                 }
-                className="flex-1 rounded-lg bg-gray-100 px-4 py-2 text-gray-700 transition hover:bg-gray-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#800080]"
+                className="flex-1 rounded-lg bg-gray-100 px-4 py-2 text-gray-700 transition hover:bg-gray-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
               >
                 Credential card
               </button>
               <button
                 type="button"
                 onClick={() => setResetPasswordData(null)}
-                className="flex-1 rounded-lg bg-[#800080] px-4 py-2 text-white transition hover:bg-[#660066] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#800080] focus-visible:ring-offset-1"
+                className="flex-1 rounded-lg bg-brand-600 px-4 py-2 text-white transition hover:bg-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-1"
               >
                 Done
               </button>
