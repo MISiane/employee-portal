@@ -1,3 +1,4 @@
+import { Button, PageHeader } from "../components/ui";
 import { useState, useEffect } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import {
@@ -217,21 +218,21 @@ const CutoffDetailView = ({ startDate, endDate, onBack, employees }) => {
       {/* Back Button */}
       <button
         onClick={onBack}
-        className="inline-flex items-center gap-2 text-[#800080] hover:text-[#660066] transition-colors"
+        className="inline-flex items-center gap-2 text-brand-600 hover:text-brand-700 transition-colors"
       >
         <ArrowLeftIcon className="h-5 w-5" />
         Back to all cutoffs
       </button>
 
       {/* Header */}
-      <div className="bg-gradient-to-r from-[#800080] to-[#660066] p-5 rounded-2xl text-white shadow-md">
+      <div className="bg-gradient-to-r from-brand-600 to-brand-700 p-5 rounded-2xl text-white shadow-md">
         <h2 className="text-xl font-bold">
           📅 {formatDate(startDate)} - {formatDate(endDate)}
         </h2>
         <div className="flex flex-wrap gap-4 mt-2">
-          <p className="text-purple-100">{pagination.total} payslip/s</p>
+          <p className="text-brand-100">{pagination.total} payslip/s</p>
           {hasActiveFilters && (
-            <p className="text-purple-200 text-sm">
+            <p className="text-brand-200 text-sm">
               Filtered: {payslips.length} of {pagination.total}
             </p>
           )}
@@ -248,14 +249,14 @@ const CutoffDetailView = ({ startDate, endDate, onBack, employees }) => {
               placeholder="Search by employee name or code..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#800080]"
+              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-600"
             />
           </div>
           <button
             onClick={() => setShowFilters(!showFilters)}
             className={`px-4 py-2 border rounded-lg transition-colors flex items-center gap-2 ${
               showFilters
-                ? "bg-[#800080] text-white border-[#800080]"
+                ? "bg-brand-600 text-white border-brand-600"
                 : "border-gray-300 hover:bg-gray-50"
             }`}
           >
@@ -292,7 +293,7 @@ const CutoffDetailView = ({ startDate, endDate, onBack, employees }) => {
                 <select
                   value={selectedEmployee}
                   onChange={(e) => setSelectedEmployee(e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#800080]"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-600"
                 >
                   <option value="">All Employees</option>
                   {employees.map((emp) => (
@@ -309,7 +310,7 @@ const CutoffDetailView = ({ startDate, endDate, onBack, employees }) => {
                 <select
                   value={selectedStatus}
                   onChange={(e) => setSelectedStatus(e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#800080]"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-600"
                 >
                   {statusOptions.map((option) => (
                     <option key={option.value} value={option.value}>
@@ -336,7 +337,7 @@ const CutoffDetailView = ({ startDate, endDate, onBack, employees }) => {
               {hasActiveFilters && (
                 <button
                   onClick={clearFilters}
-                  className="mt-2 text-[#800080] hover:text-[#660066] text-sm"
+                  className="mt-2 text-brand-600 hover:text-brand-700 text-sm"
                 >
                   Clear filters to see all payslips
                 </button>
@@ -350,8 +351,8 @@ const CutoffDetailView = ({ startDate, endDate, onBack, employees }) => {
                 <div key={payslip.id} className="p-4 hover:bg-gray-50">
                   <div className="flex items-start justify-between mb-3">
                     <div className="flex items-center space-x-3">
-                      <div className="h-10 w-10 rounded-full bg-purple-100 flex items-center justify-center">
-                        <span className="text-sm font-medium text-[#800080]">
+                      <div className="h-10 w-10 rounded-full bg-brand-100 flex items-center justify-center">
+                        <span className="text-sm font-medium text-brand-600">
                           {payslip.first_name?.charAt(0)}
                           {payslip.last_name?.charAt(0)}
                         </span>
@@ -391,7 +392,7 @@ const CutoffDetailView = ({ startDate, endDate, onBack, employees }) => {
                   <div className="flex justify-end space-x-2 pt-2 border-t border-gray-100">
                     <button
                       onClick={() => handleView(payslip)}
-                      className="p-2 text-[#800080] hover:bg-purple-50 rounded-lg"
+                      className="p-2 text-brand-600 hover:bg-brand-50 rounded-lg"
                     >
                       <EyeIcon className="h-4 w-4" />
                     </button>
@@ -457,7 +458,7 @@ const CutoffDetailView = ({ startDate, endDate, onBack, employees }) => {
                     {hasActiveFilters && (
                       <button
                         onClick={clearFilters}
-                        className="mt-2 text-[#800080] hover:text-[#660066] text-sm"
+                        className="mt-2 text-brand-600 hover:text-brand-700 text-sm"
                       >
                         Clear filters to see all payslips
                       </button>
@@ -472,8 +473,8 @@ const CutoffDetailView = ({ startDate, endDate, onBack, employees }) => {
                     <tr key={payslip.id} className="hover:bg-gray-50">
                       <td className="px-4 py-3">
                         <div className="flex items-center">
-                          <div className="h-8 w-8 rounded-full bg-purple-100 flex items-center justify-center">
-                            <span className="text-sm font-medium text-[#800080]">
+                          <div className="h-8 w-8 rounded-full bg-brand-100 flex items-center justify-center">
+                            <span className="text-sm font-medium text-brand-600">
                               {payslip.first_name?.charAt(0)}
                               {payslip.last_name?.charAt(0)}
                             </span>
@@ -508,7 +509,7 @@ const CutoffDetailView = ({ startDate, endDate, onBack, employees }) => {
                       <td className="px-4 py-3 text-right">
                         <button
                           onClick={() => handleView(payslip)}
-                          className="p-1 text-[#800080] hover:bg-purple-50 rounded-lg mx-0.5"
+                          className="p-1 text-brand-600 hover:bg-brand-50 rounded-lg mx-0.5"
                         >
                           <EyeIcon className="h-4 w-4" />
                         </button>
@@ -872,50 +873,37 @@ const getDeleteCount = (period, filter) => {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between bg-gradient-to-r from-[#800080] to-[#660066] p-6 rounded-2xl text-white shadow-md">
-        <div>
-          <h1 className="text-2xl font-bold">Payslip Management</h1>
-          <p className="text-purple-100 mt-1">
-            Manage and view payslips by cutoff period
-          </p>
-        </div>
-        <div className="flex space-x-3 mt-4 sm:mt-0">
-          <button
-            onClick={() => navigate("/pending-payslips")}
-            className="inline-flex items-center px-4 py-2 bg-yellow-500 text-white rounded-xl hover:bg-yellow-600 transition-colors shadow-sm relative"
-          >
-            <ClockIcon className="h-5 w-5 mr-2" />
-            Pending Review
-            {pendingCount > 0 && (
-              <span className="absolute -top-2 -right-2 bg-red-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">
-                {pendingCount > 9 ? "9+" : pendingCount}
-              </span>
-            )}
-          </button>
-          <button
-            onClick={() => setShowBulkUploadModal(true)}
-            className="inline-flex items-center px-4 py-2 bg-green-500 text-white rounded-xl hover:bg-green-600 transition-colors shadow-sm"
-          >
-            <DocumentArrowUpIcon className="h-5 w-5 mr-2" />
-            Bulk Upload
-          </button>
-          <button
-            onClick={() => setShowCreateModal(true)}
-            className="inline-flex items-center px-4 py-2 bg-white text-[#660066] rounded-xl hover:bg-purple-50 transition-colors shadow-sm"
-          >
-            <PlusIcon className="h-5 w-5 mr-2" />
-            Generate Payslip
-          </button>
-        </div>
-      </div>
+      <PageHeader
+        icon={CurrencyDollarIcon}
+        title="Payslip Management"
+        subtitle="Manage and view payslips by cutoff period"
+        actions={
+          <>
+            <Button variant="secondary" icon={ClockIcon} onClick={() => navigate("/pending-payslips")} className="relative">
+              Pending Review
+              {pendingCount > 0 && (
+                <span className="absolute -right-2 -top-2 flex h-5 min-w-[1.25rem] items-center justify-center rounded-full bg-red-600 px-1 text-xs font-semibold text-white">
+                  {pendingCount > 9 ? "9+" : pendingCount}
+                </span>
+              )}
+            </Button>
+            <Button variant="secondary" icon={DocumentArrowUpIcon} onClick={() => setShowBulkUploadModal(true)}>
+              Bulk Upload
+            </Button>
+            <Button icon={PlusIcon} onClick={() => setShowCreateModal(true)}>
+              Generate Payslip
+            </Button>
+          </>
+        }
+      />
 
       {/* Stats Summary */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div className="bg-gradient-to-r from-purple-50 to-purple-100 rounded-xl p-4">
-          <p className="text-sm text-[#800080] font-medium">Total Payslips</p>
-          <p className="text-2xl font-bold text-[#660066]">{pagination.total}</p>
+        <div className="bg-white border border-brand-200 shadow-sm rounded-2xl p-4">
+          <p className="text-sm text-brand-600 font-medium">Total Payslips</p>
+          <p className="text-2xl font-bold text-brand-700">{pagination.total}</p>
         </div>
-        <div className="bg-gradient-to-r from-gray-50 to-gray-100 rounded-xl p-4">
+        <div className="bg-white border border-brand-200 shadow-sm rounded-2xl p-4">
           <p className="text-sm text-gray-600 font-medium">Cutoff Periods</p>
           <p className="text-2xl font-bold text-gray-700">{periods.length}</p>
         </div>
@@ -936,7 +924,7 @@ const getDeleteCount = (period, filter) => {
                   setSelectedYear(e.target.value);
                   setCurrentPage(1);
                 }}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#800080]"
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-600"
               >
                 <option value="">All Years</option>
                 {years.map(
@@ -961,7 +949,7 @@ const getDeleteCount = (period, filter) => {
                   setSelectedDepartment(e.target.value);
                   setCurrentPage(1);
                 }}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#800080]"
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-600"
               >
                 <option value="">All Departments</option>
                 {getUniqueDepartments().map(
@@ -989,7 +977,7 @@ const getDeleteCount = (period, filter) => {
                   setSelectedStatus(e.target.value);
                   setCurrentPage(1);
                 }}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#800080]"
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-600"
               >
                 <option value="">All Status</option>
                 <option value="draft">Has Draft</option>
@@ -1020,7 +1008,7 @@ const getDeleteCount = (period, filter) => {
       {/* Batch Cards */}
       {loading ? (
         <div className="flex justify-center py-12">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#800080]"></div>
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-brand-600"></div>
         </div>
       ) : periods.length === 0 ? (
         <div className="text-center py-12 bg-white rounded-xl">
@@ -1039,7 +1027,7 @@ const getDeleteCount = (period, filter) => {
     <div
       key={period.id}
       onClick={() => navigate(`/payslips?period_start=${period.startDate}&period_end=${period.endDate}`)}
-      className="bg-white rounded-xl shadow-sm border border-gray-200 p-4 cursor-pointer hover:shadow-md hover:border-purple-300 transition-all group relative"
+      className="bg-white rounded-xl shadow-sm border border-gray-200 p-4 cursor-pointer hover:shadow-md hover:border-brand-200 transition-all group relative"
     >
       {/* Period Header */}
       <div className="text-center mb-3">
@@ -1052,7 +1040,7 @@ const getDeleteCount = (period, filter) => {
       {/* Stats */}
       <div className="flex justify-around border-t border-b border-gray-100 py-3 mb-3">
         <div className="text-center">
-          <div className="text-xl font-bold text-[#800080]">{period.payslips.length}</div>
+          <div className="text-xl font-bold text-brand-600">{period.payslips.length}</div>
           <div className="text-xs text-gray-500">Payslips</div>
         </div>
       </div>
@@ -1073,7 +1061,7 @@ const getDeleteCount = (period, filter) => {
             e.stopPropagation();
             navigate(`/payslips?period_start=${period.startDate}&period_end=${period.endDate}`);
           }}
-          className="inline-flex items-center px-3 py-1.5 bg-[#800080] text-white text-sm rounded-lg hover:bg-[#660066] transition"
+          className="inline-flex items-center px-3 py-1.5 bg-brand-600 text-white text-sm rounded-lg hover:bg-brand-700 transition"
         >
           <EyeIcon className="h-4 w-4 mr-1" />
           View

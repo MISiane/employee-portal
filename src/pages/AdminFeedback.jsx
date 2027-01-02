@@ -1,3 +1,4 @@
+import { PageHeader } from "../components/ui";
 import { useState, useEffect } from 'react';
 import {
   ChatBubbleLeftIcon,
@@ -42,7 +43,7 @@ const AdminFeedback = () => {
   const statusOptions = [
     { value: '', label: 'All Status' },
     { value: 'pending', label: 'Pending', color: 'bg-yellow-100 text-yellow-800' },
-    { value: 'reviewed', label: 'Reviewed', color: 'bg-purple-100 text-[#660066]' },
+    { value: 'reviewed', label: 'Reviewed', color: 'bg-brand-100 text-brand-700' },
     { value: 'resolved', label: 'Resolved', color: 'bg-green-100 text-green-800' },
     { value: 'closed', label: 'Closed', color: 'bg-gray-100 text-gray-800' },
   ];
@@ -126,7 +127,7 @@ const AdminFeedback = () => {
       bug: 'bg-red-100 text-red-800',
       suggestion: 'bg-yellow-100 text-yellow-800',
       issue: 'bg-orange-100 text-orange-800',
-      question: 'bg-purple-100 text-[#660066]',
+      question: 'bg-brand-100 text-brand-700',
     };
     return (
       <span className={`px-2 py-1 rounded-full text-xs font-medium ${colors[type] || 'bg-gray-100'}`}>
@@ -160,7 +161,7 @@ const AdminFeedback = () => {
     return (
       <div className="flex items-center justify-center h-96">
         <div className="text-center">
-          <UserCircleIcon className="h-16 w-16 text-purple-300 mx-auto mb-4" />
+          <UserCircleIcon className="h-16 w-16 text-brand-200 mx-auto mb-4" />
           <h2 className="text-xl font-semibold text-gray-800 mb-2">Access Denied</h2>
           <p className="text-gray-600">You don't have permission to view this page.</p>
         </div>
@@ -171,15 +172,11 @@ const AdminFeedback = () => {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="bg-gradient-to-r from-purple-600 to-indigo-600 rounded-2xl p-6 text-white shadow-md">
-        <div className="flex items-center space-x-3 mb-2">
-          <ChatBubbleLeftIcon className="h-8 w-8" />
-          <h1 className="text-2xl font-bold">Feedback Management</h1>
-        </div>
-        <p className="text-purple-100">
-          Review and manage employee feedback and bug reports
-        </p>
-      </div>
+      <PageHeader
+        icon={ChatBubbleLeftIcon}
+        title="Feedback Management"
+        subtitle="Review and manage employee feedback and bug reports"
+      />
 
       {/* Stats Summary */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
@@ -189,9 +186,9 @@ const AdminFeedback = () => {
             {feedback.filter(f => f.status === 'pending').length}
           </p>
         </div>
-        <div className="bg-purple-50 rounded-xl p-4 border border-purple-200">
-          <p className="text-xs text-[#800080]">Reviewed</p>
-          <p className="text-2xl font-bold text-[#660066]">
+        <div className="bg-brand-50 rounded-xl p-4 border border-brand-200">
+          <p className="text-xs text-brand-600">Reviewed</p>
+          <p className="text-2xl font-bold text-brand-700">
             {feedback.filter(f => f.status === 'reviewed').length}
           </p>
         </div>
@@ -217,14 +214,14 @@ const AdminFeedback = () => {
               placeholder="Search by title, description, or employee name..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
+              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-600"
             />
           </div>
           <button
             onClick={() => setShowFilters(!showFilters)}
             className={`px-4 py-2 border rounded-lg transition-colors flex items-center gap-2 ${
               showFilters 
-                ? 'bg-purple-600 text-white border-purple-600' 
+                ? 'bg-brand-600 text-white border-brand-600' 
                 : 'border-gray-300 hover:bg-gray-50'
             }`}
           >
@@ -250,7 +247,7 @@ const AdminFeedback = () => {
                 <select
                   value={filterStatus}
                   onChange={(e) => setFilterStatus(e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-600"
                 >
                   {statusOptions.map(opt => (
                     <option key={opt.value} value={opt.value}>{opt.label}</option>
@@ -262,7 +259,7 @@ const AdminFeedback = () => {
                 <select
                   value={filterType}
                   onChange={(e) => setFilterType(e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-600"
                 >
                   {typeOptions.map(opt => (
                     <option key={opt.value} value={opt.value}>{opt.label}</option>
@@ -305,7 +302,7 @@ const AdminFeedback = () => {
                 <tr>
                   <td colSpan="6" className="px-6 py-8 text-center">
                     <div className="flex justify-center">
-                      <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-purple-600"></div>
+                      <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-brand-600"></div>
                     </div>
                     <p className="mt-2 text-gray-500">Loading feedback...</p>
                    </td>
@@ -322,8 +319,8 @@ const AdminFeedback = () => {
                   <tr key={item.id} className="hover:bg-gray-50">
                     <td className="px-6 py-4 whitespace-nowrap">
                       <div className="flex items-center">
-                        <div className="h-8 w-8 rounded-full bg-purple-100 flex items-center justify-center">
-                          <span className="text-sm font-medium text-purple-600">
+                        <div className="h-8 w-8 rounded-full bg-brand-100 flex items-center justify-center">
+                          <span className="text-sm font-medium text-brand-600">
                             {item.first_name?.charAt(0)}{item.last_name?.charAt(0)}
                           </span>
                         </div>
@@ -352,7 +349,7 @@ const AdminFeedback = () => {
                     <td className="px-6 py-4 whitespace-nowrap text-right">
                       <button
                         onClick={() => handleViewDetails(item)}
-                        className="p-1.5 text-purple-600 hover:text-purple-800 hover:bg-purple-50 rounded-lg transition"
+                        className="p-1.5 text-brand-600 hover:text-brand-900 hover:bg-brand-50 rounded-lg transition"
                         title="View Details"
                       >
                         <EyeIcon className="h-5 w-5" />
@@ -409,8 +406,8 @@ const AdminFeedback = () => {
               {/* Employee Info */}
               <div className="bg-gray-50 rounded-lg p-4">
                 <div className="flex items-center space-x-3">
-                  <div className="h-10 w-10 rounded-full bg-purple-100 flex items-center justify-center">
-                    <span className="text-sm font-medium text-purple-600">
+                  <div className="h-10 w-10 rounded-full bg-brand-100 flex items-center justify-center">
+                    <span className="text-sm font-medium text-brand-600">
                       {selectedFeedback.first_name?.charAt(0)}{selectedFeedback.last_name?.charAt(0)}
                     </span>
                   </div>
@@ -478,7 +475,7 @@ const AdminFeedback = () => {
             <div className="sticky bottom-0 bg-gray-50 border-t border-gray-200 px-6 py-4 flex justify-end">
               <button
                 onClick={() => setShowDetailsModal(false)}
-                className="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700"
+                className="px-4 py-2 bg-brand-600 text-white rounded-lg hover:bg-brand-700"
               >
                 Close
               </button>

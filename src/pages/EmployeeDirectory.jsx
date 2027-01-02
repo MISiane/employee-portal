@@ -1,3 +1,4 @@
+import { PageHeader } from "../components/ui";
 import { useState, useEffect, useCallback } from "react";
 import { useAuth } from "../context/AuthContext";
 import {
@@ -576,7 +577,7 @@ const getTodayAnniversariesFromData = (employeesList) => {
       return {
         title: "Veteran",
         emoji: "🚀",
-        color: "from-[#800080] to-purple-600",
+        color: "from-brand-600 to-purple-600",
         bgColor: "bg-gradient-to-r from-purple-100 to-purple-50",
         textColor: "text-cyan-700",
         description: "Paving the way forward",
@@ -656,13 +657,7 @@ const getTop3Rank = (employeeId) => {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div>
-        <h1 className="text-2xl font-bold text-gray-800 flex items-center gap-2">
-          <UserGroupIcon className="h-7 w-7 text-purple-600" />
-          Meet the Team!
-        </h1>
-        <p className="mt-1 text-gray-600">Get to know your colleagues</p>
-      </div>
+      <PageHeader icon={UserGroupIcon} title="Meet the Team!" subtitle="Get to know your colleagues" />
 
       {/* Stats Bar */}
       <div className="grid grid-cols-1 sm:grid-cols-1 gap-3">
@@ -674,7 +669,7 @@ const getTop3Rank = (employeeId) => {
           }}
           className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-xl p-3 text-center hover:scale-105 transition cursor-pointer"
         >
-          <p className="text-2xl font-bold text-[#800080]">{stats.total}</p>
+          <p className="text-2xl font-bold text-brand-600">{stats.total}</p>
           <p className="text-xs text-gray-600">Members</p>
         </div>
       </div>
@@ -739,7 +734,7 @@ const getTop3Rank = (employeeId) => {
       {todayAnniversariesList.length > 0 && (
         <div>
           <div className="flex items-center gap-2 mb-2">
-            <BuildingOfficeIcon className="h-4 w-4 text-[#800080]" />
+            <BuildingOfficeIcon className="h-4 w-4 text-brand-600" />
             <span className="text-sm font-medium text-gray-700">
               Work Anniversaries 🏆
             </span>
@@ -761,7 +756,7 @@ const getTop3Rank = (employeeId) => {
                       className="h-8 w-8 rounded-full object-cover"
                     />
                   ) : (
-                    <div className="h-8 w-8 rounded-full bg-gradient-to-r from-[#800080] to-purple-500 flex items-center justify-center">
+                    <div className="h-8 w-8 rounded-full bg-gradient-to-r from-brand-600 to-purple-500 flex items-center justify-center">
                       <span className="text-xs font-bold text-white">
                         {emp.first_name?.charAt(0)}
                       </span>
@@ -771,7 +766,7 @@ const getTop3Rank = (employeeId) => {
                     <p className="text-sm font-medium">
                       {emp.first_name} {emp.last_name}
                     </p>
-                    <p className="text-xs text-[#800080] font-medium">
+                    <p className="text-xs text-brand-600 font-medium">
                       🏆 {emp.yearsAtAnniversary} year{emp.yearsAtAnniversary !== 1 ? 's' : ''}! {rank.emoji}
                     </p>
                   </div>
@@ -856,7 +851,7 @@ const getTop3Rank = (employeeId) => {
         {upcomingAnniversaries.length > 0 && (
           <div>
             <div className="flex items-center gap-2 mb-2">
-              <BuildingOfficeIcon className="h-4 w-4 text-[#800080]" />
+              <BuildingOfficeIcon className="h-4 w-4 text-brand-600" />
               <span className="text-sm font-medium text-gray-700">
                 Work Anniversaries
               </span>
@@ -882,7 +877,7 @@ const getTop3Rank = (employeeId) => {
                         className="h-8 w-8 rounded-full object-cover"
                       />
                     ) : (
-                      <div className="h-8 w-8 rounded-full bg-gradient-to-r from-[#800080] to-purple-500 flex items-center justify-center">
+                      <div className="h-8 w-8 rounded-full bg-gradient-to-r from-brand-600 to-purple-500 flex items-center justify-center">
                         <span className="text-xs font-bold text-white">
                           {emp.first_name?.charAt(0)}
                         </span>
@@ -903,7 +898,7 @@ const getTop3Rank = (employeeId) => {
               {upcomingAnniversaries.length > 3 && (
                 <button
                   onClick={() => setFilterUpcomingAnniversaries(true)}
-                  className="text-sm text-[#800080] hover:text-[#660066] flex items-center gap-1 px-3"
+                  className="text-sm text-brand-600 hover:text-brand-700 flex items-center gap-1 px-3"
                 >
                   +{upcomingAnniversaries.length - 3} more anniversaries →
                 </button>
@@ -976,12 +971,12 @@ const getTop3Rank = (employeeId) => {
       )}
       {filterUpcomingAnniversaries && ( // Add this block
         <div className="flex items-center justify-between bg-purple-50 rounded-lg px-3 py-2">
-          <span className="text-sm text-[#660066]">
+          <span className="text-sm text-brand-700">
             🏆 Showing employees with upcoming work anniversaries
           </span>
           <button
             onClick={() => setFilterUpcomingAnniversaries(false)}
-            className="text-[#800080] hover:text-[#660066] text-sm"
+            className="text-brand-600 hover:text-brand-700 text-sm"
           >
             Clear filter →
           </button>
@@ -1076,7 +1071,7 @@ const getTop3Rank = (employeeId) => {
               )}
               {/* Show anniversary indicator if upcoming */}
               {upcomingAnniversaries.some((a) => a.id === emp.id) && (
-                <div className="mt-2 text-xs text-[#800080] flex items-center gap-1">
+                <div className="mt-2 text-xs text-brand-600 flex items-center gap-1">
                   <BuildingOfficeIcon className="h-3 w-3" />
                   Work anniversary soon!
                   {(() => {
@@ -1260,7 +1255,7 @@ const getTop3Rank = (employeeId) => {
                   const anniv = upcomingAnniversaries.find((a) => a.id === selectedEmployee.id);
                   return (
                     <div className="bg-purple-50 rounded-lg p-3 text-center">
-                      <p className="text-[#800080] font-medium text-sm">
+                      <p className="text-brand-600 font-medium text-sm">
                         🏆 Work anniversary soon! {anniv.yearsAtAnniversary} year
                         {anniv.yearsAtAnniversary !== 1 ? "s" : ""} with us!
                       </p>

@@ -1,3 +1,4 @@
+import { PageHeader } from "../components/ui";
 import { useState } from 'react';
 import { 
   ClockIcon, 
@@ -29,25 +30,22 @@ const AttendanceAdmin = () => {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold text-gray-800">Attendance Management</h1>
-        <p className="text-gray-600 mt-1">Track and manage employee attendance</p>
-      </div>
+      <PageHeader icon={ClockIcon} title="Attendance Management" subtitle="Track and manage employee attendance" />
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <div className="bg-gradient-to-r from-purple-50 to-purple-100 rounded-2xl p-6">
+        <div className="bg-white border border-brand-200 shadow-sm rounded-2xl p-6">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm text-[#800080] font-medium">Present Today</p>
-              <p className="text-2xl font-bold text-[#660066] mt-1">
+              <p className="text-sm text-brand-600 font-medium">Present Today</p>
+              <p className="text-2xl font-bold text-brand-700 mt-1">
                 {attendance.filter(a => a.status === 'present').length}
               </p>
             </div>
-            <UserGroupIcon className="h-8 w-8 text-[#800080]" />
+            <UserGroupIcon className="h-8 w-8 text-brand-600" />
           </div>
         </div>
         
-        <div className="bg-gradient-to-r from-yellow-50 to-yellow-100 rounded-2xl p-6">
+        <div className="bg-white border border-brand-200 shadow-sm rounded-2xl p-6">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-yellow-600 font-medium">Late Arrivals</p>
@@ -59,7 +57,7 @@ const AttendanceAdmin = () => {
           </div>
         </div>
         
-        <div className="bg-gradient-to-r from-red-50 to-red-100 rounded-2xl p-6">
+        <div className="bg-white border border-brand-200 shadow-sm rounded-2xl p-6">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-red-600 font-medium">Absent</p>
@@ -80,7 +78,7 @@ const AttendanceAdmin = () => {
             <input
               type="text"
               placeholder="Search employees..."
-              className="pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#800080]"
+              className="pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-600"
             />
           </div>
         </div>
@@ -110,8 +108,8 @@ const AttendanceAdmin = () => {
                 <tr key={record.id} className="hover:bg-gray-50">
                   <td className="px-6 py-4 whitespace-nowrap">
                     <div className="flex items-center">
-                      <div className="h-8 w-8 rounded-full bg-purple-100 flex items-center justify-center">
-                        <span className="text-sm font-medium text-[#800080]">
+                      <div className="h-8 w-8 rounded-full bg-brand-100 flex items-center justify-center">
+                        <span className="text-sm font-medium text-brand-600">
                           {record.name.charAt(0)}
                         </span>
                       </div>

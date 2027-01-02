@@ -1,3 +1,4 @@
+import { PageHeader } from "../components/ui";
 import { useState } from 'react';
 import { 
   ChartBarIcon, 
@@ -19,10 +20,7 @@ const Reports = () => {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold text-gray-800">Reports</h1>
-        <p className="text-gray-600 mt-1">Generate and download various reports</p>
-      </div>
+      <PageHeader icon={ChartBarIcon} title="Reports" subtitle="Generate and download various reports" />
 
       <div className="bg-white rounded-2xl shadow-sm p-6">
         <h2 className="text-lg font-semibold text-gray-800 mb-4">Generate Report</h2>
@@ -37,11 +35,11 @@ const Reports = () => {
                 onClick={() => setReportType('attendance')}
                 className={`p-4 border-2 rounded-xl text-center transition-all ${
                   reportType === 'attendance'
-                    ? 'border-[#800080] bg-purple-50'
+                    ? 'border-brand-600 bg-brand-50'
                     : 'border-gray-200 hover:border-gray-300'
                 }`}
               >
-                <ChartBarIcon className="h-6 w-6 mx-auto mb-2 text-[#800080]" />
+                <ChartBarIcon className="h-6 w-6 mx-auto mb-2 text-brand-600" />
                 <p className="font-medium text-gray-800">Attendance Report</p>
                 <p className="text-xs text-gray-500 mt-1">Daily/Weekly/Monthly attendance</p>
               </button>
@@ -50,7 +48,7 @@ const Reports = () => {
                 onClick={() => setReportType('leave')}
                 className={`p-4 border-2 rounded-xl text-center transition-all ${
                   reportType === 'leave'
-                    ? 'border-[#800080] bg-purple-50'
+                    ? 'border-brand-600 bg-brand-50'
                     : 'border-gray-200 hover:border-gray-300'
                 }`}
               >
@@ -63,11 +61,11 @@ const Reports = () => {
                 onClick={() => setReportType('employee')}
                 className={`p-4 border-2 rounded-xl text-center transition-all ${
                   reportType === 'employee'
-                    ? 'border-[#800080] bg-purple-50'
+                    ? 'border-brand-600 bg-brand-50'
                     : 'border-gray-200 hover:border-gray-300'
                 }`}
               >
-                <ChartBarIcon className="h-6 w-6 mx-auto mb-2 text-purple-600" />
+                <ChartBarIcon className="h-6 w-6 mx-auto mb-2 text-brand-600" />
                 <p className="font-medium text-gray-800">Employee Report</p>
                 <p className="text-xs text-gray-500 mt-1">Employee directory summary</p>
               </button>
@@ -83,7 +81,7 @@ const Reports = () => {
                 type="date"
                 value={dateRange.start}
                 onChange={(e) => setDateRange({ ...dateRange, start: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#800080]"
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-600"
               />
             </div>
             <div>
@@ -94,14 +92,14 @@ const Reports = () => {
                 type="date"
                 value={dateRange.end}
                 onChange={(e) => setDateRange({ ...dateRange, end: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#800080]"
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-600"
               />
             </div>
           </div>
 
           <button
             onClick={handleGenerateReport}
-            className="w-full py-3 bg-[#800080] text-white rounded-xl hover:bg-[#660066] transition-colors flex items-center justify-center"
+            className="w-full py-3 bg-brand-600 text-white rounded-xl hover:bg-brand-700 transition-colors flex items-center justify-center"
           >
             <DocumentArrowDownIcon className="h-5 w-5 mr-2" />
             Generate Report
@@ -117,7 +115,7 @@ const Reports = () => {
               <p className="font-medium text-gray-800">March 2024 - Attendance Summary</p>
               <p className="text-sm text-gray-500">Generated on March 20, 2024</p>
             </div>
-            <button className="text-[#800080] hover:text-[#660066]">
+            <button className="text-brand-600 hover:text-brand-700">
               <DocumentArrowDownIcon className="h-5 w-5" />
             </button>
           </div>
@@ -126,7 +124,7 @@ const Reports = () => {
               <p className="font-medium text-gray-800">Q1 2024 - Leave Report</p>
               <p className="text-sm text-gray-500">Generated on March 15, 2024</p>
             </div>
-            <button className="text-[#800080] hover:text-[#660066]">
+            <button className="text-brand-600 hover:text-brand-700">
               <DocumentArrowDownIcon className="h-5 w-5" />
             </button>
           </div>

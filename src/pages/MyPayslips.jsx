@@ -1,3 +1,4 @@
+import { Button, PageHeader } from "../components/ui";
 import { useState, useEffect } from 'react';
 import { 
   CalendarIcon, 
@@ -131,14 +132,14 @@ const MyPayslips = () => {
           handleViewPayslip(payslip);
         }
       }}
-      className="bg-white rounded-xl shadow-sm hover:shadow-md transition-all duration-200 overflow-hidden cursor-pointer group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#800080]"
+      className="bg-white rounded-xl shadow-sm hover:shadow-md transition-all duration-200 overflow-hidden cursor-pointer group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
     >
       <div className="p-4 sm:p-5">
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 mb-3">
           <div className="flex items-center space-x-3">
-            <div className="p-2 bg-purple-100 rounded-lg group-hover:bg-purple-200 transition-colors flex-shrink-0">
-              <DocumentTextIcon className="h-5 w-5 sm:h-6 sm:w-6 text-[#800080]" />
+            <div className="p-2 bg-brand-100 rounded-lg group-hover:bg-brand-200 transition-colors flex-shrink-0">
+              <DocumentTextIcon className="h-5 w-5 sm:h-6 sm:w-6 text-brand-600" />
             </div>
             <div>
               <h3 className="text-sm sm:text-base font-semibold text-gray-800">
@@ -153,7 +154,7 @@ const MyPayslips = () => {
             <button
               type="button"
               onClick={(e) => handleDownload(e, payslip.id)}
-              className="min-h-[44px] min-w-[44px] sm:min-h-0 sm:min-w-0 inline-flex items-center justify-center p-1.5 text-gray-400 hover:text-[#800080] transition-colors rounded-lg hover:bg-purple-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#800080]"
+              className="min-h-[44px] min-w-[44px] sm:min-h-0 sm:min-w-0 inline-flex items-center justify-center p-1.5 text-gray-400 hover:text-brand-600 transition-colors rounded-lg hover:bg-brand-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
               title="Download PDF"
               aria-label="Download payslip PDF"
             >
@@ -186,7 +187,7 @@ const MyPayslips = () => {
           <div className="text-xs text-gray-500">
             Days Present: {payslip.days_present || 0}
           </div>
-          <span className="text-[#800080] group-hover:text-[#660066] text-xs sm:text-sm font-medium">
+          <span className="text-brand-600 group-hover:text-brand-700 text-xs sm:text-sm font-medium">
             View Details →
           </span>
         </div>
@@ -198,7 +199,7 @@ const MyPayslips = () => {
     return (
       <div className="flex items-center justify-center h-96">
         <div className="text-center">
-          <ArrowPathIcon className="h-10 w-10 sm:h-12 sm:w-12 text-[#800080] animate-spin mx-auto mb-4" />
+          <ArrowPathIcon className="h-10 w-10 sm:h-12 sm:w-12 text-brand-600 animate-spin mx-auto mb-4" />
           <p className="text-sm sm:text-base text-gray-500">Loading your payslips...</p>
         </div>
       </div>
@@ -208,20 +209,16 @@ const MyPayslips = () => {
   return (
     <div className="space-y-4 sm:space-y-6">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-        <div>
-          <h1 className="text-xl sm:text-2xl font-bold text-gray-800">My Payslips</h1>
-          <p className="text-sm text-gray-600 mt-1">View and download your monthly payslips</p>
-        </div>
-        {/* Mobile Filter Button */}
-        <button
-          onClick={() => setShowFilters(!showFilters)}
-          className="sm:hidden flex items-center justify-center px-4 py-2 border border-gray-300 rounded-xl text-gray-700 hover:bg-gray-50"
-        >
-          <FunnelIcon className="h-5 w-5 mr-2" />
-          Filters {hasActiveFilters && `(${selectedYear || selectedMonth ? '1' : '0'})`}
-        </button>
-      </div>
+      <PageHeader
+        icon={CurrencyDollarIcon}
+        title="My Payslips"
+        subtitle="View and download your monthly payslips"
+        actions={
+          <Button variant="secondary" icon={FunnelIcon} className="sm:hidden" onClick={() => setShowFilters(!showFilters)}>
+            Filters {hasActiveFilters && `(${selectedYear || selectedMonth ? '1' : '0'})`}
+          </Button>
+        }
+      />
 
       {/* Inline Error Banner */}
       {errorMessage && (
@@ -234,7 +231,7 @@ const MyPayslips = () => {
             type="button"
             onClick={() => setErrorMessage('')}
             aria-label="Dismiss error"
-            className="ml-3 rounded p-1 hover:bg-red-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#800080]"
+            className="ml-3 rounded p-1 hover:bg-red-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
           >
             <XMarkIcon className="h-4 w-4" />
           </button>
@@ -243,17 +240,17 @@ const MyPayslips = () => {
 
       {/* Summary Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 gap-4 sm:gap-6">
-        <div className="rounded-xl sm:rounded-2xl bg-gradient-to-r from-purple-50 to-purple-100 p-4 sm:p-6">
+        <div className="rounded-2xl border border-brand-200 bg-white shadow-sm p-4 sm:p-6">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-xs sm:text-sm text-[#800080] font-medium">Total Payslips</p>
-              <p className="text-xl sm:text-2xl font-bold text-[#660066] mt-1">{pagination.total}</p>
+              <p className="text-xs sm:text-sm text-brand-600 font-medium">Total Payslips</p>
+              <p className="text-xl sm:text-2xl font-bold text-brand-700 mt-1">{pagination.total}</p>
             </div>
-            <CalendarIcon className="h-6 w-6 sm:h-8 sm:w-8 text-[#800080]" />
+            <CalendarIcon className="h-6 w-6 sm:h-8 sm:w-8 text-brand-600" />
           </div>
         </div>
         
-        <div className="rounded-xl sm:rounded-2xl bg-gradient-to-r from-green-50 to-green-100 p-4 sm:p-6">
+        <div className="rounded-2xl border border-brand-200 bg-white shadow-sm p-4 sm:p-6">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-xs sm:text-sm text-green-600 font-medium">Latest Net Salary</p>
@@ -263,13 +260,13 @@ const MyPayslips = () => {
           </div>
         </div>
         
-        {/* <div className="col-span-1 sm:col-span-2 lg:col-span-1 rounded-xl sm:rounded-2xl bg-gradient-to-r from-purple-50 to-purple-100 p-4 sm:p-6">
+        {/* <div className="col-span-1 sm:col-span-2 lg:col-span-1 rounded-xl sm:rounded-2xl bg-gradient-to-r from-brand-50 to-brand-100 p-4 sm:p-6">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-xs sm:text-sm text-purple-600 font-medium">Year-to-Date</p>
-              <p className="text-xl sm:text-2xl font-bold text-purple-700 mt-1">{formatCurrency(calculateYearToDate())}</p>
+              <p className="text-xs sm:text-sm text-brand-600 font-medium">Year-to-Date</p>
+              <p className="text-xl sm:text-2xl font-bold text-brand-700 mt-1">{formatCurrency(calculateYearToDate())}</p>
             </div>
-            <CurrencyDollarIcon className="h-6 w-6 sm:h-8 sm:w-8 text-purple-500" />
+            <CurrencyDollarIcon className="h-6 w-6 sm:h-8 sm:w-8 text-brand-600" />
           </div>
         </div> */}
       </div>
@@ -282,7 +279,7 @@ const MyPayslips = () => {
             <select
               value={selectedYear}
               onChange={(e) => setSelectedYear(e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#800080] text-sm"
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-600 text-sm"
             >
               {years.map(year => (
                 <option key={year || 'all'} value={year}>{year || 'All Years'}</option>
@@ -294,7 +291,7 @@ const MyPayslips = () => {
             <select
               value={selectedMonth}
               onChange={(e) => setSelectedMonth(e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#800080] text-sm"
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-600 text-sm"
             >
               {months.map(month => (
                 <option key={month.value} value={month.value}>{month.label}</option>
@@ -328,7 +325,7 @@ const MyPayslips = () => {
           {hasActiveFilters && (
             <button
               onClick={resetFilters}
-              className="mt-4 text-[#800080] hover:text-[#660066] text-sm"
+              className="mt-4 text-brand-600 hover:text-brand-700 text-sm"
             >
               Clear Filters
             </button>

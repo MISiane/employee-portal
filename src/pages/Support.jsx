@@ -1,3 +1,4 @@
+import { PageHeader } from "../components/ui";
 import { useState, useEffect } from 'react';
 import { 
   ChatBubbleLeftIcon, 
@@ -40,7 +41,7 @@ const Support = () => {
     { id: 'bug', label: 'Bug Report', icon: BugAntIcon, color: 'text-red-600', bg: 'bg-red-50' },
     { id: 'suggestion', label: 'Suggestion', icon: LightBulbIcon, color: 'text-yellow-600', bg: 'bg-yellow-50' },
     { id: 'issue', label: 'System Issue', icon: ExclamationTriangleIcon, color: 'text-orange-600', bg: 'bg-orange-50' },
-    { id: 'question', label: 'Question', icon: QuestionMarkCircleIcon, color: 'text-[#800080]', bg: 'bg-purple-50' },
+    { id: 'question', label: 'Question', icon: QuestionMarkCircleIcon, color: 'text-brand-600', bg: 'bg-brand-50' },
   ];
 
   useEffect(() => {
@@ -99,15 +100,11 @@ const Support = () => {
   return (
     <div className="max-w-6xl mx-auto space-y-6 px-4 sm:px-0">
       {/* Header */}
-      <div className="bg-gradient-to-r from-purple-600 to-indigo-600 rounded-2xl p-6 text-white shadow-md">
-        <div className="flex items-center space-x-3 mb-2">
-          <ChatBubbleLeftIcon className="h-8 w-8" />
-          <h1 className="text-2xl font-bold">Help & Support</h1>
-        </div>
-        <p className="text-purple-100">
-          Get answers to common questions or submit feedback to help us improve
-        </p>
-      </div>
+      <PageHeader
+        icon={ChatBubbleLeftIcon}
+        title="Help & Support"
+        subtitle="Get answers to common questions or submit feedback to help us improve"
+      />
 
       {/* Tabs */}
       <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
@@ -116,8 +113,8 @@ const Support = () => {
             onClick={() => setActiveTab('faq')}
             className={`flex items-center px-6 py-3 text-sm font-medium transition-colors ${
               activeTab === 'faq'
-                ? 'border-b-2 border-purple-600 text-purple-600 bg-white'
-                : 'text-gray-600 hover:text-purple-600 hover:bg-gray-100'
+                ? 'border-b-2 border-brand-600 text-brand-600 bg-white'
+                : 'text-gray-600 hover:text-brand-600 hover:bg-gray-100'
             }`}
           >
             <QuestionMarkCircleIcon className="h-5 w-5 mr-2" />
@@ -127,8 +124,8 @@ const Support = () => {
             onClick={() => setActiveTab('feedback')}
             className={`flex items-center px-6 py-3 text-sm font-medium transition-colors ${
               activeTab === 'feedback'
-                ? 'border-b-2 border-purple-600 text-purple-600 bg-white'
-                : 'text-gray-600 hover:text-purple-600 hover:bg-gray-100'
+                ? 'border-b-2 border-brand-600 text-brand-600 bg-white'
+                : 'text-gray-600 hover:text-brand-600 hover:bg-gray-100'
             }`}
           >
             <ChatBubbleLeftIcon className="h-5 w-5 mr-2" />
@@ -151,7 +148,7 @@ const Support = () => {
                       setFaqForm({ question: '', answer: '', category: 'general' });
                       setShowFaqModal(true);
                     }}
-                    className="inline-flex items-center px-3 py-1.5 bg-purple-600 text-white rounded-lg hover:bg-purple-700 text-sm"
+                    className="inline-flex items-center px-3 py-1.5 bg-brand-600 text-white rounded-lg hover:bg-brand-700 text-sm"
                   >
                     <PlusIcon className="h-4 w-4 mr-1" />
                     Add FAQ
@@ -182,7 +179,7 @@ const Support = () => {
                                   setFaqForm(faq);
                                   setShowFaqModal(true);
                                 }}
-                                className="text-[#800080] hover:text-[#660066] text-sm"
+                                className="text-brand-600 hover:text-brand-700 text-sm"
                               >
                                 <PencilIcon className="h-4 w-4" />
                               </button>
@@ -213,14 +210,14 @@ const Support = () => {
             <div>
               {!showFeedbackForm ? (
                 <div className="text-center py-8">
-                  <ChatBubbleLeftIcon className="h-16 w-16 text-purple-300 mx-auto mb-4" />
+                  <ChatBubbleLeftIcon className="h-16 w-16 text-brand-200 mx-auto mb-4" />
                   <h3 className="text-lg font-semibold text-gray-800 mb-2">Share Your Feedback</h3>
                   <p className="text-gray-600 mb-6">
                     Help us improve by reporting bugs or suggesting features
                   </p>
                   <button
                     onClick={() => setShowFeedbackForm(true)}
-                    className="px-6 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700"
+                    className="px-6 py-2 bg-brand-600 text-white rounded-lg hover:bg-brand-700"
                   >
                     Submit Feedback
                   </button>
@@ -237,7 +234,7 @@ const Support = () => {
                       setShowFeedbackForm(false);
                       setSubmitted(false);
                     }}
-                    className="mt-4 text-purple-600 hover:text-purple-700"
+                    className="mt-4 text-brand-600 hover:text-brand-700"
                   >
                     Submit another
                   </button>
@@ -281,7 +278,7 @@ const Support = () => {
                       onChange={(e) => setTitle(e.target.value)}
                       required
                       placeholder="Brief summary of your feedback"
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-600"
                     />
                   </div>
 
@@ -296,7 +293,7 @@ const Support = () => {
                       required
                       rows="5"
                       placeholder="Please provide detailed information..."
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-600"
                     />
                   </div>
 
@@ -318,7 +315,7 @@ const Support = () => {
                     <button
                       type="submit"
                       disabled={submitting}
-                      className="flex-1 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 disabled:opacity-50"
+                      className="flex-1 px-4 py-2 bg-brand-600 text-white rounded-lg hover:bg-brand-700 disabled:opacity-50"
                     >
                       {submitting ? 'Submitting...' : 'Submit Feedback'}
                     </button>
@@ -344,7 +341,7 @@ const Support = () => {
                   type="text"
                   value={faqForm.question}
                   onChange={(e) => setFaqForm({ ...faqForm, question: e.target.value })}
-                  className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
+                  className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-600"
                 />
               </div>
               <div>
@@ -353,7 +350,7 @@ const Support = () => {
                   value={faqForm.answer}
                   onChange={(e) => setFaqForm({ ...faqForm, answer: e.target.value })}
                   rows="4"
-                  className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
+                  className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-600"
                 />
               </div>
               <div>
@@ -361,7 +358,7 @@ const Support = () => {
                 <select
                   value={faqForm.category}
                   onChange={(e) => setFaqForm({ ...faqForm, category: e.target.value })}
-                  className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
+                  className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-600"
                 >
                   <option value="general">General</option>
                   <option value="leave">Leave</option>
@@ -389,7 +386,7 @@ const Support = () => {
                   }
                   setShowFaqModal(false);
                 }}
-                className="flex-1 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700"
+                className="flex-1 px-4 py-2 bg-brand-600 text-white rounded-lg hover:bg-brand-700"
               >
                 {editingFaq ? 'Update' : 'Create'}
               </button>

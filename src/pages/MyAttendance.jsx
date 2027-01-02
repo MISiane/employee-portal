@@ -1,13 +1,11 @@
+import { PageHeader } from "../components/ui";
 import { useState } from 'react';
 import { ClockIcon, CalendarIcon } from '@heroicons/react/24/outline';
 
 const MyAttendance = () => {
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold text-gray-800">My Attendance</h1>
-        <p className="text-gray-600 mt-1">View your attendance records</p>
-      </div>
+      <PageHeader icon={ClockIcon} title="My Attendance" subtitle="View your attendance records" />
 
       <div className="bg-white rounded-2xl shadow-sm p-8 text-center">
         <ClockIcon className="h-16 w-16 text-gray-400 mx-auto mb-4" />

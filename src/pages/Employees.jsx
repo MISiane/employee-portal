@@ -1,3 +1,4 @@
+import { Button, PageHeader, Pagination } from "../components/ui";
 import { useState, useEffect } from 'react';
 import { 
   PlusIcon, 
@@ -194,8 +195,8 @@ const Employees = () => {
       return <ArrowsUpDownIcon className="h-4 w-4 ml-1 inline text-gray-400" />;
     }
     return sortDirection === 'asc' 
-      ? <ArrowUpIcon className="h-4 w-4 ml-1 inline text-purple-600" />
-      : <ArrowDownIcon className="h-4 w-4 ml-1 inline text-purple-600" />;
+      ? <ArrowUpIcon className="h-4 w-4 ml-1 inline text-brand-600" />
+      : <ArrowDownIcon className="h-4 w-4 ml-1 inline text-brand-600" />;
   };
 
   const handleDelete = async () => {
@@ -377,26 +378,14 @@ const Employees = () => {
   }
 
   return (
-    <div className="space-y-6 bg-gradient-to-br from-purple-50 via-white to-indigo-50 p-4 rounded-2xl">
+    <div className="space-y-6">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between bg-[#800080] p-6 rounded-2xl text-white shadow-md">
-        <div>
-          <h1 className="text-2xl font-bold">Employees</h1>
-          <p className="text-purple-100 mt-1">Manage your team members</p>
-          {hasActiveFilters && (
-            <p className="text-purple-200 text-sm mt-2">
-              Filtered: {totalEmployees} employee{totalEmployees !== 1 ? 's' : ''} found
-            </p>
-          )}
-        </div>
-        <button
-          onClick={handleAdd}
-          className="mt-4 sm:mt-0 inline-flex items-center px-5 py-2.5 bg-white text-[#800080] rounded-xl font-medium hover:bg-[#f5e6f7] transition"
-        >
-          <PlusIcon className="h-5 w-5 mr-2" />
-          Add Employee
-        </button>
-      </div>
+      <PageHeader
+        icon={UserGroupIcon}
+        title="Employees"
+        subtitle={hasActiveFilters ? `Manage your team members · Filtered: ${totalEmployees} employee${totalEmployees !== 1 ? 's' : ''} found` : "Manage your team members"}
+        actions={<Button icon={PlusIcon} onClick={handleAdd}>Add Employee</Button>}
+      />
 
       {/* Inline Feedback Banner */}
       {feedback && (
@@ -413,7 +402,7 @@ const Employees = () => {
             type="button"
             onClick={() => setFeedback(null)}
             aria-label="Dismiss message"
-            className="ml-3 rounded p-1 hover:bg-black/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#800080]"
+            className="ml-3 rounded p-1 hover:bg-black/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
           >
             <XMarkIcon className="h-4 w-4" />
           </button>
@@ -421,17 +410,17 @@ const Employees = () => {
       )}
 
       {/* Search and Filters */}
-      <div className="bg-white border border-purple-100 rounded-2xl p-4 shadow-sm">
+      <div className="bg-white border border-brand-200 rounded-2xl p-4 shadow-sm">
         <div className="flex flex-col md:flex-row gap-4">
           <div className="flex-1 relative">
-            <MagnifyingGlassIcon className="h-5 w-5 text-purple-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <MagnifyingGlassIcon className="h-5 w-5 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               placeholder="Search by name, email, or employee code..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               onKeyPress={(e) => e.key === 'Enter' && handleSearch()}
-              className="w-full pl-10 pr-4 py-2 border border-purple-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500"
+              className="w-full pl-10 pr-4 py-2 border border-brand-200 rounded-[10px] focus:outline-none focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20"
             />
           </div>
           <button
@@ -439,17 +428,17 @@ const Employees = () => {
             onClick={() => setShowFilters(!showFilters)}
             aria-label="Filter employees"
             aria-expanded={showFilters}
-            className={`px-4 py-2 border rounded-xl transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#800080] ${
+            className={`px-4 py-2 border rounded-xl transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 ${
               showFilters 
-                ? 'bg-[#800080] text-white border-[#800080]' 
-                : 'border-[#e6cce6] hover:bg-[#f5e6f7]'
+                ? 'bg-brand-600 text-white border-brand-600' 
+                : 'border-brand-200 hover:bg-brand-100'
             }`}
           >
             <FunnelIcon className="h-5 w-5" />
           </button>
           <button
             onClick={handleSearch}
-            className="px-6 py-2 bg-[#800080] text-white rounded-xl hover:bg-[#660066] transition"
+            className="px-6 py-2 bg-brand-600 text-white rounded-[10px] font-semibold hover:bg-brand-700 transition"
           >
             Search
           </button>
@@ -471,7 +460,7 @@ const Employees = () => {
             <button
               type="button"
               onClick={() => { setSelectedStatus(''); setCurrentPage(1); }}
-              className="text-purple-700 hover:text-purple-900 underline"
+              className="text-brand-700 hover:text-brand-900 underline"
             >
               Show all
             </button>
@@ -488,7 +477,7 @@ const Employees = () => {
                 <select
                   value={selectedDepartment}
                   onChange={(e) => setSelectedDepartment(e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-600"
                 >
                   <option value="">All Departments</option>
                   {departments.map(dept => (
@@ -503,7 +492,7 @@ const Employees = () => {
                 <select
                   value={selectedStatus}
                   onChange={(e) => setSelectedStatus(e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-600"
                 >
                   <option value="">All Status</option>
                   <option value="active">Active</option>
@@ -516,13 +505,13 @@ const Employees = () => {
       </div>
 
       {/* Table - Responsive */}
-      <div className="bg-white border border-purple-100 rounded-2xl shadow-sm overflow-hidden">
+      <div className="bg-white border border-brand-200 rounded-2xl shadow-sm overflow-hidden">
         {/* Mobile view - Card layout */}
         <div className="block md:hidden divide-y divide-gray-200">
           {loading ? (
             <div className="p-6 text-center">
               <div className="flex justify-center">
-                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-purple-600"></div>
+                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-brand-600"></div>
               </div>
               <p className="mt-2 text-gray-500">Loading employees...</p>
             </div>
@@ -531,17 +520,17 @@ const Employees = () => {
               <UserCircleIcon className="h-12 w-12 mx-auto mb-2 text-gray-300" />
               <p>No employees found</p>
               {hasActiveFilters && (
-                <button onClick={clearFilters} className="mt-2 text-purple-600 hover:text-purple-700 text-sm">
+                <button onClick={clearFilters} className="mt-2 text-brand-600 hover:text-brand-700 text-sm">
                   Clear filters to see all employees
                 </button>
               )}
             </div>
           ) : (
             employees.map((emp) => (
-              <div key={emp.id} className="p-4 hover:bg-purple-50 transition-colors">
+              <div key={emp.id} className="p-4 hover:bg-brand-50 transition-colors">
                 <div className="flex items-start justify-between mb-3">
                   <div
-                    className="flex items-center space-x-3 cursor-pointer min-w-0 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#800080]"
+                    className="flex items-center space-x-3 cursor-pointer min-w-0 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
                     role="link"
                     tabIndex={0}
                     onClick={() => handleView(emp)}
@@ -552,7 +541,7 @@ const Employees = () => {
                       }
                     }}
                   >
-                    <div className="h-10 w-10 rounded-full bg-gradient-to-br from-purple-500 to-indigo-600 text-white flex items-center justify-center font-semibold shadow ring-2 ring-purple-200">
+                    <div className="h-10 w-10 rounded-full bg-brand-100 text-brand-700 flex items-center justify-center font-semibold shadow ring-2 ring-purple-200">
                       {emp.first_name?.[0]}{emp.last_name?.[0]}
                     </div>
                     <div>
@@ -565,7 +554,7 @@ const Employees = () => {
                   <div className="flex items-center space-x-1" onClick={(e) => e.stopPropagation()}>
                     <button
                       onClick={() => handleEdit(emp)}
-                      className="p-2 text-indigo-600 hover:text-indigo-800 transition rounded-lg hover:bg-indigo-50"
+                      className="p-2 text-brand-600 hover:text-brand-700 transition rounded-lg hover:bg-brand-100"
                       title="Edit"
                       aria-label={`Edit ${emp.first_name} ${emp.last_name}`}
                     >
@@ -607,39 +596,39 @@ const Employees = () => {
         {/* Desktop view - Table */}
         <div className="hidden md:block overflow-x-auto">
           <table className="min-w-full">
-            <thead className="bg-purple-50">
+            <thead className="bg-brand-50">
               <tr>
                 <th 
-                  className="px-4 lg:px-6 py-3 text-left text-xs font-medium text-purple-500 uppercase tracking-wider cursor-pointer hover:bg-purple-100 transition whitespace-nowrap"
+                  className="px-4 lg:px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wide cursor-pointer hover:bg-brand-100 transition whitespace-nowrap"
                   onClick={() => handleSort('first_name')}
                 >
                   Employee {getSortIcon('first_name')}
                 </th>
                 <th 
-                  className="px-4 lg:px-6 py-3 text-left text-xs font-medium text-purple-500 uppercase tracking-wider cursor-pointer hover:bg-purple-100 transition whitespace-nowrap"
+                  className="px-4 lg:px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wide cursor-pointer hover:bg-brand-100 transition whitespace-nowrap"
                   onClick={() => handleSort('employee_code')}
                 >
                   Code {getSortIcon('employee_code')}
                 </th>
                 <th 
-                  className="px-4 lg:px-6 py-3 text-left text-xs font-medium text-purple-500 uppercase tracking-wider cursor-pointer hover:bg-purple-100 transition whitespace-nowrap"
+                  className="px-4 lg:px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wide cursor-pointer hover:bg-brand-100 transition whitespace-nowrap"
                   onClick={() => handleSort('department')}
                 >
                   Department {getSortIcon('department')}
                 </th>
                 <th 
-                  className="px-4 lg:px-6 py-3 text-left text-xs font-medium text-purple-500 uppercase tracking-wider cursor-pointer hover:bg-purple-100 transition whitespace-nowrap"
+                  className="px-4 lg:px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wide cursor-pointer hover:bg-brand-100 transition whitespace-nowrap"
                   onClick={() => handleSort('position')}
                 >
                   Position {getSortIcon('position')}
                 </th>
                 <th 
-                  className="px-4 lg:px-6 py-3 text-left text-xs font-medium text-purple-500 uppercase tracking-wider cursor-pointer hover:bg-purple-100 transition whitespace-nowrap"
+                  className="px-4 lg:px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wide cursor-pointer hover:bg-brand-100 transition whitespace-nowrap"
                   onClick={() => handleSort('is_active')}
                 >
                   Status {getSortIcon('is_active')}
                 </th>
-                <th className="px-4 lg:px-6 py-3 text-right text-xs font-medium text-purple-500 uppercase tracking-wider whitespace-nowrap">
+                <th className="px-4 lg:px-6 py-3 text-right text-xs font-semibold text-gray-500 uppercase tracking-wide whitespace-nowrap">
                   Actions
                 </th>
               </tr>
@@ -649,7 +638,7 @@ const Employees = () => {
                 <tr>
                   <td colSpan="6" className="px-6 py-8 text-center">
                     <div className="flex justify-center">
-                      <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-purple-600"></div>
+                      <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-brand-600"></div>
                     </div>
                     <p className="mt-2 text-gray-500">Loading employees...</p>
                   </td>
@@ -660,7 +649,7 @@ const Employees = () => {
                     <UserCircleIcon className="h-12 w-12 mx-auto mb-2 text-gray-300" />
                     <p>No employees found</p>
                     {hasActiveFilters && (
-                      <button onClick={clearFilters} className="mt-2 text-purple-600 hover:text-purple-700 text-sm">
+                      <button onClick={clearFilters} className="mt-2 text-brand-600 hover:text-brand-700 text-sm">
                         Clear filters to see all employees
                       </button>
                     )}
@@ -671,7 +660,7 @@ const Employees = () => {
                   <tr
                     key={emp.id}
                     tabIndex={0}
-                    className="hover:bg-purple-50 transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#800080]"
+                    className="hover:bg-brand-50 transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-600"
                     onClick={() => handleView(emp)}
                     onKeyDown={(e) => {
                       if (e.key === 'Enter' || e.key === ' ') {
@@ -682,7 +671,7 @@ const Employees = () => {
                   >
                     <td className="px-4 lg:px-6 py-4 whitespace-nowrap">
                       <div className="flex items-center">
-                        <div className="h-9 w-9 lg:h-10 lg:w-10 rounded-full bg-gradient-to-br from-purple-500 to-indigo-600 text-white flex items-center justify-center font-semibold shadow ring-2 ring-purple-200">
+                        <div className="h-9 w-9 lg:h-10 lg:w-10 rounded-full bg-brand-100 text-brand-700 flex items-center justify-center font-semibold shadow ring-2 ring-purple-200">
                           {emp.first_name?.[0]}{emp.last_name?.[0]}
                         </div>
                         <div className="ml-3">
@@ -723,7 +712,7 @@ const Employees = () => {
                       <div className="inline-flex items-center gap-1">
                         <button
                           onClick={() => handleEdit(emp)}
-                          className="p-2 text-indigo-600 hover:text-indigo-800 transition rounded-lg hover:bg-indigo-50"
+                          className="p-2 text-brand-600 hover:text-brand-700 transition rounded-lg hover:bg-brand-100"
                           title="Edit"
                           aria-label={`Edit ${emp.first_name} ${emp.last_name}`}
                         >
@@ -740,32 +729,7 @@ const Employees = () => {
         </div>
 
         {/* Pagination */}
-        {totalPages > 1 && (
-          <div className="px-4 lg:px-6 py-4 border-t border-gray-200 flex flex-col sm:flex-row items-center justify-between gap-3">
-            <div className="text-xs sm:text-sm text-gray-700 text-center sm:text-left">
-              Showing page {currentPage} of {totalPages} ({totalEmployees} total employees)
-            </div>
-            <div className="flex gap-2">
-              <button
-                onClick={() => setCurrentPage(p => Math.max(p - 1, 1))}
-                disabled={currentPage === 1}
-                className="px-3 py-1.5 border border-gray-300 rounded-md disabled:opacity-50 disabled:cursor-not-allowed hover:bg-gray-50 transition text-sm"
-              >
-                Previous
-              </button>
-              <span className="px-3 py-1.5 text-sm hidden sm:inline-block">
-                Page {currentPage} of {totalPages}
-              </span>
-              <button
-                onClick={() => setCurrentPage(p => Math.min(p + 1, totalPages))}
-                disabled={currentPage === totalPages}
-                className="px-3 py-1.5 border border-gray-300 rounded-md disabled:opacity-50 disabled:cursor-not-allowed hover:bg-gray-50 transition text-sm"
-              >
-                Next
-              </button>
-            </div>
-          </div>
-        )}
+        <Pagination page={currentPage} totalPages={totalPages} total={totalEmployees} pageSize={10} onChange={setCurrentPage} />
       </div>
 
       {/* Password Reset Modal */}
@@ -788,7 +752,7 @@ const Employees = () => {
               type="button"
               onClick={handleCopyPassword}
               aria-label="Copy temporary password"
-              className="p-1.5 text-yellow-600 hover:text-yellow-800 hover:bg-yellow-100 rounded-lg transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#800080]"
+              className="p-1.5 text-yellow-600 hover:text-yellow-800 hover:bg-yellow-100 rounded-lg transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
               title="Copy to clipboard"
             >
               {copied ? (
@@ -810,7 +774,7 @@ const Employees = () => {
             <button
               type="button"
               onClick={handleCopyPassword}
-              className="flex-1 px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition flex items-center justify-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#800080]"
+              className="flex-1 px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition flex items-center justify-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
             >
               <ClipboardDocumentIcon className="h-4 w-4" />
               Copy Password
@@ -826,14 +790,14 @@ const Employees = () => {
                   employee_code: resetPasswordData.employeeCode
                 }
               })}
-              className="flex-1 px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#800080]"
+              className="flex-1 px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
             >
               Credential card
             </button>
             <button
               type="button"
               onClick={() => setShowPasswordModal(false)}
-              className="flex-1 px-4 py-2 bg-[#800080] text-white rounded-lg hover:bg-[#660066] transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#800080]"
+              className="flex-1 px-4 py-2 bg-brand-600 text-white rounded-lg hover:bg-brand-700 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
             >
               Done
             </button>

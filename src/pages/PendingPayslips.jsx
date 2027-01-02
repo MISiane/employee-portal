@@ -1,3 +1,4 @@
+import { Button, PageHeader } from "../components/ui";
 import { useState, useEffect } from 'react';
 import { 
   CheckCircleIcon, 
@@ -220,39 +221,23 @@ const PendingPayslips = () => {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="bg-gradient-to-r from-orange-500 to-red-500 rounded-2xl p-6 text-white shadow-md">
-        <div className="flex items-center justify-between">
-          <div>
-            <div className="flex items-center space-x-3 mb-2">
-              <ClipboardDocumentCheckIcon className="h-8 w-8" />
-              <h1 className="text-2xl font-bold">Pending Payslips</h1>
-            </div>
-            <p className="text-orange-100">
-              Review and approve bulk uploaded payslips before employees can see them
-            </p>
-          </div>
-          <div className="flex space-x-2">
-            {pagination.total > 0 && (
-              <>
-                <button
-                  onClick={handleRejectAll}
-                  disabled={processing}
-                  className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition font-medium disabled:opacity-50"
-                >
-                  Reject All ({pagination.total})
-                </button>
-                <button
-                  onClick={handleApproveAll}
-                  disabled={processing}
-                  className="px-4 py-2 bg-white text-orange-600 rounded-lg hover:bg-orange-50 transition font-medium disabled:opacity-50"
-                >
-                  Approve All ({pagination.total})
-                </button>
-              </>
-            )}
-          </div>
-        </div>
-      </div>
+      <PageHeader
+        icon={ClipboardDocumentCheckIcon}
+        title="Pending Payslips"
+        subtitle="Review and approve bulk uploaded payslips before employees can see them"
+        actions={
+          pagination.total > 0 && (
+            <>
+              <Button variant="danger" onClick={handleRejectAll} disabled={processing}>
+                Reject All ({pagination.total})
+              </Button>
+              <Button onClick={handleApproveAll} disabled={processing}>
+                Approve All ({pagination.total})
+              </Button>
+            </>
+          )
+        }
+      />
 
       {/* Stats */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -260,9 +245,9 @@ const PendingPayslips = () => {
           <p className="text-sm text-yellow-600">Pending Review</p>
           <p className="text-2xl font-bold text-yellow-700">{pagination.total}</p>
         </div>
-        <div className="bg-purple-50 rounded-xl p-4 border border-purple-200">
-          <p className="text-sm text-[#800080]">Current Page</p>
-          <p className="text-2xl font-bold text-[#660066]">{payslips.length}</p>
+        <div className="bg-brand-50 rounded-xl p-4 border border-brand-200">
+          <p className="text-sm text-brand-600">Current Page</p>
+          <p className="text-2xl font-bold text-brand-700">{payslips.length}</p>
         </div>
         <div className="bg-green-50 rounded-xl p-4 border border-green-200">
           <p className="text-sm text-green-600">Selected</p>
@@ -385,7 +370,7 @@ const PendingPayslips = () => {
                     <td className="px-6 py-4 text-right space-x-2">
                       <button
                         onClick={() => handleView(payslip)}
-                        className="inline-flex items-center px-3 py-1 bg-[#800080] text-white rounded-lg hover:bg-[#660066] text-sm"
+                        className="inline-flex items-center px-3 py-1 bg-brand-600 text-white rounded-lg hover:bg-brand-700 text-sm"
                         title="View Details"
                       >
                         <EyeIcon className="h-4 w-4 mr-1" />
