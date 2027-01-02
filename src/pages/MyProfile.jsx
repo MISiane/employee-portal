@@ -152,22 +152,9 @@ const themes = [
   },
 ];
 
-// Avatar colors (separate from themes, for the initials avatar only)
-const avatarColors = [
-  { name: "Blue", value: "blue", gradient: "from-blue-500 to-blue-600", bg: "bg-blue-500" },
-  { name: "Purple", value: "purple", gradient: "from-purple-500 to-purple-600", bg: "bg-purple-500" },
-  { name: "Green", value: "green", gradient: "from-green-500 to-green-600", bg: "bg-green-500" },
-  { name: "Orange", value: "orange", gradient: "from-orange-500 to-orange-600", bg: "bg-orange-500" },
-  { name: "Pink", value: "pink", gradient: "from-pink-500 to-pink-600", bg: "bg-pink-500" },
-  { name: "Teal", value: "teal", gradient: "from-teal-500 to-teal-600", bg: "bg-teal-500" },
-  { name: "Red", value: "red", gradient: "from-red-500 to-red-600", bg: "bg-red-500" },
-  { name: "Yellow", value: "yellow", gradient: "from-yellow-500 to-yellow-600", bg: "bg-yellow-500" },
-];
-
 const CUSTOMIZATION_TABS = [
-  { id: "avatar", label: "Avatar color", icon: PaintBrushIcon },
   { id: "picture", label: "Photo", icon: CameraIcon },
-  { id: "theme", label: "Theme", icon: SwatchIcon },
+  { id: "theme", label: "Theme color", icon: SwatchIcon },
 ];
 
 const DEFAULT_FORM = {
@@ -248,16 +235,9 @@ const InfoField = ({
   </div>
 );
 
-const SectionCard = ({ title, icon: Icon, children, className = "" }) => (
+const SectionCard = ({ title, children, className = "" }) => (
   <section className={`rounded-2xl border border-gray-200 bg-white p-4 sm:p-5 ${className}`}>
-    <h2 className="mb-4 flex items-center gap-2.5 text-base font-semibold text-gray-900">
-      {Icon && (
-        <span className="rounded-lg bg-brand-100 p-1.5">
-          <Icon className="h-4 w-4 text-brand-600" />
-        </span>
-      )}
-      {title}
-    </h2>
+    <h2 className="mb-4 text-base font-semibold text-gray-900">{title}</h2>
     {children}
   </section>
 );
@@ -283,12 +263,10 @@ const MyProfile = () => {
   const fileInputRef = useRef(null);
   const [completion, setCompletion] = useState({ percentage: 0, missingFields: [] });
   const [showCustomizationModal, setShowCustomizationModal] = useState(false);
-  const [activeTab, setActiveTab] = useState("avatar");
-  const [avatarColor, setAvatarColor] = useState(() => localStorage.getItem("avatarColor") || "blue");
+  const [activeTab, setActiveTab] = useState("theme");
   const [currentTheme, setCurrentTheme] = useState(() => localStorage.getItem("profileTheme") || "ocean");
 
   const isAdmin = user?.role === "admin";
-  const currentColor = avatarColors.find((c) => c.value === avatarColor) || avatarColors[0];
   const theme = themes.find((t) => t.value === currentTheme) || themes[0];
   const initials = `${profile?.first_name?.charAt(0) || ""}${profile?.last_name?.charAt(0) || ""}`.toUpperCase();
 
@@ -320,10 +298,6 @@ const MyProfile = () => {
   useEffect(() => {
     if (profile) calculateCompletion();
   }, [profile]);
-
-  useEffect(() => {
-    localStorage.setItem("avatarColor", avatarColor);
-  }, [avatarColor]);
 
   useEffect(() => {
     localStorage.setItem("profileTheme", currentTheme);
@@ -478,7 +452,7 @@ const MyProfile = () => {
   };
 
   const openCustomization = () => {
-    setActiveTab("avatar");
+    setActiveTab("theme");
     setShowCustomizationModal(true);
   };
 
@@ -567,7 +541,7 @@ const MyProfile = () => {
                 <img src={profile.avatar_url} alt="Profile" className="h-full w-full object-cover" />
               ) : (
                 <div
-                  className={`flex h-full w-full items-center justify-center bg-gradient-to-r ${currentColor.gradient}`}
+                  className={`flex h-full w-full items-center justify-center bg-gradient-to-r ${theme.primary}`}
                 >
                   <span className="text-3xl font-bold text-white">{initials}</span>
                 </div>
@@ -668,7 +642,7 @@ const MyProfile = () => {
         {/* Main column */}
         <div className="space-y-4 sm:space-y-5 lg:col-span-2">
           {/* About me */}
-          <SectionCard title="About me" icon={UserGroupIcon}>
+          <SectionCard title="About me">
             <div className="flex items-center justify-between gap-3">
               <p className="text-xs text-gray-500">Shown to teammates on the Meet the Team card.</p>
               {!aboutEditing && (
@@ -729,7 +703,7 @@ const MyProfile = () => {
           </SectionCard>
 
           {/* Personal information */}
-          <SectionCard title="Personal information" icon={PencilIcon}>
+          <SectionCard title="Personal information">
             <div className="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
               <InfoField
                 label="Email address"
@@ -765,7 +739,7 @@ const MyProfile = () => {
           </SectionCard>
 
           {/* Address */}
-          <SectionCard title="Address" icon={MapPinIcon}>
+          <SectionCard title="Address">
             <div className="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
               <InfoField
                 label="Street address"
@@ -809,7 +783,7 @@ const MyProfile = () => {
           </SectionCard>
 
           {/* Emergency contact */}
-          <SectionCard title="Emergency contact" icon={UserGroupIcon}>
+          <SectionCard title="Emergency contact">
             <div className="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
               <InfoField
                 label="Contact name"
@@ -891,7 +865,7 @@ const MyProfile = () => {
                   <button
                     type="button"
                     onClick={() => setEditing(true)}
-                    className="mt-4 w-full rounded-xl bg-brand-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-brand-700"
+                    className={`mt-4 w-full rounded-xl px-4 py-2 text-sm font-medium text-white transition ${theme.button} ${theme.buttonHover}`}
                   >
                     Complete your profile
                   </button>
@@ -901,7 +875,7 @@ const MyProfile = () => {
           </section>
 
           {/* Employment information */}
-          <SectionCard title="Employment" icon={BriefcaseIcon}>
+          <SectionCard title="Employment">
             <div className="space-y-4">
               <InfoField
                 label="Employee ID"
@@ -967,7 +941,7 @@ const MyProfile = () => {
           </SectionCard>
 
           {/* Government IDs */}
-          <SectionCard title="Government IDs" icon={IdentificationIcon}>
+          <SectionCard title="Government IDs">
             <div className="space-y-4">
               <InfoField
                 label="SSS number"
@@ -1100,46 +1074,6 @@ const MyProfile = () => {
           </div>
 
           <div className="py-4">
-            {/* Avatar colors */}
-            {activeTab === "avatar" && (
-              <div>
-                <div className="mb-4 text-center">
-                  <div
-                    className={`mx-auto mb-2 flex h-16 w-16 items-center justify-center rounded-full bg-gradient-to-r ${currentColor.gradient} shadow-md`}
-                  >
-                    <span className="text-2xl font-bold text-white">{initials}</span>
-                  </div>
-                  <p className="text-sm text-gray-600">Pick a color for your initials avatar.</p>
-                  <p className="text-xs text-gray-400">Used when you have no profile picture.</p>
-                </div>
-                <div className="grid grid-cols-4 gap-3">
-                  {avatarColors.map((color) => (
-                    <button
-                      key={color.value}
-                      type="button"
-                      onClick={() => {
-                        setAvatarColor(color.value);
-                        flashSuccess(`Avatar color changed to ${color.name}.`, 2000);
-                      }}
-                      aria-label={`${color.name} avatar color`}
-                      aria-pressed={avatarColor === color.value}
-                      title={color.name}
-                      className={`mx-auto h-11 w-11 rounded-full ${color.bg} transition hover:scale-105 ${
-                        avatarColor === color.value ? "ring-2 ring-brand-600 ring-offset-2" : ""
-                      }`}
-                    />
-                  ))}
-                </div>
-                <div className="mt-4 flex items-center justify-between border-t border-gray-100 pt-3">
-                  <span className="text-xs text-gray-500">Current color</span>
-                  <span className="flex items-center gap-2 text-sm font-medium text-gray-700">
-                    <span className={`h-5 w-5 rounded-full ${currentColor.bg}`} />
-                    {currentColor.name}
-                  </span>
-                </div>
-              </div>
-            )}
-
             {/* Profile picture */}
             {activeTab === "picture" && (
               <div>
@@ -1157,7 +1091,7 @@ const MyProfile = () => {
                     />
                   ) : (
                     <div
-                      className={`mx-auto flex h-24 w-24 items-center justify-center rounded-full bg-gradient-to-r ${currentColor.gradient} shadow-md`}
+                      className={`mx-auto flex h-24 w-24 items-center justify-center rounded-full bg-gradient-to-r ${theme.primary} shadow-md`}
                     >
                       <span className="text-3xl font-bold text-white">{initials}</span>
                     </div>
@@ -1205,12 +1139,14 @@ const MyProfile = () => {
             {activeTab === "theme" && (
               <div>
                 <div className="mb-4 text-center">
-                  <div className="mb-2 flex justify-center gap-2">
-                    <div className={`h-8 w-16 rounded-lg bg-gradient-to-r ${theme.primary}`} />
-                    <div className={`h-8 w-8 rounded ${theme.accentSolid}`} />
-                    <div className={`h-8 w-8 rounded ${theme.primarySolid}`} />
+                  <div
+                    className={`mx-auto mb-2 flex h-16 w-16 items-center justify-center rounded-full bg-gradient-to-r ${theme.primary} shadow-md`}
+                  >
+                    <span className="text-2xl font-bold text-white">{initials}</span>
                   </div>
-                  <p className="text-sm text-gray-600">Choose a color scheme for your profile header.</p>
+                  <p className="text-sm text-gray-600">
+                    Choose a color scheme. It applies to your profile header, initials avatar, and buttons.
+                  </p>
                 </div>
 
                 <div className="grid grid-cols-2 gap-3">
@@ -1227,7 +1163,14 @@ const MyProfile = () => {
                         currentTheme === option.value ? "border-brand-600" : "border-gray-200"
                       }`}
                     >
-                      <div className={`h-9 rounded-lg bg-gradient-to-r ${option.primary}`} />
+                      <div className="flex items-center gap-2">
+                        <span
+                          className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-r ${option.primary} text-xs font-bold text-white`}
+                        >
+                          {initials}
+                        </span>
+                        <span className={`h-9 flex-1 rounded-lg bg-gradient-to-r ${option.primary}`} />
+                      </div>
                       <div className="mt-2 flex gap-1">
                         <span className={`h-3 w-3 rounded ${option.accentSolid}`} />
                         <span className={`h-3 w-3 rounded ${option.primarySolid}`} />
