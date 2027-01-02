@@ -24,7 +24,7 @@ class ErrorBoundary extends Component {
             <p className="text-gray-600 mb-4">We're sorry, but something went wrong. Please try refreshing the page.</p>
             <button
               onClick={() => window.location.reload()}
-              className="px-4 py-2 bg-[#800080] text-white rounded-lg hover:bg-[#660066]"
+              className="px-4 py-2 bg-brand-600 text-white rounded-lg hover:bg-brand-700"
             >
               Refresh Page
             </button>

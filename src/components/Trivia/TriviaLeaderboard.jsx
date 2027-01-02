@@ -6,7 +6,7 @@ const medal = (rank) => (rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 
 
 const Row = ({ row, isMe }) => (
   <li
-    className={`flex items-center gap-3 rounded-xl px-3 py-2.5 ${isMe ? 'bg-purple-50 ring-1 ring-[#800080]/30' : 'bg-white'}`}
+    className={`flex items-center gap-3 rounded-xl px-3 py-2.5 ${isMe ? 'bg-purple-50 ring-1 ring-brand-600/30' : 'bg-white'}`}
   >
     <span className="w-8 flex-shrink-0 text-center text-sm font-bold text-gray-700">
       {medal(row.rank) || row.rank}
@@ -19,7 +19,7 @@ const Row = ({ row, isMe }) => (
     <div className="min-w-0 flex-1">
       <p className="truncate text-sm font-medium text-gray-900">
         {row.name}
-        {isMe && <span className="ml-2 rounded-full bg-[#800080] px-2 py-0.5 text-[10px] font-semibold text-white">You</span>}
+        {isMe && <span className="ml-2 rounded-full bg-brand-600 px-2 py-0.5 text-[10px] font-semibold text-white">You</span>}
       </p>
       <p className="truncate text-xs text-gray-500">
         {row.department || 'General'}
@@ -67,7 +67,7 @@ const TriviaLeaderboard = ({ bare = false }) => {
   const meInList = data?.leaders?.some((r) => r.user_id === data.me?.user_id);
 
   return (
-    <div className={bare ? '' : 'rounded-xl sm:rounded-2xl border border-[#e6cce6] bg-white p-4 sm:p-6 shadow-sm'}>
+    <div className={bare ? '' : 'rounded-xl sm:rounded-2xl border border-brand-200 bg-white p-4 sm:p-6 shadow-sm'}>
       <div className={`mb-4 flex flex-wrap items-center justify-between gap-2 ${bare ? 'pr-10' : ''}`}>
         <h2 className="text-base sm:text-lg font-bold text-gray-900">🏆 Leaderboard</h2>
         <div className="inline-flex rounded-xl bg-gray-100 p-1">
@@ -77,7 +77,7 @@ const TriviaLeaderboard = ({ bare = false }) => {
               type="button"
               onClick={() => setPeriod(t.id)}
               className={`whitespace-nowrap rounded-lg px-3 py-1.5 text-sm font-medium transition ${
-                period === t.id ? 'bg-white text-[#800080] shadow-sm' : 'text-gray-600 hover:text-gray-900'
+                period === t.id ? 'bg-white text-brand-600 shadow-sm' : 'text-gray-600 hover:text-gray-900'
               }`}
             >
               {t.label}
@@ -94,7 +94,7 @@ const TriviaLeaderboard = ({ bare = false }) => {
       {data && data.leaders.length > 0 && (
         <>
           <details className="mb-3 text-xs text-gray-600">
-            <summary className="cursor-pointer select-none font-medium text-[#800080]">How points work</summary>
+            <summary className="cursor-pointer select-none font-medium text-brand-600">How points work</summary>
             <div className="mt-2 space-y-3 rounded-xl bg-gray-50 p-3">
               <div className="grid grid-cols-3 gap-1.5 text-center">
                 <div className="rounded-lg bg-white px-1.5 py-2 ring-1 ring-gray-200">

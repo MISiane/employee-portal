@@ -1,3 +1,4 @@
+import { PageHeader } from "../components/ui";
 import { CloudArrowDownIcon, DevicePhoneMobileIcon, ShieldCheckIcon, QuestionMarkCircleIcon, CheckCircleIcon } from '@heroicons/react/24/outline';
 
 const MobileAppPage = () => {
@@ -5,17 +6,12 @@ const MobileAppPage = () => {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      <div className="max-w-2xl mx-auto px-4 py-4 sm:py-8 space-y-4 sm:space-y-6">
+      <div className="max-w-2xl mx-auto space-y-6">
         {/* Header */}
-        <div className="text-center">
-          <h1 className="text-xl sm:text-2xl md:text-3xl font-bold text-gray-800">Mobile App</h1>
-          <p className="text-sm sm:text-base text-gray-600 mt-1">
-            Install the Employee Portal on your Android device
-          </p>
-        </div>
+        <PageHeader icon={DevicePhoneMobileIcon} title="Mobile App" subtitle="Install the Employee Portal on your Android device" />
 
         {/* Download Card */}
-        <div className="bg-gradient-to-r from-[#800080] to-[#660066] rounded-2xl p-5 sm:p-6 text-white text-center shadow-lg">
+        <div className="bg-gradient-to-r from-brand-600 to-brand-700 rounded-2xl p-5 sm:p-6 text-white text-center shadow-lg">
           <div className="bg-white/20 rounded-full w-16 h-16 sm:w-20 sm:h-20 flex items-center justify-center mx-auto mb-3 sm:mb-4">
             <DevicePhoneMobileIcon className="h-8 w-8 sm:h-10 sm:w-10 text-white" />
           </div>
@@ -25,7 +21,7 @@ const MobileAppPage = () => {
             href={apkDownloadLink}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 bg-white text-purple-700 px-5 sm:px-6 py-2.5 sm:py-3 rounded-xl font-semibold text-sm sm:text-base hover:bg-gray-100 transition shadow-lg"
+            className="inline-flex items-center gap-2 bg-white text-brand-700 px-5 sm:px-6 py-2.5 sm:py-3 rounded-xl font-semibold text-sm sm:text-base hover:bg-gray-100 transition shadow-lg"
           >
             <CloudArrowDownIcon className="h-4 w-4 sm:h-5 sm:w-5" />
             Download APK
@@ -38,7 +34,7 @@ const MobileAppPage = () => {
         {/* Installation Instructions - Mobile Friendly */}
         <div className="bg-white rounded-xl p-4 sm:p-5 shadow-sm border border-gray-200">
           <div className="flex items-center gap-2 mb-4">
-            <QuestionMarkCircleIcon className="h-5 w-5 text-[#800080]" />
+            <QuestionMarkCircleIcon className="h-5 w-5 text-brand-600" />
             <h3 className="font-semibold text-gray-800 text-base sm:text-lg">
               How to Install
             </h3>
@@ -47,20 +43,20 @@ const MobileAppPage = () => {
           <div className="space-y-3 sm:space-y-4">
             {/* Step 1 */}
             <div className="flex gap-3">
-              <div className="flex-shrink-0 w-6 h-6 bg-purple-100 rounded-full flex items-center justify-center">
-                <span className="text-xs font-bold text-[#800080]">1</span>
+              <div className="flex-shrink-0 w-6 h-6 bg-brand-100 rounded-full flex items-center justify-center">
+                <span className="text-xs font-bold text-brand-600">1</span>
               </div>
               <div className="flex-1">
                 <p className="text-sm text-gray-700">
-                  Tap the <span className="font-semibold text-purple-600">Download APK</span> button above
+                  Tap the <span className="font-semibold text-brand-600">Download APK</span> button above
                 </p>
               </div>
             </div>
 
             {/* Step 2 */}
             <div className="flex gap-3">
-              <div className="flex-shrink-0 w-6 h-6 bg-purple-100 rounded-full flex items-center justify-center">
-                <span className="text-xs font-bold text-[#800080]">2</span>
+              <div className="flex-shrink-0 w-6 h-6 bg-brand-100 rounded-full flex items-center justify-center">
+                <span className="text-xs font-bold text-brand-600">2</span>
               </div>
               <div className="flex-1">
                 <p className="text-sm text-gray-700">
@@ -71,8 +67,8 @@ const MobileAppPage = () => {
 
             {/* Step 3 */}
             <div className="flex gap-3">
-              <div className="flex-shrink-0 w-6 h-6 bg-purple-100 rounded-full flex items-center justify-center">
-                <span className="text-xs font-bold text-[#800080]">3</span>
+              <div className="flex-shrink-0 w-6 h-6 bg-brand-100 rounded-full flex items-center justify-center">
+                <span className="text-xs font-bold text-brand-600">3</span>
               </div>
               <div className="flex-1">
                 <p className="text-sm text-gray-700">
@@ -87,8 +83,8 @@ const MobileAppPage = () => {
 
             {/* Step 4 */}
             <div className="flex gap-3">
-              <div className="flex-shrink-0 w-6 h-6 bg-purple-100 rounded-full flex items-center justify-center">
-                <span className="text-xs font-bold text-[#800080]">4</span>
+              <div className="flex-shrink-0 w-6 h-6 bg-brand-100 rounded-full flex items-center justify-center">
+                <span className="text-xs font-bold text-brand-600">4</span>
               </div>
               <div className="flex-1">
                 <p className="text-sm text-gray-700">
@@ -99,8 +95,8 @@ const MobileAppPage = () => {
 
             {/* Step 5 */}
             <div className="flex gap-3">
-              <div className="flex-shrink-0 w-6 h-6 bg-purple-100 rounded-full flex items-center justify-center">
-                <span className="text-xs font-bold text-[#800080]">5</span>
+              <div className="flex-shrink-0 w-6 h-6 bg-brand-100 rounded-full flex items-center justify-center">
+                <span className="text-xs font-bold text-brand-600">5</span>
               </div>
               <div className="flex-1">
                 <p className="text-sm text-gray-700">
@@ -112,14 +108,14 @@ const MobileAppPage = () => {
         </div>
 
         {/* Quick Tips Card */}
-        <div className="bg-purple-50 rounded-xl p-4 border border-purple-200">
+        <div className="bg-brand-50 rounded-xl p-4 border border-brand-200">
           <div className="flex gap-3">
             <div className="flex-shrink-0">
-              <CheckCircleIcon className="h-5 w-5 text-[#800080]" />
+              <CheckCircleIcon className="h-5 w-5 text-brand-600" />
             </div>
             <div>
-              <p className="text-sm font-semibold text-[#660066]">Quick Tips:</p>
-              <ul className="text-xs text-[#660066] mt-1 space-y-1">
+              <p className="text-sm font-semibold text-brand-700">Quick Tips:</p>
+              <ul className="text-xs text-brand-700 mt-1 space-y-1">
                 <li>• Make sure you have enough storage space (at least 50MB free)</li>
                 <li>• If download doesn't start, try a different browser (Chrome recommended)</li>
                 <li>• The app will update automatically when you open it</li>

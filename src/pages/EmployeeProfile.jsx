@@ -67,8 +67,8 @@ const Section = ({ title, children }) => (
 
 const StatCard = ({ icon: Icon, label, value }) => (
   <div className="flex items-center gap-3 rounded-xl border border-gray-200 bg-white p-4">
-    <div className="rounded-lg bg-purple-50 p-2.5">
-      <Icon className="h-5 w-5 text-purple-700" />
+    <div className="rounded-lg bg-brand-50 p-2.5">
+      <Icon className="h-5 w-5 text-brand-700" />
     </div>
     <div className="min-w-0">
       <div className="text-xs text-gray-500">{label}</div>
@@ -164,7 +164,7 @@ const EmployeeProfile = () => {
         <ArrowLeftIcon className="h-4 w-4" /> Back to Employees
       </button>
 
-      <div className="rounded-2xl bg-gradient-to-r from-[#800080] to-[#a22ca2] p-5 text-white sm:p-6">
+      <div className="rounded-2xl bg-gradient-to-r from-brand-600 to-brand-700 p-5 text-white sm:p-6">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
           <div className="h-24 w-24 shrink-0 overflow-hidden rounded-xl border-2 border-[rgba(255,255,255,0.6)]">
             <EmployeeAvatar person={emp} className="h-full w-full" roundedClassName="rounded-xl" />
@@ -182,7 +182,7 @@ const EmployeeProfile = () => {
             </div>
           </div>
           <div className="flex flex-wrap gap-2 sm:flex-col">
-            <button onClick={() => setEditing(true)} className="inline-flex items-center justify-center gap-2 rounded-lg bg-white px-4 py-2 text-sm font-medium text-[#800080] hover:bg-purple-50">
+            <button onClick={() => setEditing(true)} className="inline-flex items-center justify-center gap-2 rounded-lg bg-white px-4 py-2 text-sm font-medium text-brand-600 hover:bg-brand-50">
               <PencilSquareIcon className="h-4 w-4" /> Edit
             </button>
             <button onClick={handleCard} disabled={busy} className="inline-flex items-center justify-center gap-2 rounded-lg bg-white/20 px-4 py-2 text-sm font-medium text-white hover:bg-white/30 disabled:opacity-60">
@@ -205,7 +205,7 @@ const EmployeeProfile = () => {
             <button
               key={t.id}
               onClick={() => setTab(t.id)}
-              className={`whitespace-nowrap rounded-t-lg px-4 py-2 text-sm font-medium ${tab === t.id ? 'bg-purple-50 text-[#800080]' : 'text-gray-600 hover:text-gray-900'}`}
+              className={`whitespace-nowrap rounded-t-lg px-4 py-2 text-sm font-medium ${tab === t.id ? 'bg-brand-50 text-brand-600' : 'text-gray-600 hover:text-gray-900'}`}
             >
               {t.label}
             </button>

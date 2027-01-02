@@ -7,8 +7,8 @@ const MAX_CHIPS = 3;
 // Weeks of day cells, a few names per day. Days outside the month (or cutoff period)
 // being viewed are shown but dimmed.
 const MonthGrid = ({ days, visibleFrom, visibleTo, entries, today, highlight, holidays = {}, onSelectDay }) => (
-  <div className="overflow-hidden rounded-xl border border-[#e6cce6] bg-white">
-    <div className="grid grid-cols-7 border-b border-[#e6cce6] bg-[#f5e6f7] text-center text-xs font-semibold text-[#800080]">
+  <div className="overflow-hidden rounded-xl border border-brand-200 bg-white">
+    <div className="grid grid-cols-7 border-b border-brand-200 bg-brand-100 text-center text-xs font-semibold text-brand-600">
       {WEEKDAYS.map((d) => (
         <div key={d} className="py-2">{d}</div>
       ))}
@@ -27,14 +27,14 @@ const MonthGrid = ({ days, visibleFrom, visibleTo, entries, today, highlight, ho
             type="button"
             onClick={() => onSelectDay(day)}
             aria-label={`${day}, ${list.length} off${holiday ? `, holiday: ${holiday.name}` : ''}`}
-            className={`flex min-h-[6.5rem] flex-col items-stretch gap-1 border-b border-r border-gray-100 p-1.5 text-left transition hover:bg-[#fbf3fc] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#800080] ${
+            className={`flex min-h-[6.5rem] flex-col items-stretch gap-1 border-b border-r border-gray-100 p-1.5 text-left transition hover:bg-[#fbf3fc] focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 ${
               !inView ? 'bg-gray-50 opacity-60' : holiday ? 'bg-rose-50' : 'bg-white'
             } ${marked ? 'ring-2 ring-inset ring-amber-400' : ''}`}
           >
             <span className="flex items-center gap-1">
               <span
                 className={`flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full text-xs ${
-                  isToday ? 'bg-[#800080] font-bold text-white' : 'text-gray-600'
+                  isToday ? 'bg-brand-600 font-bold text-white' : 'text-gray-600'
                 }`}
               >
                 {dayNumber(day)}

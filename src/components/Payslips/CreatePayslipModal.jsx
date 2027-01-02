@@ -279,7 +279,7 @@ const CreatePayslipModal = ({ isOpen, onClose, onSuccess, employees }) => {
       onClick={() => setActiveTab(id)}
       className={`px-4 py-2 text-sm font-medium rounded-lg transition-colors ${
         activeTab === id
-          ? 'bg-purple-100 text-[#660066]'
+          ? 'bg-purple-100 text-brand-700'
           : 'text-gray-600 hover:bg-gray-100'
       }`}
     >
@@ -312,7 +312,7 @@ const CreatePayslipModal = ({ isOpen, onClose, onSuccess, employees }) => {
                 value={formData.user_id}
                 onChange={handleEmployeeSelect}
                 required
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#800080]"
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-600"
               >
                 <option value="">Select Employee</option>
                 {employees.map(emp => (
@@ -333,7 +333,7 @@ const CreatePayslipModal = ({ isOpen, onClose, onSuccess, employees }) => {
                 onClick={() => handlePeriodChange('first')}
                 className={`p-3 border rounded-lg text-center transition-all ${
                   selectedPeriod === 'first' 
-                    ? 'border-[#800080] bg-purple-50 text-[#660066]' 
+                    ? 'border-brand-600 bg-purple-50 text-brand-700' 
                     : 'border-gray-300 hover:border-gray-400'
                 }`}
               >
@@ -347,7 +347,7 @@ const CreatePayslipModal = ({ isOpen, onClose, onSuccess, employees }) => {
                 onClick={() => handlePeriodChange('second')}
                 className={`p-3 border rounded-lg text-center transition-all ${
                   selectedPeriod === 'second' 
-                    ? 'border-[#800080] bg-purple-50 text-[#660066]' 
+                    ? 'border-brand-600 bg-purple-50 text-brand-700' 
                     : 'border-gray-300 hover:border-gray-400'
                 }`}
               >
@@ -782,7 +782,7 @@ const CreatePayslipModal = ({ isOpen, onClose, onSuccess, employees }) => {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div className="bg-white rounded-lg p-3">
                     <p className="text-sm text-gray-600">Gross Salary</p>
-                    <p className="text-xl font-bold text-[#800080]">{formatCurrency(calculateGrossSalary())}</p>
+                    <p className="text-xl font-bold text-brand-600">{formatCurrency(calculateGrossSalary())}</p>
                   </div>
                   <div className="bg-white rounded-lg p-3">
                     <p className="text-sm text-gray-600">Total Deductions</p>
@@ -826,7 +826,7 @@ const CreatePayslipModal = ({ isOpen, onClose, onSuccess, employees }) => {
             <button
               type="submit"
               disabled={loading}
-              className="flex-1 px-4 py-2 bg-[#800080] text-white rounded-lg hover:bg-[#660066] disabled:opacity-50"
+              className="flex-1 px-4 py-2 bg-brand-600 text-white rounded-lg hover:bg-brand-700 disabled:opacity-50"
             >
               {loading ? 'Generating...' : 'Generate Payslip'}
             </button>

@@ -39,7 +39,7 @@ const TriviaStrip = () => {
 
   return (
     <>
-      <div className="flex flex-col gap-3 rounded-xl border border-[#e6cce6] bg-white px-4 py-3 shadow-sm sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-3 rounded-xl border border-brand-200 bg-white px-4 py-3 shadow-sm sm:flex-row sm:items-center sm:justify-between">
         <div className="flex min-w-0 items-center gap-3">
           <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full bg-purple-100 text-lg" aria-hidden="true">💡</span>
           <div className="min-w-0">
@@ -58,14 +58,14 @@ const TriviaStrip = () => {
           <button
             type="button"
             onClick={() => setModal('question')}
-            className="flex-1 whitespace-nowrap rounded-lg bg-[#800080] px-4 py-2 text-sm font-medium text-white transition hover:bg-[#660066] sm:flex-none"
+            className="flex-1 whitespace-nowrap rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-brand-700 sm:flex-none"
           >
             {needsAnswer ? 'Answer now' : "Today's question"}
           </button>
           <button
             type="button"
             onClick={() => setModal('leaderboard')}
-            className="flex-1 whitespace-nowrap rounded-lg border border-[#800080] px-4 py-2 text-sm font-medium text-[#800080] transition hover:bg-purple-50 sm:flex-none"
+            className="flex-1 whitespace-nowrap rounded-lg border border-brand-600 px-4 py-2 text-sm font-medium text-brand-600 transition hover:bg-purple-50 sm:flex-none"
           >
             Leaderboard
           </button>

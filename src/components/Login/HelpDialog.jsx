@@ -77,7 +77,7 @@ const HelpDialog = ({ kind, onClose, initialEmail = '' }) => {
           type="button"
           onClick={onClose}
           aria-label="Close"
-          className="absolute right-3 top-3 rounded-lg p-1.5 text-neutral-500 hover:bg-neutral-100 dark:hover:bg-neutral-800 focus:outline-none focus:ring-2 focus:ring-[#800080]"
+          className="absolute right-3 top-3 rounded-lg p-1.5 text-neutral-500 hover:bg-neutral-100 dark:hover:bg-neutral-800 focus:outline-none focus:ring-2 focus:ring-brand-600"
         >
           <XMarkIcon className="h-5 w-5" />
         </button>
@@ -103,7 +103,7 @@ const HelpDialog = ({ kind, onClose, initialEmail = '' }) => {
                   onChange={(e) => setResetEmail(e.target.value)}
                   placeholder="Your work email"
                   autoComplete="email"
-                  className="mt-2 block w-full rounded-lg border-2 border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 px-3 py-2.5 text-sm text-neutral-900 dark:text-neutral-100 outline-none focus:border-[#800080] focus:ring-2 focus:ring-[#800080]/20"
+                  className="mt-2 block w-full rounded-lg border-2 border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 px-3 py-2.5 text-sm text-neutral-900 dark:text-neutral-100 outline-none focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20"
                 />
                 {resetState.status === 'error' && (
                   <p role="alert" className="mt-2 text-sm text-red-600 dark:text-red-400">{resetState.message}</p>
@@ -111,7 +111,7 @@ const HelpDialog = ({ kind, onClose, initialEmail = '' }) => {
                 <button
                   type="submit"
                   disabled={resetState.status === 'sending'}
-                  className="mt-3 w-full rounded-xl bg-[#800080] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#660066] disabled:opacity-60"
+                  className="mt-3 w-full rounded-xl bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-700 disabled:opacity-60"
                 >
                   {resetState.status === 'sending' ? 'Sending…' : 'Request password reset'}
                 </button>
@@ -125,19 +125,19 @@ const HelpDialog = ({ kind, onClose, initialEmail = '' }) => {
         </p>
         <ul className="mt-2 space-y-3 text-sm text-neutral-700 dark:text-neutral-200">
           <li className="flex items-center gap-3">
-            <EnvelopeIcon className="h-5 w-5 flex-shrink-0 text-[#800080]" aria-hidden="true" />
-            <a href={mailto} className="break-all font-medium text-[#800080] hover:underline">
+            <EnvelopeIcon className="h-5 w-5 flex-shrink-0 text-brand-600" aria-hidden="true" />
+            <a href={mailto} className="break-all font-medium text-brand-600 hover:underline">
               {SUPPORT.email}
             </a>
           </li>
           <li className="flex items-center gap-3">
-            <BuildingOfficeIcon className="h-5 w-5 flex-shrink-0 text-[#800080]" aria-hidden="true" />
+            <BuildingOfficeIcon className="h-5 w-5 flex-shrink-0 text-brand-600" aria-hidden="true" />
             <span>Or visit the {SUPPORT.office}</span>
           </li>
           {SUPPORT.phone && (
             <li className="flex items-center gap-3">
-              <PhoneIcon className="h-5 w-5 flex-shrink-0 text-[#800080]" aria-hidden="true" />
-              <a href={`tel:${SUPPORT.phone}`} className="font-medium text-[#800080] hover:underline">
+              <PhoneIcon className="h-5 w-5 flex-shrink-0 text-brand-600" aria-hidden="true" />
+              <a href={`tel:${SUPPORT.phone}`} className="font-medium text-brand-600 hover:underline">
                 {SUPPORT.phone}
               </a>
             </li>
@@ -154,7 +154,7 @@ const HelpDialog = ({ kind, onClose, initialEmail = '' }) => {
           </button>
           <a
             href={mailto}
-            className="rounded-xl bg-[#800080] px-4 py-2.5 text-center text-sm font-semibold text-white hover:bg-[#660066]"
+            className="rounded-xl bg-brand-600 px-4 py-2.5 text-center text-sm font-semibold text-white hover:bg-brand-700"
           >
             Send an email
           </a>

@@ -68,7 +68,7 @@ const ResetLeaveBalancesModal = ({ isOpen, onClose }) => {
         <button
           type="button"
           onClick={onClose}
-          className="rounded-lg bg-[#800080] px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-[#660066] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#800080]"
+          className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-brand-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
         >
           Done
         </button>
@@ -127,7 +127,7 @@ const ResetLeaveBalancesModal = ({ isOpen, onClose }) => {
                 value={year}
                 onChange={(e) => setYear(e.target.value)}
                 min={preview.activeYear + 1}
-                className="w-40 rounded-lg border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#800080]"
+                className="w-40 rounded-lg border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-brand-600"
               />
               {year !== '' && !yearValid && (
                 <p className="mt-1 text-xs text-red-600">Enter a year after {preview.activeYear}.</p>

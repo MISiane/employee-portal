@@ -9,14 +9,14 @@ const VARIANT_CONFIG = {
   primary: {
     icon: InformationCircleIcon,
     iconBg: "bg-purple-50",
-    iconColor: "text-[#800080]",
-    confirmBtn: "bg-[#800080] hover:bg-[#660066] focus-visible:ring-[#800080]",
+    iconColor: "text-brand-600",
+    confirmBtn: "bg-brand-600 hover:bg-brand-700 focus-visible:ring-brand-600",
   },
   info: {
     icon: InformationCircleIcon,
     iconBg: "bg-purple-50",
-    iconColor: "text-[#800080]",
-    confirmBtn: "bg-[#800080] hover:bg-[#660066] focus-visible:ring-[#800080]",
+    iconColor: "text-brand-600",
+    confirmBtn: "bg-brand-600 hover:bg-brand-700 focus-visible:ring-brand-600",
   },
   warning: {
     icon: ExclamationTriangleIcon,
@@ -86,7 +86,7 @@ const ConfirmModal = ({
               type="button"
               onClick={onClose}
               disabled={loading}
-              className="px-4 py-2 border border-gray-300 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#800080]"
+              className="px-4 py-2 border border-gray-300 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
             >
               {cancelText}
             </button>

@@ -113,7 +113,7 @@ const Login = () => {
   return (
     <div className="flex min-h-screen flex-col lg:flex-row bg-neutral-50 dark:bg-neutral-900" role="main">
       {/* Left Panel - Brand Hero */}
-      <div className="relative hidden lg:block lg:w-[55%] min-h-screen bg-gradient-to-br from-[#4d004d] to-[#800080]">
+      <div className="relative hidden lg:block lg:w-[55%] min-h-screen bg-gradient-to-br from-[#4d004d] to-brand-600">
         {/* Hero Background */}
         <div
           className="absolute inset-0 bg-cover bg-center bg-no-repeat transition-opacity duration-700"
@@ -123,11 +123,11 @@ const Login = () => {
           {/* Content-aware gradient: darker at top for logo, lighter at bottom */}
           <div className="absolute inset-0 bg-gradient-to-br from-black/60 via-black/40 to-black/20" />
           {/* Subtle brand color accent */}
-          <div className="absolute inset-0 bg-gradient-to-tr from-[#800080]/20 via-transparent to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-tr from-brand-600/20 via-transparent to-transparent" />
         </div>
 
         {/* Floating decorative elements */}
-        <div className="absolute -top-20 -right-20 w-72 h-72 bg-[#800080]/10 rounded-full blur-3xl" aria-hidden="true" />
+        <div className="absolute -top-20 -right-20 w-72 h-72 bg-brand-600/10 rounded-full blur-3xl" aria-hidden="true" />
 
         <div className="relative z-10 flex h-full w-full flex-col justify-between p-8 sm:p-10 xl:p-14 text-white">
           {/* Top: Logo */}
@@ -201,7 +201,7 @@ const Login = () => {
           {/* Mobile Logo */}
           <div className="mb-8 text-center lg:hidden animate-fade-in-down">
             {logoFailed ? (
-              <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-2xl bg-[#800080] text-2xl font-semibold text-white">
+              <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-2xl bg-brand-600 text-2xl font-semibold text-white">
                 LM
               </div>
             ) : (
@@ -266,7 +266,7 @@ const Login = () => {
                       }}
                       aria-invalid={!!fieldErrors.email}
                       aria-describedby={fieldErrors.email ? 'email-error' : undefined}
-                      className="block w-full rounded-lg border-2 border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 py-3 pl-11 pr-4 text-base text-neutral-900 dark:text-neutral-100 placeholder-neutral-400 dark:placeholder-neutral-500 transition-all duration-200 outline-none hover:border-neutral-300 dark:hover:border-neutral-600 focus:border-[#800080] focus:ring-2 focus:ring-[#800080]/20"
+                      className="block w-full rounded-lg border-2 border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 py-3 pl-11 pr-4 text-base text-neutral-900 dark:text-neutral-100 placeholder-neutral-400 dark:placeholder-neutral-500 transition-all duration-200 outline-none hover:border-neutral-300 dark:hover:border-neutral-600 focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20"
                       placeholder="Your work email"
                       autoComplete="email"
                       autoCapitalize="none"
@@ -305,7 +305,7 @@ const Login = () => {
                       onBlur={() => setCapsLock(false)}
                       aria-invalid={!!fieldErrors.password}
                       aria-describedby={fieldErrors.password ? 'password-error' : capsLock ? 'caps-warning' : undefined}
-                      className="block w-full rounded-lg border-2 border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 py-3 pl-11 pr-12 text-base text-neutral-900 dark:text-neutral-100 placeholder-neutral-400 dark:placeholder-neutral-500 transition-all duration-200 outline-none hover:border-neutral-300 dark:hover:border-neutral-600 focus:border-[#800080] focus:ring-2 focus:ring-[#800080]/20"
+                      className="block w-full rounded-lg border-2 border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 py-3 pl-11 pr-12 text-base text-neutral-900 dark:text-neutral-100 placeholder-neutral-400 dark:placeholder-neutral-500 transition-all duration-200 outline-none hover:border-neutral-300 dark:hover:border-neutral-600 focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20"
                       placeholder="••••••••"
                       autoComplete="current-password"
                       required
@@ -316,7 +316,7 @@ const Login = () => {
                       aria-pressed={showPassword}
                       aria-label={showPassword ? 'Hide password' : 'Show password'}
                       onClick={() => setShowPassword(!showPassword)}
-                      className="absolute right-0 top-1/2 -translate-y-1/2 flex items-center gap-1 px-3 py-2 text-sm font-medium text-neutral-500 dark:text-neutral-400 hover:text-[#800080] dark:hover:text-[#d86fd8] transition-colors focus:outline-none focus:ring-2 focus:ring-[#800080] focus:rounded-r-lg"
+                      className="absolute right-0 top-1/2 -translate-y-1/2 flex items-center gap-1 px-3 py-2 text-sm font-medium text-neutral-500 dark:text-neutral-400 hover:text-brand-600 dark:hover:text-[#d86fd8] transition-colors focus:outline-none focus:ring-2 focus:ring-brand-600 focus:rounded-r-lg"
                     >
                       {showPassword ? 'Hide' : 'Show'}
                       {showPassword ? <EyeSlashIcon className="h-5 w-5" /> : <EyeIcon className="h-5 w-5" />}
@@ -341,13 +341,13 @@ const Login = () => {
                       type="checkbox"
                       checked={rememberMe}
                       onChange={(e) => setRememberMe(e.target.checked)}
-                      className="h-4 w-4 rounded border-neutral-300 dark:border-neutral-600 text-[#800080] focus:ring-2 focus:ring-[#800080] focus:ring-offset-2 dark:focus:ring-offset-neutral-900 transition-colors cursor-pointer"
+                      className="h-4 w-4 rounded border-neutral-300 dark:border-neutral-600 text-brand-600 focus:ring-2 focus:ring-brand-600 focus:ring-offset-2 dark:focus:ring-offset-neutral-900 transition-colors cursor-pointer"
                     />
                     <span className="text-sm text-neutral-600 dark:text-neutral-300">Keep me signed in <span className="text-neutral-400 dark:text-neutral-500">(14 days)</span></span>
                   </label>
                   <button
                     type="button"
-                    className="text-sm font-medium text-[#800080] dark:text-[#d86fd8] hover:text-[#660066] dark:hover:text-[#e07bff] underline-offset-2 hover:underline transition-colors"
+                    className="text-sm font-medium text-brand-600 dark:text-[#d86fd8] hover:text-brand-700 dark:hover:text-[#e07bff] underline-offset-2 hover:underline transition-colors"
                     onClick={() => setHelp('password')}
                   >
                     Forgot password?
@@ -358,7 +358,7 @@ const Login = () => {
                 <button
                   type="submit"
                   disabled={loading}
-                  className="group relative w-full rounded-xl bg-gradient-to-r from-[#800080] to-[#660066] dark:from-[#d86fd8] dark:to-[#b84ec8] py-3.5 text-base font-semibold text-white transition-all duration-200 hover:from-[#660066] hover:to-[#520052] dark:hover:from-[#b84ec8] dark:hover:to-[#9d3ac0] focus:outline-none focus:ring-2 focus:ring-[#800080] focus:ring-offset-2 dark:focus:ring-offset-neutral-900 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:from-[#800080] disabled:hover:to-[#660066] dark:disabled:hover:from-[#d86fd8] dark:disabled:hover:to-[#b84ec8]"
+                  className="group relative w-full rounded-xl bg-gradient-to-r from-brand-600 to-brand-700 dark:from-[#d86fd8] dark:to-[#b84ec8] py-3.5 text-base font-semibold text-white transition-all duration-200 hover:from-brand-700 hover:to-[#520052] dark:hover:from-[#b84ec8] dark:hover:to-[#9d3ac0] focus:outline-none focus:ring-2 focus:ring-brand-600 focus:ring-offset-2 dark:focus:ring-offset-neutral-900 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:from-brand-600 disabled:hover:to-brand-700 dark:disabled:hover:from-[#d86fd8] dark:disabled:hover:to-[#b84ec8]"
                   aria-busy={loading}
                 >
                   {loading ? (
@@ -400,7 +400,7 @@ const Login = () => {
               {/* Support Link */}
               <button
                 type="button"
-                className="w-full flex items-center justify-center gap-2 text-sm text-neutral-600 dark:text-neutral-400 hover:text-[#800080] dark:hover:text-[#d86fd8] transition-colors"
+                className="w-full flex items-center justify-center gap-2 text-sm text-neutral-600 dark:text-neutral-400 hover:text-brand-600 dark:hover:text-[#d86fd8] transition-colors"
                 onClick={() => setHelp('support')}
               >
                 <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">

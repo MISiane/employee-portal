@@ -29,7 +29,7 @@ const HolidayStrip = () => {
   const calendarButton = (
     <Link
       to="/leave-calendar"
-      className="inline-flex flex-shrink-0 items-center gap-1.5 rounded-xl border border-[#e6cce6] bg-white px-3 py-1.5 text-sm font-medium text-[#800080] hover:bg-[#f5e6f7]"
+      className="inline-flex flex-shrink-0 items-center gap-1.5 rounded-xl border border-brand-200 bg-white px-3 py-1.5 text-sm font-medium text-brand-600 hover:bg-brand-100"
     >
       <CalendarDaysIcon className="h-4 w-4" /> Leave calendar
     </Link>
@@ -55,7 +55,7 @@ const HolidayStrip = () => {
 
   const gap = next ? daysUntil(today, next.holiday_date) : 0;
   return (
-    <div className="flex flex-col gap-3 rounded-xl border border-[#e6cce6] bg-white px-4 py-3 shadow-sm sm:flex-row sm:items-center sm:justify-between">
+    <div className="flex flex-col gap-3 rounded-xl border border-brand-200 bg-white px-4 py-3 shadow-sm sm:flex-row sm:items-center sm:justify-between">
       <div className="min-w-0">
         <p className="text-sm font-bold text-gray-900">
           {next ? (
