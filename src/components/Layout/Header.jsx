@@ -262,13 +262,13 @@ const handleSearch = async (e) => {
           {/* Desktop Search Bar - Hidden on mobile */}
           <div className="hidden sm:block relative max-w-md flex-1" ref={searchRef}>
             <div className="relative">
-              <MagnifyingGlassIcon className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-[#a66aa6]" />
+              <MagnifyingGlassIcon className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-gray-500" />
               <input
                 type="text"
                 placeholder="Search employees, announcements..."
                 value={searchTerm}
                 onChange={handleSearch}
-                className="w-full rounded-[10px] border border-brand-200 bg-brand-50 py-2.5 pl-10 pr-10 text-sm text-gray-700 placeholder:text-[#b08ab0] focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/20"
+                className="w-full rounded-[10px] border border-brand-200 bg-brand-50 py-2.5 pl-10 pr-10 text-sm text-gray-700 placeholder:text-gray-500 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/20"
               />
               {searchTerm && (
                 <button
@@ -281,7 +281,7 @@ const handleSearch = async (e) => {
                   }}
                   className="absolute right-3 top-1/2 -translate-y-1/2 rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
                 >
-                  <XMarkIcon className="h-4 w-4 text-[#b08ab0] hover:text-brand-600" />
+                  <XMarkIcon className="h-4 w-4 text-gray-500 hover:text-brand-600" />
                 </button>
               )}
             </div>
@@ -297,7 +297,7 @@ const handleSearch = async (e) => {
                       setShowSearchResults(false);
                       setSearchTerm('');
                     }}
-                    className="flex w-full text-left cursor-pointer items-center border-b border-[#f1e4f2] p-3 transition-colors hover:bg-[#faf2fb] focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-600 last:border-0"
+                    className="flex w-full text-left cursor-pointer items-center border-b border-brand-200/60 p-3 transition-colors hover:bg-brand-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-600 last:border-0"
                   >
                     {/* Avatar or Icon */}
                     <div className="mr-3">
@@ -313,7 +313,7 @@ const handleSearch = async (e) => {
                       <p className="text-sm font-medium text-gray-800">{result.title}</p>
                       <p className="text-xs text-gray-500">{result.subtitle}</p>
                       {result.department && (
-                        <p className="mt-0.5 text-xs text-[#a07aa0]">{result.department}</p>
+                        <p className="mt-0.5 text-xs text-gray-500">{result.department}</p>
                       )}
                     </div>
                   </button>
@@ -363,13 +363,13 @@ const handleSearch = async (e) => {
 
               {showNotifications && (
                 <div className="absolute right-0 z-20 mt-2 w-80 overflow-hidden rounded-2xl border border-brand-200 bg-white shadow-[0_16px_40px_-20px_rgba(128,0,128,0.25)]">
-                  <div className="border-b border-[#f1e4f2] bg-brand-50 p-4">
+                  <div className="border-b border-brand-200/60 bg-brand-50 p-4">
                     <h3 className="font-semibold text-gray-800">Notifications</h3>
                   </div>
                   <div className="max-h-96 overflow-y-auto">
                     {notifications.length === 0 ? (
                       <div className="p-4 text-center text-gray-500">
-                        <BellIcon className="mx-auto mb-2 h-8 w-8 text-[#d3b5d6]" />
+                        <BellIcon className="mx-auto mb-2 h-8 w-8 text-gray-300" />
                         <p className="text-sm">No notifications</p>
                       </div>
                     ) : (
@@ -382,16 +382,16 @@ const handleSearch = async (e) => {
                             navigate(notification.link);
                             setShowNotifications(false);
                           }}
-                          className={`w-full text-left cursor-pointer border-b border-[#f5e9f6] p-4 transition-colors ${
+                          className={`w-full text-left cursor-pointer border-b border-brand-200/60 p-4 transition-colors ${
                             !notification.read ? 'bg-brand-50' : 'bg-white'
-                          } hover:bg-[#f7edf8] focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-600`}
+                          } hover:bg-brand-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-600`}
                         >
                           <div className="flex items-start space-x-3">
                             <div className="flex-shrink-0">{getNotificationIcon(notification.type)}</div>
                             <div className="flex-1">
                               <p className="text-sm font-medium text-gray-800">{notification.title}</p>
                               <p className="mt-1 text-xs text-gray-600">{notification.message}</p>
-                              <p className="mt-1 text-xs text-[#a07aa0]">{notification.time}</p>
+                              <p className="mt-1 text-xs text-gray-500">{notification.time}</p>
                             </div>
                             {!notification.read && (
                               <div className="mt-1 h-2 w-2 rounded-full bg-brand-600"></div>
@@ -403,7 +403,7 @@ const handleSearch = async (e) => {
                   </div>
                  {/* Mark all as read button - only show if there are unread notifications */}
 {unreadCount > 0 && (
-  <div className="border-t border-[#f1e4f2] bg-white p-3">
+  <div className="border-t border-brand-200/60 bg-white p-3">
     <button
       onClick={markAllAsRead}
       className="w-full text-center text-sm font-medium text-brand-600 hover:text-brand-700 transition-colors"
@@ -435,12 +435,12 @@ const handleSearch = async (e) => {
                   </p>
                   <p className="text-[10px] sm:text-xs capitalize text-gray-500">{user?.role}</p>
                 </div>
-                <ChevronDownIcon className="h-3 w-3 sm:h-4 sm:w-4 text-[#a07aa0]" />
+                <ChevronDownIcon className="h-3 w-3 sm:h-4 sm:w-4 text-gray-500" />
               </button>
 
               {showDropdown && (
                 <div className="header-user-dropdown absolute right-0 z-20 mt-2 w-56 sm:w-64 overflow-hidden rounded-2xl border border-brand-200 bg-white shadow-[0_16px_40px_-20px_rgba(128,0,128,0.25)]">
-                  <div className="border-b border-[#f1e4f2] bg-brand-50 px-3 sm:px-4 py-3 sm:py-4">
+                  <div className="border-b border-brand-200/60 bg-brand-50 px-3 sm:px-4 py-3 sm:py-4">
                     {/* User info with avatar */}
                     <div className="flex items-center gap-3">
                       <div className="flex h-10 w-10 sm:h-12 sm:w-12 items-center justify-center rounded-full overflow-hidden">
@@ -459,7 +459,7 @@ const handleSearch = async (e) => {
 
                   <button
                     onClick={handleProfileClick}
-                    className="flex w-full items-center px-3 sm:px-4 py-2.5 sm:py-3 text-xs sm:text-sm text-gray-700 transition-colors hover:bg-[#faf2fb]"
+                    className="flex w-full items-center px-3 sm:px-4 py-2.5 sm:py-3 text-xs sm:text-sm text-gray-700 transition-colors hover:bg-brand-50"
                   >
                     <UserCircleIcon className="mr-2 h-4 w-4 text-brand-600" />
                     My Profile
@@ -470,13 +470,13 @@ const handleSearch = async (e) => {
     setShowDropdown(false);
     navigate('/mobile-app');
   }}
-  className="flex w-full items-center px-3 sm:px-4 py-2.5 sm:py-3 text-xs sm:text-sm text-gray-700 transition-colors hover:bg-[#faf2fb]"
+  className="flex w-full items-center px-3 sm:px-4 py-2.5 sm:py-3 text-xs sm:text-sm text-gray-700 transition-colors hover:bg-brand-50"
 >
   <CloudArrowDownIcon className="mr-2 h-4 w-4 text-brand-600" />
   Download Mobile App
 </button>
 
-                  <div className="my-1 border-t border-[#f1e4f2]"></div>
+                  <div className="my-1 border-t border-brand-200/60"></div>
 
                   <button
                     onClick={handleLogout}
@@ -548,7 +548,7 @@ const handleSearch = async (e) => {
                       <p className="text-sm font-medium text-gray-800">{result.title}</p>
                       <p className="text-xs text-gray-500">{result.subtitle}</p>
                       {result.department && (
-                        <p className="mt-0.5 text-xs text-[#a07aa0]">{result.department}</p>
+                        <p className="mt-0.5 text-xs text-gray-500">{result.department}</p>
                       )}
                     </div>
                   </button>

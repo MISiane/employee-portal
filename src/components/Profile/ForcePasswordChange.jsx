@@ -15,7 +15,7 @@ const ForcePasswordChange = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-violet-50 via-purple-50 to-indigo-100">
+    <div className="min-h-screen bg-gradient-to-br from-violet-50 via-brand-50 to-brand-100">
       <ChangePasswordModal isOpen required onClose={() => {}} onSuccess={handleSuccess} />
       <button
         onClick={logout}

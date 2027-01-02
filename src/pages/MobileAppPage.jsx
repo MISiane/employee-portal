@@ -88,7 +88,7 @@ const MobileAppPage = () => {
               </div>
               <div className="flex-1">
                 <p className="text-sm text-gray-700">
-                  Go back and tap <span className="font-semibold text-green-600">"Install"</span>
+                  Go back and tap <span className="font-semibold text-green-700">"Install"</span>
                 </p>
               </div>
             </div>
@@ -100,7 +100,7 @@ const MobileAppPage = () => {
               </div>
               <div className="flex-1">
                 <p className="text-sm text-gray-700">
-                  Tap <span className="font-semibold text-green-600">"Open"</span> and log in with your employee credentials
+                  Tap <span className="font-semibold text-green-700">"Open"</span> and log in with your employee credentials
                 </p>
               </div>
             </div>

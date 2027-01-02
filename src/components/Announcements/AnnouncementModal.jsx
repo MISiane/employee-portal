@@ -367,7 +367,7 @@ const AnnouncementModal = ({ isOpen, onClose, announcement, mode }) => {
                 value={formData.title}
                 onChange={handleChange}
                 required
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-600"
                 placeholder="Enter announcement title"
               />
             </div>
@@ -401,7 +401,7 @@ const AnnouncementModal = ({ isOpen, onClose, announcement, mode }) => {
                 name="expires_at"
                 value={formData.expires_at}
                 onChange={handleChange}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-600"
               />
               <p className="text-xs text-gray-500 mt-1">
                 Leave empty if this announcement doesn't expire
@@ -438,7 +438,7 @@ const AnnouncementModal = ({ isOpen, onClose, announcement, mode }) => {
                   />
                 </label>
               ) : (
-                <div className="rounded-lg border border-purple-200 bg-purple-50 p-3">
+                <div className="rounded-lg border border-brand-200 bg-brand-50 p-3">
                   {/* Image Preview */}
                   {attachmentPreview.type === 'image' && attachmentPreview.url && (
                     <img
@@ -465,7 +465,7 @@ const AnnouncementModal = ({ isOpen, onClose, announcement, mode }) => {
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2 min-w-0 flex-1">
                       {attachmentPreview.type === 'image' ? (
-                        <PhotoIcon className="h-4 w-4 text-purple-600 flex-shrink-0" />
+                        <PhotoIcon className="h-4 w-4 text-brand-600 flex-shrink-0" />
                       ) : (
                         <DocumentTextIcon className="h-4 w-4 text-red-600 flex-shrink-0" />
                       )}
@@ -501,7 +501,7 @@ const AnnouncementModal = ({ isOpen, onClose, announcement, mode }) => {
                     }
                     setIncludePoll(e.target.checked);
                   }}
-                  className="h-4 w-4 text-purple-600 focus:ring-purple-500 rounded"
+                  className="h-4 w-4 text-brand-600 focus:ring-brand-600 rounded"
                 />
                 <span className="text-sm font-medium text-gray-700">
                   {existingPollId ? 'Edit poll' : 'Add a poll to this announcement'}
@@ -518,9 +518,9 @@ const AnnouncementModal = ({ isOpen, onClose, announcement, mode }) => {
 
             {/* Poll Fields (conditional) */}
             {includePoll && (
-              <div className="border border-purple-200 rounded-xl p-4 bg-purple-50 space-y-4">
+              <div className="border border-brand-200 rounded-xl p-4 bg-brand-50 space-y-4">
                 <h4 className="font-medium text-gray-800 flex items-center gap-2">
-                  <ChartBarIcon className="h-4 w-4 text-purple-600" />
+                  <ChartBarIcon className="h-4 w-4 text-brand-600" />
                   {existingPollId ? 'Edit Poll' : 'Poll Settings'}
                 </h4>
                 
@@ -533,7 +533,7 @@ const AnnouncementModal = ({ isOpen, onClose, announcement, mode }) => {
                     value={pollQuestion}
                     onChange={(e) => setPollQuestion(e.target.value)}
                     placeholder="e.g., What feature would you like to see next?"
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-600"
                     maxLength="200"
                   />
                 </div>
@@ -550,7 +550,7 @@ const AnnouncementModal = ({ isOpen, onClose, announcement, mode }) => {
                           value={option}
                           onChange={(e) => handlePollOptionChange(index, e.target.value)}
                           placeholder={`Option ${index + 1}`}
-                          className="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
+                          className="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-600"
                           maxLength="100"
                         />
                         {pollOptions.length > 2 && (
@@ -569,7 +569,7 @@ const AnnouncementModal = ({ isOpen, onClose, announcement, mode }) => {
                     <button
                       type="button"
                       onClick={handleAddPollOption}
-                      className="mt-2 inline-flex items-center gap-1 text-sm text-purple-600 hover:text-purple-700 transition"
+                      className="mt-2 inline-flex items-center gap-1 text-sm text-brand-600 hover:text-brand-700 transition"
                     >
                       <PlusIcon className="h-4 w-4" />
                       Add Option
@@ -588,7 +588,7 @@ const AnnouncementModal = ({ isOpen, onClose, announcement, mode }) => {
                     type="datetime-local"
                     value={pollExpiresAt}
                     onChange={(e) => setPollExpiresAt(e.target.value)}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-600"
                   />
                   <p className="text-xs text-gray-400 mt-1">
                     Leave empty for no expiration
@@ -610,7 +610,7 @@ const AnnouncementModal = ({ isOpen, onClose, announcement, mode }) => {
             <button
               type="submit"
               disabled={loading || fetchingPoll}
-              className="flex-1 px-4 py-2 bg-gradient-to-r from-purple-600 to-purple-700 text-white rounded-lg hover:from-purple-700 hover:to-purple-800 transition-colors disabled:opacity-50"
+              className="flex-1 px-4 py-2 bg-gradient-to-r from-brand-600 to-brand-700 text-white rounded-lg hover:from-brand-700 hover:to-brand-900 transition-colors disabled:opacity-50"
             >
               {loading ? 'Saving...' : mode === 'add' ? 'Post Announcement' : 'Update Announcement'}
             </button>

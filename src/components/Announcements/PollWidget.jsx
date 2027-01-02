@@ -77,9 +77,9 @@ const PollWidget = ({ announcementId, onPollUpdate }) => {
   const isExpired = pollData.is_expired;
 
   return (
-    <div className="mt-4 rounded-xl border border-purple-200 bg-purple-50 p-4">
+    <div className="mt-4 rounded-xl border border-brand-200 bg-brand-50 p-4">
       <div className="flex items-center gap-2 mb-3">
-        <ChartBarIcon className="h-5 w-5 text-purple-600" />
+        <ChartBarIcon className="h-5 w-5 text-brand-600" />
         <h4 className="font-semibold text-gray-800">Quick Poll</h4>
         
         {pollData.totalVotes > 0 && (
@@ -96,7 +96,7 @@ const PollWidget = ({ announcementId, onPollUpdate }) => {
           <p className="text-sm text-orange-600">This poll has ended</p>
           <button
             onClick={() => setShowResults(!showResults)}
-            className="mt-2 text-xs text-purple-600 hover:text-purple-700"
+            className="mt-2 text-xs text-brand-600 hover:text-brand-700"
           >
             {showResults ? 'Hide Results' : 'View Results'}
           </button>
@@ -122,7 +122,7 @@ const PollWidget = ({ announcementId, onPollUpdate }) => {
                 <div className="h-2 bg-gray-200 rounded-full overflow-hidden">
                   <div
                     className={`h-full rounded-full transition-all duration-500 ${
-                      isUserVote ? 'bg-green-500' : 'bg-purple-500'
+                      isUserVote ? 'bg-green-500' : 'bg-brand-600'
                     }`}
                     style={{ width: `${percentage}%` }}
                   />
@@ -136,7 +136,7 @@ const PollWidget = ({ announcementId, onPollUpdate }) => {
           {!isExpired && (
             <button
               onClick={() => setShowResults(false)}
-              className="text-xs text-purple-600 hover:text-purple-700 mt-2"
+              className="text-xs text-brand-600 hover:text-brand-700 mt-2"
             >
               Back to vote
             </button>
@@ -148,14 +148,14 @@ const PollWidget = ({ announcementId, onPollUpdate }) => {
           {pollData.options.map((option) => (
             <label
               key={option.id}
-              className="flex items-center gap-3 p-2 rounded-lg cursor-pointer hover:bg-purple-100 transition"
+              className="flex items-center gap-3 p-2 rounded-lg cursor-pointer hover:bg-brand-100 transition"
             >
               <input
                 type="radio"
                 name="poll-option"
                 value={option.id}
                 onChange={(e) => setSelectedOption(parseInt(e.target.value))}
-                className="h-4 w-4 text-purple-600 focus:ring-purple-500"
+                className="h-4 w-4 text-brand-600 focus:ring-brand-600"
               />
               <span className="text-sm text-gray-700">{option.option_text}</span>
             </label>
@@ -163,7 +163,7 @@ const PollWidget = ({ announcementId, onPollUpdate }) => {
           <button
             onClick={handleVote}
             disabled={!selectedOption || voting}
-            className="w-full mt-3 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition disabled:opacity-50 text-sm font-medium"
+            className="w-full mt-3 px-4 py-2 bg-brand-600 text-white rounded-lg hover:bg-brand-700 transition disabled:opacity-50 text-sm font-medium"
           >
             {voting ? 'Submitting...' : 'Vote'}
           </button>

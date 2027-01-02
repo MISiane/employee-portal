@@ -351,7 +351,7 @@ const LeaveRequestModal = ({ isOpen, onClose, onSuccess }) => {
                       name="medical_certificate"
                       onChange={handleFileChange}
                       accept=".jpg,.jpeg,.png,.pdf"
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-600 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-purple-50 file:text-brand-600 hover:file:bg-purple-100"
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-600 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-brand-50 file:text-brand-600 hover:file:bg-brand-100"
                     />
                     {selectedFile && (
                       <div className="mt-2 text-sm text-gray-600">
@@ -386,7 +386,7 @@ const LeaveRequestModal = ({ isOpen, onClose, onSuccess }) => {
               leaveBalances &&
               formData.leave_type && (
                 <div
-                  className={`rounded-lg p-3 ${sufficientBalance ? "bg-purple-50" : "bg-yellow-50"}`}
+                  className={`rounded-lg p-3 ${sufficientBalance ? "bg-brand-50" : "bg-yellow-50"}`}
                 >
                   <div className="flex items-start space-x-2">
                     <InformationCircleIcon
@@ -394,7 +394,7 @@ const LeaveRequestModal = ({ isOpen, onClose, onSuccess }) => {
                     />
                     <div className="flex-1">
                       <p
-                        className={`text-sm font-medium ${sufficientBalance ? "text-purple-900" : "text-yellow-800"}`}
+                        className={`text-sm font-medium ${sufficientBalance ? "text-brand-900" : "text-yellow-800"}`}
                       >
                         Current {formData.leave_type} Balance
                       </p>
@@ -406,7 +406,7 @@ const LeaveRequestModal = ({ isOpen, onClose, onSuccess }) => {
                       {formData.start_date && formData.end_date && (
                         <>
                           <p
-                            className={`text-sm mt-2 ${sufficientBalance ? "text-purple-800" : "text-yellow-700"}`}
+                            className={`text-sm mt-2 ${sufficientBalance ? "text-brand-900" : "text-yellow-700"}`}
                           >
                             You are requesting:{" "}
                             <strong>{daysRequested} days</strong>
@@ -499,7 +499,7 @@ const LeaveRequestModal = ({ isOpen, onClose, onSuccess }) => {
                   type="button"
                   onClick={handleAddRdoDate}
                   disabled={!rdoDateInput}
-                  className="px-3 py-2 rounded-lg border border-brand-600 text-sm font-medium text-brand-600 hover:bg-purple-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                  className="px-3 py-2 rounded-lg border border-brand-600 text-sm font-medium text-brand-600 hover:bg-brand-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
                 >
                   + Add Date
                 </button>

@@ -301,7 +301,7 @@ const CompanyPolicies = () => {
               ))}
             </ul>
             <div className="mt-3 sm:mt-4 pt-2 sm:pt-3 border-t border-gray-200">
-              <p className="text-xs text-gray-500">
+              <p className="text-xs text-gray-600">
                 📖 Tap "View" to read the full document
               </p>
             </div>

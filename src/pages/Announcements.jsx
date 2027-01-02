@@ -188,7 +188,7 @@ const Announcements = () => {
                           <span>{getTimeAgo(announcement.created_at)}</span>
                         </div>
 
-                        <div className="text-gray-400 text-[10px] sm:text-xs">
+                        <div className="text-gray-500 text-[10px] sm:text-xs">
                           Posted on {formatDateTime(announcement.created_at)}
                         </div>
 

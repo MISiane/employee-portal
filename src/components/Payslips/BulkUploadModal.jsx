@@ -122,7 +122,7 @@ const handleUpload = async () => {
           )}
 
           {/* Template Download */}
-          <div className="bg-purple-50 rounded-lg p-4 mb-6">
+          <div className="bg-brand-50 rounded-lg p-4 mb-6">
             <h3 className="font-semibold text-gray-800 mb-2">Step 1: Download Template</h3>
             <p className="text-sm text-gray-600 mb-3">
               Download the Excel template to see the required format. Fill in the payslip data for all employees.
@@ -175,7 +175,7 @@ const handleUpload = async () => {
                   <thead className="bg-gray-50">
                     <tr>
                       {Object.keys(preview[0]).map((key) => (
-                        <th key={key} className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">
+                        <th key={key} className="px-3 py-2 text-left text-xs font-medium text-gray-600 uppercase">
                           {key}
                         </th>
                       ))}

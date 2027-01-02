@@ -352,7 +352,7 @@ const EditLeaveRequestModal = ({
                     type="file"
                     accept=".jpg,.jpeg,.png,.pdf"
                     onChange={handleFileChange}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-600 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-purple-50 file:text-brand-700 hover:file:bg-purple-100"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-600 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-brand-50 file:text-brand-700 hover:file:bg-brand-100"
                   />
                   {selectedFile && (
                     <p className="text-xs text-green-600 mt-1">
@@ -380,7 +380,7 @@ const EditLeaveRequestModal = ({
               leaveBalances &&
               formData.leave_type && (
                 <div
-                  className={`rounded-lg p-3 ${sufficientBalance ? "bg-purple-50" : "bg-yellow-50"}`}
+                  className={`rounded-lg p-3 ${sufficientBalance ? "bg-brand-50" : "bg-yellow-50"}`}
                 >
                   <div className="flex items-start space-x-2">
                     <InformationCircleIcon

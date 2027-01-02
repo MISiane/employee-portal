@@ -39,7 +39,7 @@ const PollResultsModal = ({ isOpen, onClose, pollId, pollQuestion }) => {
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
       <div className="bg-white rounded-2xl shadow-xl max-w-4xl w-full max-h-[90vh] overflow-hidden flex flex-col">
         {/* Header */}
-        <div className="bg-gradient-to-r from-purple-600 to-purple-700 p-4">
+        <div className="bg-gradient-to-r from-brand-600 to-brand-700 p-4">
           <div className="flex items-center justify-between">
             <div>
               <h3 className="text-white font-semibold flex items-center gap-2">
@@ -58,7 +58,7 @@ const PollResultsModal = ({ isOpen, onClose, pollId, pollQuestion }) => {
         <div className="p-4 border-b border-gray-200 bg-gray-50">
           <div className="flex items-center gap-4">
             <div className="flex items-center gap-2">
-              <UserGroupIcon className="h-5 w-5 text-purple-600" />
+              <UserGroupIcon className="h-5 w-5 text-brand-600" />
               <span className="text-sm font-medium text-gray-700">
                 {totalVotes} vote{totalVotes !== 1 ? 's' : ''} total
               </span>
@@ -82,7 +82,7 @@ const PollResultsModal = ({ isOpen, onClose, pollId, pollQuestion }) => {
                   </div>
                   <div className="h-2 bg-gray-200 rounded-full overflow-hidden">
                     <div 
-                      className="h-full bg-purple-500 rounded-full transition-all"
+                      className="h-full bg-brand-600 rounded-full transition-all"
                       style={{ width: `${percentage}%` }}
                     />
                   </div>
@@ -99,7 +99,7 @@ const PollResultsModal = ({ isOpen, onClose, pollId, pollQuestion }) => {
             <select
               value={selectedOption}
               onChange={(e) => setSelectedOption(e.target.value)}
-              className="px-3 py-1.5 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
+              className="px-3 py-1.5 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-600"
             >
               <option value="all">All Options</option>
               {summary.map(option => (
@@ -115,7 +115,7 @@ const PollResultsModal = ({ isOpen, onClose, pollId, pollQuestion }) => {
         <div className="flex-1 overflow-y-auto p-4">
           {loading ? (
             <div className="text-center py-8">
-              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-purple-600 mx-auto"></div>
+              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-brand-600 mx-auto"></div>
               <p className="text-sm text-gray-500 mt-2">Loading voters...</p>
             </div>
           ) : filteredVoters.length === 0 ? (
@@ -135,7 +135,7 @@ const PollResultsModal = ({ isOpen, onClose, pollId, pollQuestion }) => {
                     </p>
                   </div>
                   <div className="text-right">
-                    <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-purple-100 text-purple-700">
+                    <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-brand-100 text-brand-700">
                       {voter.option_text}
                     </span>
                     <p className="text-xs text-gray-400 mt-1">

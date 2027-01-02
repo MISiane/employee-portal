@@ -69,7 +69,7 @@ const SupervisorModal = ({ isOpen, onClose, onSaved, employee, departments, curr
         <div className="mb-3 max-h-64 space-y-1 overflow-y-auto rounded-lg border border-gray-200 p-2">
           {options.length === 0 && <p className="p-2 text-sm text-gray-500">No departments yet.</p>}
           {options.map((d) => (
-            <label key={d} className="flex cursor-pointer items-center gap-3 rounded-lg px-2 py-1.5 hover:bg-purple-50">
+            <label key={d} className="flex cursor-pointer items-center gap-3 rounded-lg px-2 py-1.5 hover:bg-brand-50">
               <input
                 type="checkbox"
                 checked={isChecked(d)}

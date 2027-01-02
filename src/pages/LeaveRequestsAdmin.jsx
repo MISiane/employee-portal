@@ -470,7 +470,7 @@ const handleSaveEdit = async () => {
   const overrideTag = (request) =>
     request?.admin_override ? (
       <span
-        className="ml-1 inline-block whitespace-nowrap rounded-full bg-purple-100 px-2 py-0.5 text-[10px] font-medium text-purple-800"
+        className="ml-1 inline-block whitespace-nowrap rounded-full bg-brand-100 px-2 py-0.5 text-[10px] font-medium text-brand-900"
         title="The admin decided this before the department supervisor did"
       >
         Admin override
@@ -591,7 +591,7 @@ const handleSaveEdit = async () => {
         ].map(({ label, value, Icon, tone }) => (
           <div key={label} className="flex items-center justify-between rounded-2xl border border-brand-200 bg-white p-4 shadow-sm">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">{label}</p>
+              <p className="text-xs font-semibold uppercase tracking-wide text-gray-600">{label}</p>
               <p className="mt-1 text-2xl font-bold text-gray-900">{value}</p>
             </div>
             <span className={"flex h-10 w-10 items-center justify-center rounded-full " + tone}>
@@ -605,7 +605,7 @@ const handleSaveEdit = async () => {
       <div className="rounded-2xl border border-brand-200 bg-white p-4 shadow-sm">
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-5">
           <div>
-            <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-gray-500">
+            <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-gray-600">
               Search
             </label>
             <div className="relative">
@@ -621,7 +621,7 @@ const handleSaveEdit = async () => {
           </div>
 
           <div>
-            <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-gray-500">
+            <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-gray-600">
               Status
             </label>
             <select
@@ -639,7 +639,7 @@ const handleSaveEdit = async () => {
           </div>
 
           <div>
-            <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-gray-500">
+            <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-gray-600">
               Department
             </label>
             <select
@@ -657,7 +657,7 @@ const handleSaveEdit = async () => {
           </div>
 
           <div>
-            <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-gray-500">
+            <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-gray-600">
               Cutoff period
             </label>
             <select
@@ -740,7 +740,7 @@ const handleSaveEdit = async () => {
                 >
                   <div className="flex items-start justify-between mb-3">
                     <div className="flex items-center space-x-3">
-                      <div className="flex h-10 w-10 items-center justify-center rounded-full bg-purple-100">
+                      <div className="flex h-10 w-10 items-center justify-center rounded-full bg-brand-100">
                         <span className="text-sm font-medium text-brand-600">
                           {request.first_name?.charAt(0)}
                           {request.last_name?.charAt(0)}
@@ -842,7 +842,7 @@ const handleSaveEdit = async () => {
                     {/* Show Approval Notes for Approved requests */}
                     {request.status === "approved" &&
                       request.approval_notes && (
-                        <div className="col-span-2 mt-1 rounded-lg bg-purple-50 p-2">
+                        <div className="col-span-2 mt-1 rounded-lg bg-brand-50 p-2">
                           <div className="flex items-start space-x-2">
                             <ChatBubbleLeftIcon className="mt-0.5 h-3 w-3 text-brand-600" />
                             <p className="text-xs text-brand-700">
@@ -866,7 +866,7 @@ const handleSaveEdit = async () => {
                         e.stopPropagation();
                         handleView(request);
                       }}
-                      className="p-2 text-brand-600 hover:text-brand-700 hover:bg-purple-50 rounded-lg transition"
+                      className="p-2 text-brand-600 hover:text-brand-700 hover:bg-brand-50 rounded-lg transition"
                       title="View Details"
                     >
                       <EyeIcon className="h-4 w-4" />
@@ -923,19 +923,19 @@ const handleSaveEdit = async () => {
           <table className="min-w-full divide-y divide-brand-200/60">
             <thead className="bg-brand-50">
               <tr>
-                <th className="px-4 lg:px-6 py-4 text-left text-xs font-semibold uppercase tracking-wider text-gray-500 whitespace-nowrap">
+                <th className="px-4 lg:px-6 py-4 text-left text-xs font-semibold uppercase tracking-wider text-gray-600 whitespace-nowrap">
                   Employee / Leave Type
                 </th>
-                <th className="px-4 lg:px-6 py-4 text-left text-xs font-semibold uppercase tracking-wider text-gray-500 whitespace-nowrap">
+                <th className="px-4 lg:px-6 py-4 text-left text-xs font-semibold uppercase tracking-wider text-gray-600 whitespace-nowrap">
                   Period / Days
                 </th>
-                <th className="px-4 lg:px-6 py-4 text-left text-xs font-semibold uppercase tracking-wider text-gray-500 whitespace-nowrap">
+                <th className="px-4 lg:px-6 py-4 text-left text-xs font-semibold uppercase tracking-wider text-gray-600 whitespace-nowrap">
                   Details
                 </th>
-                <th className="px-4 lg:px-6 py-4 text-left text-xs font-semibold uppercase tracking-wider text-gray-500 whitespace-nowrap">
+                <th className="px-4 lg:px-6 py-4 text-left text-xs font-semibold uppercase tracking-wider text-gray-600 whitespace-nowrap">
                   Status
                 </th>
-                <th className="px-4 lg:px-6 py-4 text-right text-xs font-semibold uppercase tracking-wider text-gray-500 whitespace-nowrap">
+                <th className="px-4 lg:px-6 py-4 text-right text-xs font-semibold uppercase tracking-wider text-gray-600 whitespace-nowrap">
                   Actions
                 </th>
               </tr>
@@ -998,7 +998,7 @@ const handleSaveEdit = async () => {
                     >
                       <td className="px-4 lg:px-6 py-4">
                         <div className="flex items-center">
-                          <div className="flex h-9 w-9 items-center justify-center rounded-full bg-purple-100">
+                          <div className="flex h-9 w-9 items-center justify-center rounded-full bg-brand-100">
                             <span className="text-sm font-medium text-brand-600">
                               {request.first_name?.charAt(0)}
                               {request.last_name?.charAt(0)}
@@ -1108,7 +1108,7 @@ const handleSaveEdit = async () => {
                       <td className="px-4 lg:px-6 py-4 text-right whitespace-nowrap">
                         <button
                           onClick={() => handleView(request)}
-                          className="p-1.5 mr-1 text-brand-600 hover:text-brand-700 hover:bg-purple-50 rounded-lg transition"
+                          className="p-1.5 mr-1 text-brand-600 hover:text-brand-700 hover:bg-brand-50 rounded-lg transition"
                           title="View Details"
                         >
                           <EyeIcon className="h-4 w-4" />
@@ -1297,7 +1297,7 @@ const handleSaveEdit = async () => {
                       )}
 
                     {selectedRequest.approval_notes && (
-                      <div className="mt-2 rounded-lg bg-purple-50 p-3">
+                      <div className="mt-2 rounded-lg bg-brand-50 p-3">
                         <div className="flex items-start">
                           <DocumentTextIcon className="mr-2 h-4 w-4 text-brand-600 mt-0.5" />
                           <div>
@@ -1325,7 +1325,7 @@ const handleSaveEdit = async () => {
 
               {/* Medical Certificate Attachment - For Sick Leave */}
               {selectedRequest.leave_type === "Sick Leave" && (
-                <div className="mt-4 rounded-lg border border-purple-200 bg-purple-50 p-3">
+                <div className="mt-4 rounded-lg border border-brand-200 bg-brand-50 p-3">
                   <div className="flex items-start space-x-2">
                     <DocumentTextIcon className="h-5 w-5 text-brand-600 mt-0.5" />
                     <div className="flex-1">
@@ -1503,7 +1503,7 @@ const handleSaveEdit = async () => {
             ) : (
               <>
                 {selectedRequest.status === "pending_supervisor" && (
-                  <div className="mb-4 rounded-lg border border-purple-200 bg-purple-50 p-3 text-sm text-purple-900">
+                  <div className="mb-4 rounded-lg border border-brand-200 bg-brand-50 p-3 text-sm text-brand-900">
                     This request is still waiting for the department supervisor. Approving it
                     now is an admin override and will be recorded.
                   </div>
@@ -1755,7 +1755,7 @@ const handleSaveEdit = async () => {
                   )}
 
                   {approvePayType === "without_pay" && (
-                    <div className="rounded-lg border border-purple-200 bg-purple-50 px-3 py-2 text-sm text-brand-700">
+                    <div className="rounded-lg border border-brand-200 bg-brand-50 px-3 py-2 text-sm text-brand-700">
                       <strong>✓ Without Pay Approval</strong>
                       <br />
                       No leave balance will be deducted. Employee will not
@@ -2026,7 +2026,7 @@ const handleSaveEdit = async () => {
               {/* Leave Balance Impact Preview */}
               {editFormData.leave_pay_type === "with_pay" &&
                 editFormData.status === "approved" && (
-                  <div className="rounded-lg bg-purple-50 p-3">
+                  <div className="rounded-lg bg-brand-50 p-3">
                     <p className="text-sm font-medium text-brand-700">
                       Balance Impact:
                     </p>

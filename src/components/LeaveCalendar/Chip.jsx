@@ -2,7 +2,7 @@
 export const chipClass = (status) =>
   status === 'pending'
     ? 'border border-dashed border-amber-300 bg-amber-50 text-amber-700'
-    : 'border border-transparent bg-[#f3e5f5] text-brand-600';
+    : 'border border-transparent bg-brand-100 text-brand-600';
 
 export const personOf = (entry) => {
   const [first, ...rest] = String(entry.name || '').split(' ');

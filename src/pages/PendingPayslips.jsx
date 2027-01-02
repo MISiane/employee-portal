@@ -1,4 +1,4 @@
-import { Button, PageHeader } from "../components/ui";
+import { Button, PageHeader, Pagination } from "../components/ui";
 import { useState, useEffect } from 'react';
 import { 
   CheckCircleIcon, 
@@ -296,7 +296,7 @@ const PendingPayslips = () => {
           <table className="min-w-full divide-y divide-gray-200">
             <thead className="bg-gray-50">
               <tr>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase w-10">
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-600 uppercase w-10">
                   <input
                     type="checkbox"
                     checked={selectAll}
@@ -304,12 +304,12 @@ const PendingPayslips = () => {
                     className="h-4 w-4 text-orange-600 rounded border-gray-300 focus:ring-orange-500"
                   />
                 </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Employee</th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Period</th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Gross</th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Net</th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Uploaded</th>
-                <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">Actions</th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-600 uppercase">Employee</th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-600 uppercase">Period</th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-600 uppercase">Gross</th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-600 uppercase">Net</th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-600 uppercase">Uploaded</th>
+                <th className="px-6 py-3 text-right text-xs font-medium text-gray-600 uppercase">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-200">
@@ -405,28 +405,7 @@ const PendingPayslips = () => {
         </div>
 
         {/* Pagination */}
-        {pagination.totalPages > 1 && (
-          <div className="px-6 py-4 border-t border-gray-200 flex justify-between items-center">
-            <button
-              onClick={() => setPagination(prev => ({ ...prev, page: prev.page - 1 }))}
-              disabled={pagination.page === 1}
-              className="px-3 py-1 border rounded disabled:opacity-50 hover:bg-gray-50"
-            >
-              Previous
-            </button>
-            <span className="text-sm text-gray-600">
-              Page {pagination.page} of {pagination.totalPages} 
-              ({pagination.total} total pending)
-            </span>
-            <button
-              onClick={() => setPagination(prev => ({ ...prev, page: prev.page + 1 }))}
-              disabled={pagination.page === pagination.totalPages}
-              className="px-3 py-1 border rounded disabled:opacity-50 hover:bg-gray-50"
-            >
-              Next
-            </button>
-          </div>
-        )}
+        <Pagination page={pagination.page} totalPages={pagination.totalPages} total={pagination.total} pageSize={20} onChange={(page) => setPagination((prev) => ({ ...prev, page }))} />
       </div>
 
       {/* View Payslip Modal */}
