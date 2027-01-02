@@ -6,11 +6,5 @@ export const chipClass = (status) =>
 
 export const personOf = (entry) => {
   const [first, ...rest] = String(entry.name || '').split(' ');
-  return {
-    first_name: first,
-    last_name: rest.join(' '),
-    avatar_url: entry.avatar_url,
-    gender: entry.gender,
-    avatar_config: entry.avatar_config,
-  };
+  return { first_name: first, last_name: rest.join(' '), avatar_url: entry.avatar_url };
 };

@@ -15,7 +15,6 @@ import {
 } from '@heroicons/react/24/outline';
 import api from '../../api/config';
 import ThemeToggle from './ThemeToggle';
-import EmployeeAvatar from '../Common/EmployeeAvatar';
 
 const Header = ({ onOpenMobileMenu }) => {
   const { user, logout } = useAuth();
@@ -205,7 +204,7 @@ const handleSearch = async (e) => {
         icon: UserCircleIcon,
         link: `/employees?id=${emp.id}`,
         department: emp.department,
-        person: emp,
+        avatar_url: emp.avatar_url,
       })),
       ...announcementsList.map((ann) => ({
         id: `ann-${ann.id}`,
@@ -243,6 +242,11 @@ const handleSearch = async (e) => {
       default:
         return <BellIcon className="h-5 w-5 text-brand-600" />;
     }
+  };
+
+  // Helper to get initials
+  const getInitials = () => {
+    return `${user?.first_name?.charAt(0) || ''}${user?.last_name?.charAt(0) || ''}`;
   };
 
   return (
@@ -301,11 +305,11 @@ const handleSearch = async (e) => {
                   >
                     {/* Avatar or Icon */}
                     <div className="mr-3">
-                      {result.type === 'employee' && result.person ? (
-                        <EmployeeAvatar
-                          person={result.person}
-                          className="h-10 w-10"
+                      {result.avatar_url ? (
+                        <img 
+                          src={result.avatar_url} 
                           alt={result.title}
+                          className="h-10 w-10 rounded-full object-cover"
                         />
                       ) : (
                         <div className="rounded-xl bg-brand-100 p-2">
@@ -431,12 +435,19 @@ const handleSearch = async (e) => {
               >
                 {/* Avatar with Profile Picture */}
                 <div className="flex h-7 w-7 sm:h-9 sm:w-9 items-center justify-center rounded-full overflow-hidden">
-                  <EmployeeAvatar
-                    person={user}
-                    className="h-full w-full"
-                    textClassName="text-xs sm:text-sm font-semibold text-white"
-                    alt={user?.first_name}
-                  />
+                  {user?.avatar_url ? (
+                    <img 
+                      src={user.avatar_url} 
+                      alt={user.first_name}
+                      className="h-full w-full object-cover"
+                    />
+                  ) : (
+                    <div className="h-full w-full bg-gradient-to-r from-brand-600 to-brand-700 flex items-center justify-center">
+                      <span className="text-xs sm:text-sm font-semibold text-white">
+                        {getInitials()}
+                      </span>
+                    </div>
+                  )}
                 </div>
                 <div className="hidden sm:block text-left">
                   <p className="text-xs sm:text-sm font-semibold text-gray-800">
@@ -453,12 +464,19 @@ const handleSearch = async (e) => {
                     {/* User info with avatar */}
                     <div className="flex items-center gap-3">
                       <div className="flex h-10 w-10 sm:h-12 sm:w-12 items-center justify-center rounded-full overflow-hidden">
-                        <EmployeeAvatar
-                          person={user}
-                          className="h-full w-full"
-                          textClassName="text-sm sm:text-base font-bold text-white"
-                          alt={user?.first_name}
-                        />
+                        {user?.avatar_url ? (
+                          <img 
+                            src={user.avatar_url} 
+                            alt={user.first_name}
+                            className="h-full w-full object-cover"
+                          />
+                        ) : (
+                          <div className="h-full w-full bg-gradient-to-r from-brand-600 to-brand-700 flex items-center justify-center">
+                            <span className="text-sm sm:text-base font-bold text-white">
+                              {getInitials()}
+                            </span>
+                          </div>
+                        )}
                       </div>
                       <div>
                         <p className="text-xs sm:text-sm font-semibold text-gray-800">
@@ -550,11 +568,11 @@ const handleSearch = async (e) => {
                     className="flex w-full text-left cursor-pointer items-center rounded-xl border border-gray-100 p-3 transition-colors hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
                   >
                     <div className="mr-3">
-                      {result.type === 'employee' && result.person ? (
-                        <EmployeeAvatar
-                          person={result.person}
-                          className="h-10 w-10"
+                      {result.avatar_url ? (
+                        <img 
+                          src={result.avatar_url} 
                           alt={result.title}
+                          className="h-10 w-10 rounded-full object-cover"
                         />
                       ) : (
                         <div className="rounded-lg bg-brand-100 p-2">
