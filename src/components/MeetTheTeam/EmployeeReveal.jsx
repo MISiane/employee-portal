@@ -25,7 +25,7 @@ const parseDate = (value) => {
   return Number.isNaN(d.getTime()) ? null : d;
 };
 
-// Birthday fact: "having a birthday in N days" / "having a birthday today" / null.
+// Birthday fact (only within 3 months): "is having a birthday in N days" / "is having a birthday today" / null.
 const birthdayFact = (employee) => {
   const birth = parseDate(employee?.date_of_birth);
   if (!birth) return null;
@@ -34,20 +34,37 @@ const birthdayFact = (employee) => {
   let next = new Date(today.getFullYear(), birth.getMonth(), birth.getDate());
   if (next < today) next = new Date(today.getFullYear() + 1, birth.getMonth(), birth.getDate());
   const days = Math.round((next - today) / 86400000);
-  if (days === 0) return "having a birthday today";
-  return `having a birthday in ${days} day${days === 1 ? "" : "s"}`;
+  if (days > 90) return null; // only surface birthdays within 3 months
+  if (days === 0) return "is having a birthday today";
+  return `is having a birthday in ${days} day${days === 1 ? "" : "s"}`;
 };
 
-// Tenure fact: "a N-year member" / "a recent hire" / null.
+// Tenure fact: "was hired this month" / "is in their {ordinal} month as {position}" / "has been {position} since {year}" / null.
+const ordinalWord = (n) => {
+  const words = {
+    1: "first", 2: "second", 3: "third", 4: "fourth", 5: "fifth", 6: "sixth",
+    7: "seventh", 8: "eighth", 9: "ninth", 10: "tenth", 11: "eleventh", 12: "twelfth",
+  };
+  return words[n] || `${n}th`;
+};
+
 const tenureFact = (employee) => {
   const years = employee?.years_at_company;
-  if (years === undefined || years === null) return null;
-  if (years >= 1) return `a ${years}-year member`;
-  return employee?.hire_date ? "a recent hire" : null;
+  const months = employee?.months_at_company;
+  const hireDate = parseDate(employee?.hire_date);
+  if (!hireDate || years === undefined || years === null) return null;
+  const position = employee?.position || "team member";
+  if (years >= 1) {
+    return `has been ${position} since ${hireDate.getFullYear()}`;
+  }
+  const monthIndex = (months || 0) + 1;
+  if (monthIndex <= 1) return "was hired this month";
+  return `is in their ${ordinalWord(monthIndex)} month as ${position}`;
 };
 
-// Trivia rank fact: "ranked #N on this week's trivia leaderboard" / null.
-const triviaFact = (rank) => (rank ? `ranked #${rank} on this week's trivia leaderboard` : null);
+// Trivia rank fact: "is ranked #N all time" (top 10) / null.
+const triviaFact = (rank) =>
+  rank && rank <= 10 ? `is ranked #${rank} all time` : null;
 
 const buildFacts = (employee, triviaRank) => {
   const facts = [];
@@ -248,7 +265,7 @@ const EmployeeReveal = ({ employee, triviaRank = null, onAgain, onClose }) => {
               <div className="mt-4 rounded-xl bg-gray-50 px-3 py-2.5">
                 <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-brand-600">Fun fact</p>
                 <p className="mt-1 text-sm italic text-gray-600">
-                  &ldquo;Do you know that {firstName(employee)} is {fact}?&rdquo;
+                  &ldquo;Do you know that {firstName(employee)} {fact}?&rdquo;
                 </p>
               </div>
             )}
