@@ -3,15 +3,27 @@ import Avatar from "boring-avatars";
 
 // Portal brand palette (tailwind.config.js brand shades, deep -> light).
 // Feed the whole portal one cohesive colour family so avatars read as a set.
-const PORTAL_PALETTE = ["#5c005c", "#800080", "#660066", "#a22ca2", "#e6cce6"];
+export const PORTAL_PALETTE = ["#5c005c", "#800080", "#660066", "#a22ca2", "#e6cce6"];
 
-// Deterministic seed: stable per employee, never changes, and stays in the browser
-// (boring-avatars hashes locally, so no personal data is sent anywhere).
-const seedFor = (person) => {
+// Seed resolution: an employee-chosen shuffle token wins, otherwise a stable
+// per-employee default. Everything stays in the browser (boring-avatars hashes
+// locally, so no personal data is sent anywhere).
+export const seedFor = (person) => {
+  if (person?.avatar_seed) return person.avatar_seed;
   const id = person?.id ?? person?.user_id;
   if (id !== undefined && id !== null && id !== "") return `employee-${id}`;
   const name = [person?.first_name, person?.last_name].filter(Boolean).join(" ").trim();
   return name || "employee";
+};
+
+// Random, non-personal token for a shuffle. Matches the server's [A-Za-z0-9_-] rule.
+export const randomAvatarSeed = () => {
+  if (typeof crypto !== "undefined" && crypto.getRandomValues) {
+    const bytes = new Uint8Array(9);
+    crypto.getRandomValues(bytes);
+    return Array.from(bytes, (b) => "abcdefghijklmnopqrstuvwxyz0123456789"[b % 36]).join("");
+  }
+  return Math.random().toString(36).slice(2, 11);
 };
 
 // Avatar fallback chain:

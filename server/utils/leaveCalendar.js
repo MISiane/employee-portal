@@ -39,6 +39,7 @@ const entryFor = (scope, row) => {
     name: row.name,
     department: String(row.department || '').trim() || null,
     avatar_url: row.avatar_url || null,
+    avatar_seed: row.avatar_seed || null,
     start_date: row.start_date,
     end_date: row.end_date,
     status,

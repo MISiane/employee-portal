@@ -23,12 +23,12 @@ import {
   ExclamationCircleIcon,
   ArrowPathIcon,
 } from "@heroicons/react/24/outline";
-import { getEmployeeById, updateEmployee, updateAboutMe } from "../api/employees";
+import { getEmployeeById, updateEmployee, updateAboutMe, updateAvatarSeed } from "../api/employees";
 import { uploadAvatar, deleteAvatar } from "../api/auth";
 import ChangePasswordModal from "../components/Profile/ChangePasswordModal";
 import Modal from "../components/Common/Modal";
 import ConfirmModal from "../components/Common/ConfirmModal";
-import EmployeeAvatar from "../components/Common/EmployeeAvatar";
+import EmployeeAvatar, { randomAvatarSeed } from "../components/Common/EmployeeAvatar";
 
 const themes = [
   {
@@ -261,6 +261,8 @@ const MyProfile = () => {
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
   const [removingAvatar, setRemovingAvatar] = useState(false);
   const [showRemoveAvatarConfirm, setShowRemoveAvatarConfirm] = useState(false);
+  const [previewSeed, setPreviewSeed] = useState(null);
+  const [savingSeed, setSavingSeed] = useState(false);
   const fileInputRef = useRef(null);
   const [completion, setCompletion] = useState({ percentage: 0, missingFields: [] });
   const [showCustomizationModal, setShowCustomizationModal] = useState(false);
@@ -372,6 +374,47 @@ const MyProfile = () => {
     }
   };
 
+  // Shuffle: preview a new beam arrangement locally before saving it.
+  const handleShuffleAvatar = () => {
+    setPreviewSeed(randomAvatarSeed());
+  };
+
+  const handleDiscardAvatarSeed = () => {
+    setPreviewSeed(null);
+  };
+
+  const handleSaveAvatarSeed = async () => {
+    if (!previewSeed) return;
+    setSavingSeed(true);
+    try {
+      const response = await updateAvatarSeed(previewSeed);
+      const savedSeed = response.avatar_seed || previewSeed;
+      setProfile((prev) => ({ ...prev, avatar_seed: savedSeed }));
+      if (updateUser && user) updateUser({ ...user, avatar_seed: savedSeed });
+      setPreviewSeed(null);
+      flashSuccess("Avatar updated.");
+    } catch (error) {
+      setErrorMessage(error.response?.data?.error || "Could not save your avatar. Please try again.");
+    } finally {
+      setSavingSeed(false);
+    }
+  };
+
+  const handleResetAvatarSeed = async () => {
+    setSavingSeed(true);
+    try {
+      await updateAvatarSeed(null);
+      setProfile((prev) => ({ ...prev, avatar_seed: null }));
+      if (updateUser && user) updateUser({ ...user, avatar_seed: null });
+      setPreviewSeed(null);
+      flashSuccess("Avatar reset to default.");
+    } catch (error) {
+      setErrorMessage(error.response?.data?.error || "Could not reset your avatar. Please try again.");
+    } finally {
+      setSavingSeed(false);
+    }
+  };
+
   const calculateCompletion = () => {
     const requiredFields = [
       { name: "Phone number", value: profile?.phone, weight: 10 },
@@ -454,6 +497,7 @@ const MyProfile = () => {
 
   const openCustomization = () => {
     setActiveTab("theme");
+    setPreviewSeed(null);
     setShowCustomizationModal(true);
   };
 
@@ -1077,7 +1121,11 @@ const MyProfile = () => {
                     </div>
                   ) : (
                     <div className="mx-auto h-24 w-24 shadow-md">
-                      <EmployeeAvatar person={profile} className="h-24 w-24" alt="Profile" />
+                      <EmployeeAvatar
+                        person={previewSeed ? { ...profile, avatar_seed: previewSeed } : profile}
+                        className="h-24 w-24"
+                        alt="Profile"
+                      />
                     </div>
                   )}
                   <p className="mt-3 text-sm text-gray-600">Upload a profile picture</p>
@@ -1113,6 +1161,58 @@ const MyProfile = () => {
                     </button>
                   )}
                 </div>
+
+                {/* Beam avatar shuffle — only relevant when there is no uploaded photo */}
+                {!profile.avatar_url && (
+                  <div className="mt-4 rounded-xl border border-gray-100 bg-gray-50 p-3 text-center">
+                    <p className="text-sm font-medium text-gray-700">No photo? Shuffle your avatar</p>
+                    <p className="mt-0.5 text-xs text-gray-500">
+                      Keeps the portal colors; shuffle until one fits you.
+                    </p>
+                    {previewSeed ? (
+                      <div className="mt-3 flex justify-center gap-2">
+                        <button
+                          type="button"
+                          onClick={handleDiscardAvatarSeed}
+                          disabled={savingSeed}
+                          className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-100 disabled:opacity-50"
+                        >
+                          Discard
+                        </button>
+                        <button
+                          type="button"
+                          onClick={handleSaveAvatarSeed}
+                          disabled={savingSeed}
+                          className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700 disabled:opacity-60"
+                        >
+                          {savingSeed ? "Saving..." : "Use this one"}
+                        </button>
+                      </div>
+                    ) : (
+                      <div className="mt-3 flex justify-center gap-2">
+                        <button
+                          type="button"
+                          onClick={handleShuffleAvatar}
+                          className="inline-flex items-center gap-2 rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700"
+                        >
+                          <ArrowPathIcon className="h-4 w-4" />
+                          Shuffle
+                        </button>
+                        {profile.avatar_seed && (
+                          <button
+                            type="button"
+                            onClick={handleResetAvatarSeed}
+                            disabled={savingSeed}
+                            className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-100 disabled:opacity-50"
+                          >
+                            Reset to default
+                          </button>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                )}
+
                 <p className="mt-4 border-t border-gray-100 pt-3 text-center text-xs text-gray-400">
                   Your picture is stored securely on Cloudinary.
                 </p>

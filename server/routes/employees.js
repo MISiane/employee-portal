@@ -7,6 +7,7 @@ const {
   updateEmployee,
   updateProfile,
   updateAboutMe,
+  updateAvatarSeed,
   deleteEmployee,
   resetEmployeePassword,
   getDepartments,
@@ -67,6 +68,7 @@ router.post('/', createEmployee);
 // Profile update route
 router.put('/profile', updateProfile);
 router.put('/about-me', updateAboutMe);
+router.put('/avatar', updateAvatarSeed);
 
 // Password reset route (specific: /:id/reset-password before /:id)
 router.post('/:id/reset-password', resetEmployeePassword);

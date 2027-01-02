@@ -13,7 +13,7 @@ const Row = ({ row, isMe }) => (
       {row.tied && <span className="block text-[9px] font-medium leading-none text-gray-400">tied</span>}
     </span>
     <EmployeeAvatar
-      person={{ id: row.user_id, name: row.name, avatar_url: row.avatar_url }}
+      person={{ id: row.user_id, name: row.name, avatar_url: row.avatar_url, avatar_seed: row.avatar_seed }}
       className="h-9 w-9 flex-shrink-0"
     />
     <div className="min-w-0 flex-1">

@@ -296,7 +296,7 @@ const getLeaderboard = async (req, res) => {
     const days = await questionDays(today);
 
     const people = await pool.query(
-      `SELECT u.id, u.avatar_url, ep.first_name, ep.last_name, ep.department
+      `SELECT u.id, u.avatar_url, ep.avatar_seed, ep.first_name, ep.last_name, ep.department
        FROM users u
        JOIN employee_profiles ep ON ep.user_id = u.id
        WHERE u.is_active = true`
@@ -329,6 +329,7 @@ const getLeaderboard = async (req, res) => {
         name: `${p.first_name || ''} ${p.last_name || ''}`.trim(),
         department: p.department,
         avatar_url: p.avatar_url,
+        avatar_seed: p.avatar_seed || null,
         correct,
         bonus,
         points: correct + bonus,
