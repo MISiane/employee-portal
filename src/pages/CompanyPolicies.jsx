@@ -1,3 +1,4 @@
+import { PageHeader } from "../components/ui";
 import { useState, useEffect } from 'react';
 import { 
   BookOpenIcon, 
@@ -126,15 +127,15 @@ const CompanyPolicies = () => {
         };
       case 'purple':
         return {
-          bg: 'bg-purple-50',
-          border: 'border-purple-200',
-          text: 'text-purple-700',
-          icon: 'text-purple-600',
-          button: 'bg-purple-600 hover:bg-purple-700',
-          tabActive: 'border-b-2 border-purple-600 text-purple-600 bg-purple-50',
-          tabInactive: 'text-gray-600 hover:text-purple-600 hover:bg-purple-50',
-          cardBg: 'bg-purple-50',
-          summaryBg: 'bg-purple-50'
+          bg: 'bg-brand-50',
+          border: 'border-brand-200',
+          text: 'text-brand-700',
+          icon: 'text-brand-600',
+          button: 'bg-brand-600 hover:bg-brand-700',
+          tabActive: 'border-b-2 border-brand-600 text-brand-600 bg-brand-50',
+          tabInactive: 'text-gray-600 hover:text-brand-600 hover:bg-brand-50',
+          cardBg: 'bg-brand-50',
+          summaryBg: 'bg-brand-50'
         };
       default:
         return {
@@ -170,22 +171,11 @@ const CompanyPolicies = () => {
   return (
     <div className="max-w-6xl mx-auto space-y-4 sm:space-y-6 px-3 sm:px-0">
       {/* Header - Responsive */}
-      <div className="bg-gradient-to-r from-[#800080] to-[#660066] rounded-xl sm:rounded-2xl p-4 sm:p-6 text-white shadow-md">
-        <div className="flex items-center justify-between flex-wrap gap-3">
-          <div>
-            <div className="flex items-center space-x-2 sm:space-x-3 mb-1 sm:mb-2">
-              <ShieldCheckIcon className="h-6 w-6 sm:h-8 sm:w-8" />
-              <h1 className="text-xl sm:text-2xl font-bold">Employee Handbook</h1>
-            </div>
-            <p className="text-purple-100 text-xs sm:text-sm">
-              Our commitment to excellence, integrity, and professionalism
-            </p>
-            <p className="text-purple-200 text-xs mt-1 sm:mt-2">
-              📄 3 sections
-            </p>
-          </div>
-        </div>
-      </div>
+      <PageHeader
+        icon={ShieldCheckIcon}
+        title="Employee Handbook"
+        subtitle="Our commitment to excellence, integrity, and professionalism · 3 sections"
+      />
 
       {/* Mobile Tab Navigation with Arrows */}
       {isMobile && (
@@ -326,7 +316,7 @@ const CompanyPolicies = () => {
             {/* Modal Header */}
             <div className="flex items-center justify-between p-4 border-b border-gray-200">
               <div className="flex items-center space-x-3">
-                <DocumentTextIcon className="h-6 w-6 text-[#800080]" />
+                <DocumentTextIcon className="h-6 w-6 text-brand-600" />
                 <h3 className="text-lg font-semibold text-gray-800 truncate max-w-[200px] sm:max-w-md">
                   {currentPdfTitle}
                 </h3>
@@ -334,7 +324,7 @@ const CompanyPolicies = () => {
               <div className="flex items-center space-x-2">
                 <button
                   onClick={() => handleDownloadPDF(currentPdf)}
-                  className="p-2 text-gray-500 hover:text-[#800080] hover:bg-purple-50 rounded-lg transition"
+                  className="p-2 text-gray-500 hover:text-brand-600 hover:bg-brand-50 rounded-lg transition"
                   title="Download PDF"
                 >
                   <DocumentArrowDownIcon className="h-5 w-5" />
@@ -366,13 +356,13 @@ const CompanyPolicies = () => {
               <div className="flex space-x-2 w-full sm:w-auto">
                 <button
                   onClick={() => window.open(currentPdf, '_blank')}
-                  className="flex-1 sm:flex-none px-3 py-1.5 text-sm text-[#800080] hover:text-[#660066] hover:bg-purple-50 rounded-lg transition"
+                  className="flex-1 sm:flex-none px-3 py-1.5 text-sm text-brand-600 hover:text-brand-700 hover:bg-brand-50 rounded-lg transition"
                 >
                   Open in New Tab
                 </button>
                 <button
                   onClick={() => handleDownloadPDF(currentPdf)}
-                  className={`flex-1 sm:flex-none px-3 py-1.5 text-sm bg-[#800080] text-white rounded-lg hover:bg-[#660066] transition`}
+                  className={`flex-1 sm:flex-none px-3 py-1.5 text-sm bg-brand-600 text-white rounded-lg hover:bg-brand-700 transition`}
                 >
                   Download
                 </button>

@@ -1,3 +1,4 @@
+import { PageHeader } from "../components/ui";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useAuth } from "../context/AuthContext";
 import {
@@ -521,30 +522,19 @@ const EmployeeDirectory = () => {
   return (
     <div className="mx-auto max-w-6xl space-y-5">
       {/* Header */}
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={handleSecretClick}
-            tabIndex={-1}
-            aria-hidden="true"
-            className="rounded-lg p-1.5 text-brand-600"
-          >
-            <UserGroupIcon className="h-6 w-6" />
+      <PageHeader
+        icon={(props) => (
+          <button type="button" onClick={handleSecretClick} tabIndex={-1} aria-hidden="true" className="cursor-default">
+            <UserGroupIcon {...props} />
           </button>
-          <div>
-            <h1 className="text-2xl font-bold text-gray-900">Meet the Team</h1>
-            <p className="mt-0.5 text-sm text-gray-500">Get to know your colleagues.</p>
-          </div>
-        </div>
-        {!loading && !loadError && (
-          <p className="text-sm text-gray-500">
-            {employees.length} {employees.length === 1 ? "person" : "people"}
-            {departments.length > 0 &&
-              ` · ${departments.length} ${departments.length === 1 ? "department" : "departments"}`}
-          </p>
         )}
-      </div>
+        title="Meet the Team"
+        subtitle={
+          !loading && !loadError
+            ? `Get to know your colleagues · ${employees.length} ${employees.length === 1 ? "person" : "people"}${departments.length > 0 ? ` · ${departments.length} ${departments.length === 1 ? "department" : "departments"}` : ""}`
+            : "Get to know your colleagues"
+        }
+      />
 
       {/* Compact celebrations */}
       {hasCelebrations && (
