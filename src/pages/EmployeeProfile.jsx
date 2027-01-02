@@ -9,6 +9,7 @@ import api from '../api/config';
 import { getEmployeeById, getDepartments, resetEmployeePassword } from '../api/employees';
 import EmployeeModal from '../components/Employees/EmployeeModal';
 import CredentialCard from '../components/Employees/CredentialCard';
+import EmployeeAvatar from '../components/Common/EmployeeAvatar';
 
 const TABS = [
   { id: 'overview', label: 'Overview' },
@@ -166,11 +167,14 @@ const EmployeeProfile = () => {
 
       <div className="rounded-2xl bg-gradient-to-r from-[#800080] to-[#a22ca2] p-5 text-white sm:p-6">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
-          {emp.avatar_url ? (
-            <img src={emp.avatar_url} alt="" className="h-24 w-24 rounded-xl border-2 border-[rgba(255,255,255,0.6)] object-cover" />
-          ) : (
-            <div className="flex h-24 w-24 items-center justify-center rounded-xl border-2 border-[rgba(255,255,255,0.6)] bg-white/20 text-3xl font-bold">{initials}</div>
-          )}
+          <div className="h-24 w-24 shrink-0 overflow-hidden rounded-xl border-2 border-[rgba(255,255,255,0.6)]">
+            <EmployeeAvatar
+              person={emp}
+              className="h-full w-full"
+              textClassName="text-3xl text-white"
+              roundedClassName="rounded-xl"
+            />
+          </div>
           <div className="min-w-0 flex-1">
             <h1 className="text-2xl font-bold">{fullName}</h1>
             <p className="mt-0.5 text-white/90">{[emp.position, emp.department].filter(Boolean).join(' • ') || 'No position set'}</p>

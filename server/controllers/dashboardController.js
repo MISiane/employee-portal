@@ -75,11 +75,13 @@ const getUpcomingCelebrations = async (req, res) => {
       WITH t AS (SELECT ${TODAY} AS today),
       src AS (
         SELECT u.id, u.avatar_url, ep.first_name, ep.last_name, ep.department, ep.position,
+               ep.gender, ep.avatar_config,
                'birthday' AS kind, ep.date_of_birth AS d
         FROM users u JOIN employee_profiles ep ON ep.user_id = u.id
         WHERE u.is_active = true AND u.role = 'employee' AND ep.date_of_birth IS NOT NULL
         UNION ALL
         SELECT u.id, u.avatar_url, ep.first_name, ep.last_name, ep.department, ep.position,
+               ep.gender, ep.avatar_config,
                'anniversary' AS kind, ep.hire_date AS d
         FROM users u JOIN employee_profiles ep ON ep.user_id = u.id
         WHERE u.is_active = true AND u.role = 'employee' AND ep.hire_date IS NOT NULL
@@ -97,6 +99,7 @@ const getUpcomingCelebrations = async (req, res) => {
         FROM y
       )
       SELECT id, avatar_url, first_name, last_name, department, position, kind,
+             gender, avatar_config,
              next_date, (next_date - today)::int AS days_until,
              (EXTRACT(YEAR FROM next_date) - EXTRACT(YEAR FROM d))::int AS years
       FROM nxt

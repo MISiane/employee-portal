@@ -1,4 +1,5 @@
 import { ChatBubbleLeftIcon } from "@heroicons/react/24/outline";
+import EmployeeAvatar from "../Common/EmployeeAvatar";
 
 const MAX_SHOWN = 4;
 
@@ -23,9 +24,6 @@ const TONES = {
   },
 };
 
-const initials = (p) =>
-  `${(p.first_name || "").charAt(0)}${(p.last_name || "").charAt(0)}`.toUpperCase() || "?";
-
 const fullName = (p) => `${p.first_name || ""} ${p.last_name || ""}`.trim();
 
 const subline = (p, kind) => {
@@ -40,19 +38,7 @@ export const PersonAvatar = ({ person, className = "h-12 w-12", ring = "", badge
     <div
       className={`relative overflow-hidden rounded-full bg-gray-100 ring-2 ring-offset-2 ring-offset-white ${ring} ${className}`}
     >
-      <span className="absolute inset-0 flex items-center justify-center text-sm font-semibold text-gray-500">
-        {initials(person)}
-      </span>
-      {person.avatar_url && (
-        <img
-          src={person.avatar_url}
-          alt=""
-          className="absolute inset-0 h-full w-full object-cover"
-          onError={(e) => {
-            e.currentTarget.style.display = "none";
-          }}
-        />
-      )}
+      <EmployeeAvatar person={person} className="h-full w-full" textClassName="text-sm text-gray-500" />
     </div>
     {badge && (
       <span className={`absolute -bottom-1 -right-1 flex items-center justify-center rounded-full bg-white shadow ring-1 ring-gray-100 ${small ? "h-4 w-4 text-[9px]" : "h-6 w-6 text-sm"}`}>

@@ -54,7 +54,8 @@ const getLeaveCalendar = async (req, res) => {
               TO_CHAR(lr.start_date, 'YYYY-MM-DD') AS start_date,
               TO_CHAR(lr.end_date, 'YYYY-MM-DD') AS end_date,
               TRIM(CONCAT(ep.first_name, ' ', ep.last_name)) AS name,
-              TRIM(ep.department) AS department, u.avatar_url
+              TRIM(ep.department) AS department, u.avatar_url,
+              ep.gender, ep.avatar_config
        FROM leave_requests lr
        JOIN users u ON u.id = lr.user_id AND u.is_active = true
        JOIN employee_profiles ep ON ep.user_id = u.id
