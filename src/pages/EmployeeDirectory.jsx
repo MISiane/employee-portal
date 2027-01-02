@@ -14,6 +14,7 @@ import {
   XMarkIcon,
 } from "@heroicons/react/24/outline";
 import api from "../api/config";
+import { getTriviaLeaderboard } from "../api/trivia";
 import Modal from "../components/Common/Modal";
 import EmployeeAvatar from "../components/Common/EmployeeAvatar";
 import TenureBadge from "../components/MeetTheTeam/TenureBadge";
@@ -285,6 +286,7 @@ const EmployeeDirectory = () => {
   const [upcomingAnniversaries, setUpcomingAnniversaries] = useState([]);
   const [showLeaderboard, setShowLeaderboard] = useState(false);
   const [reveal, setReveal] = useState(null);
+  const [triviaRanks, setTriviaRanks] = useState(null); // Map of user_id -> rank (this week)
   const secretClicks = useRef(0);
   const secretTimer = useRef(null);
 
@@ -322,6 +324,15 @@ const EmployeeDirectory = () => {
   useEffect(() => {
     fetchEmployees();
     fetchDepartments();
+    getTriviaLeaderboard("week")
+      .then((d) => {
+        const map = new Map();
+        (d?.leaders || []).forEach((r) => {
+          if (r?.user_id) map.set(r.user_id, r.rank);
+        });
+        setTriviaRanks(map);
+      })
+      .catch(() => setTriviaRanks(new Map()));
   }, [fetchEmployees, fetchDepartments]);
 
   useEffect(() => () => clearTimeout(secretTimer.current), []);
@@ -945,11 +956,12 @@ const EmployeeDirectory = () => {
       {/* Props leaderboard is an easter egg: click the header icon 5 times. */}
       <LeaderboardModal isOpen={showLeaderboard} onClose={() => setShowLeaderboard(false)} />
 
-      {/* Gacha-style surprise reveal */}
+      {/* Random colleague reveal */}
       {reveal && (
         <EmployeeReveal
           key={reveal.token}
           employee={reveal.employee}
+          triviaRank={triviaRanks?.get(reveal.employee?.id) ?? null}
           onAgain={surpriseMeAgain}
           onClose={closeReveal}
         />
