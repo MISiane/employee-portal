@@ -18,8 +18,6 @@ const LeaveRequestModal = ({ isOpen, onClose, onSuccess }) => {
   const [leaveBalances, setLeaveBalances] = useState(null);
   const [fetchingBalance, setFetchingBalance] = useState(false);
   const [balanceError, setBalanceError] = useState("");
-  const [isProbationary, setIsProbationary] = useState(false);
-  const [probationaryMessage, setProbationaryMessage] = useState("");
   const [selectedFile, setSelectedFile] = useState(null);
   const [dateErrors, setDateErrors] = useState({});
   const [rdoDateInput, setRdoDateInput] = useState("");
@@ -50,22 +48,6 @@ const LeaveRequestModal = ({ isOpen, onClose, onSuccess }) => {
     try {
       const response = await api.get("/leave/balances");
       setLeaveBalances(response.data);
-
-      // Check if balances are zero to determine probationary status
-      if (
-        response.data &&
-        response.data.vacation_leave === 0 &&
-        response.data.sick_leave === 0 &&
-        response.data.emergency_leave === 0
-      ) {
-        setIsProbationary(true);
-        setProbationaryMessage(
-          "You appear to be on probationary status with zero leave balances.",
-        );
-      } else {
-        setIsProbationary(false);
-        setProbationaryMessage("");
-      }
     } catch (error) {
       console.error("Error fetching leave balances:", error);
       setBalanceError("Unable to fetch leave balance");
@@ -259,6 +241,11 @@ const LeaveRequestModal = ({ isOpen, onClose, onSuccess }) => {
   const daysRequested = calculateDays();
   const currentBalance = getCurrentBalance();
   const sufficientBalance = hasSufficientBalance();
+  const hasNoBalance = Boolean(leaveBalances)
+    && Number(leaveBalances.vacation_leave || 0) === 0
+    && Number(leaveBalances.sick_leave || 0) === 0
+    && Number(leaveBalances.emergency_leave || 0) === 0
+    && Number(leaveBalances.special_leave || 0) === 0;
   const isSubmitDisabled =
     loading ||
     !formData.leave_type ||
@@ -286,18 +273,19 @@ const LeaveRequestModal = ({ isOpen, onClose, onSuccess }) => {
             </div>
           )}
 
-          {/* Probationary Employee Notice */}
-          {isProbationary && (
+          {/* No balance assigned yet: admin decides pay type on approval */}
+          {hasNoBalance && (
             <div className="mb-4 bg-yellow-50 border border-yellow-400 rounded-lg p-3">
               <div className="flex items-start space-x-2">
                 <InformationCircleIcon className="h-5 w-5 text-yellow-500 mt-0.5" />
                 <div>
                   <p className="text-sm font-medium text-yellow-800">
-                    Probationary Employee
+                    No leave balance yet
                   </p>
                   <p className="text-xs text-yellow-700 mt-1">
-                    {probationaryMessage ||
-                      "As a probationary employee, admin will decide your pay type upon approval."}
+                    You have no leave balance assigned for cycle{" "}
+                    {leaveBalances.year} yet. You can still file this request —
+                    admin will decide whether it is with or without pay upon approval.
                   </p>
                   {formData.start_date && formData.end_date && (
                     <p className="text-xs text-yellow-800 font-medium mt-1.5">

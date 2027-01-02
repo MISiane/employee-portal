@@ -1,5 +1,12 @@
 const pool = require('../config/database');
-const { countDays, applyLeaveBalanceChange } = require('../utils/leaveBalance');
+const {
+  countDays,
+  applyLeaveBalanceChange,
+  getActiveYear,
+  zeroBalances,
+  pickBalance,
+  logBalanceAudit,
+} = require('../utils/leaveBalance');
 const { isSupervisorReady, notDeleted } = require('../utils/schema');
 const { supervisorsOfDepartment, isSupervisor } = require('../utils/supervisors');
 const { rangeOfPeriod } = require('../utils/cutoff');
@@ -64,118 +71,297 @@ const getFileUrl = (filename) => {
   return `/uploads/medical-certificates/${filename}`;
 };
 
-// Get leave balances for current user (employee)
+// null when no year was asked for; NaN when the value is not a four-digit year.
+const parseBalanceYear = (value) => {
+  if (value === undefined || value === null || value === '') return null;
+  return /^\d{4}$/.test(String(value)) ? parseInt(value, 10) : NaN;
+};
+
+// Get leave balances for current user (employee). Missing rows read as zeros.
 const getMyLeaveBalances = async (req, res) => {
   const userId = req.user.id;
-  const year = req.query.year || new Date().getFullYear();
-  
+  const yearParam = parseBalanceYear(req.query.year);
+  if (Number.isNaN(yearParam)) {
+    return res.status(400).json({ error: 'Invalid year' });
+  }
+
   try {
+    const year = yearParam ?? await getActiveYear(pool);
     const result = await pool.query(
-      `SELECT * FROM leave_balances 
+      `SELECT * FROM leave_balances
        WHERE user_id = $1 AND year = $2`,
       [userId, year]
     );
-    
-    if (result.rows.length === 0) {
-      const insertResult = await pool.query(
-        `INSERT INTO leave_balances (user_id, year, vacation_leave, sick_leave, emergency_leave)
-         VALUES ($1, $2, $3, $4, $5)
-         RETURNING *`,
-        [userId, year, 15, 10, 5]
-      );
-      return res.json(insertResult.rows[0]);
-    }
-    
-    res.json(result.rows[0]);
+    res.json(result.rows[0] || zeroBalances(userId, year));
   } catch (error) {
     console.error('Error getting leave balances:', error);
     res.status(500).json({ error: 'Server error' });
   }
 };
 
-// Get leave balances for a specific user (admin)
+// Get leave balances for a specific user (admin). Defaults to the active cycle
+// and includes the most recent earlier cycle as read-only reference.
 const getUserLeaveBalances = async (req, res) => {
   const { userId } = req.params;
-  const year = req.query.year || new Date().getFullYear();
-  
+  const yearParam = parseBalanceYear(req.query.year);
+
   if (req.user.role !== 'admin') {
     return res.status(403).json({ error: 'Access denied. Admin only.' });
   }
-  
+  if (Number.isNaN(yearParam)) {
+    return res.status(400).json({ error: 'Invalid year' });
+  }
+
   try {
     const userCheck = await pool.query(
       'SELECT id, email, role FROM users WHERE id = $1',
       [userId]
     );
-    
+
     if (userCheck.rows.length === 0) {
       return res.status(404).json({ error: 'User not found' });
     }
-    
-    let result = await pool.query(
-      `SELECT * FROM leave_balances 
+
+    const year = yearParam ?? await getActiveYear(pool);
+    const result = await pool.query(
+      `SELECT * FROM leave_balances
        WHERE user_id = $1 AND year = $2`,
       [userId, year]
     );
-    
-    if (result.rows.length === 0) {
-      const insertResult = await pool.query(
-        `INSERT INTO leave_balances (user_id, year, vacation_leave, sick_leave, emergency_leave, special_leave)
-         VALUES ($1, $2, $3, $4, $5, $6)
-         RETURNING *`,
-        [userId, year, 15, 10, 5, 0]
-      );
-      return res.json(insertResult.rows[0]);
-    }
-    
-    res.json(result.rows[0]);
+    const previous = await pool.query(
+      `SELECT * FROM leave_balances
+       WHERE user_id = $1 AND year < $2
+       ORDER BY year DESC LIMIT 1`,
+      [userId, year]
+    );
+
+    res.json({
+      ...(result.rows[0] || zeroBalances(userId, year)),
+      previous: previous.rows[0] || null,
+    });
   } catch (error) {
     console.error('Error getting user leave balances:', error);
     res.status(500).json({ error: 'Server error' });
   }
 };
 
-// Update leave balances (admin)
+// Update leave balances (admin). Always writes the active cycle and records an audit row.
 const updateLeaveBalances = async (req, res) => {
   const { userId } = req.params;
-  const { vacation_leave, sick_leave, emergency_leave, special_leave, year } = req.body;
-  
+
   if (req.user.role !== 'admin') {
     return res.status(403).json({ error: 'Access denied. Admin only.' });
   }
-  
+  if (!/^\d+$/.test(String(userId))) {
+    return res.status(400).json({ error: 'Invalid user' });
+  }
+
+  const values = {};
+  for (const field of ['vacation_leave', 'sick_leave', 'emergency_leave', 'special_leave']) {
+    const raw = req.body[field];
+    const value = raw === '' || raw === null || raw === undefined ? NaN : Number(raw);
+    if (!Number.isFinite(value) || value < 0) {
+      return res.status(400).json({ error: 'Leave balances must be numbers of 0 or more.' });
+    }
+    values[field] = value;
+  }
+
+  const client = await pool.connect();
   try {
-    const existing = await pool.query(
-      `SELECT id FROM leave_balances 
-       WHERE user_id = $1 AND year = $2`,
+    await client.query('BEGIN');
+
+    const userCheck = await client.query('SELECT id FROM users WHERE id = $1', [userId]);
+    if (userCheck.rows.length === 0) {
+      await client.query('ROLLBACK');
+      return res.status(404).json({ error: 'User not found' });
+    }
+
+    // Balances always belong to HR's active cycle, never to a year sent by the browser.
+    const year = await getActiveYear(client);
+    const existing = await client.query(
+      `SELECT * FROM leave_balances
+       WHERE user_id = $1 AND year = $2 FOR UPDATE`,
       [userId, year]
     );
-    
-    let result;
-    if (existing.rows.length === 0) {
-      result = await pool.query(
-        `INSERT INTO leave_balances (user_id, year, vacation_leave, sick_leave, emergency_leave, special_leave)
-         VALUES ($1, $2, $3, $4, $5, $6)
-         RETURNING *`,
-        [userId, year, vacation_leave || 0, sick_leave || 0, emergency_leave || 0, special_leave || 0]
-      );
-    } else {
-      result = await pool.query(
-        `UPDATE leave_balances 
-         SET vacation_leave = $1, 
-             sick_leave = $2, 
-             emergency_leave = $3, 
-             special_leave = $4,
+    const oldValues = existing.rows[0] ? pickBalance(existing.rows[0]) : pickBalance(null);
+
+    const result = await client.query(
+      `INSERT INTO leave_balances (user_id, year, vacation_leave, sick_leave, emergency_leave, special_leave)
+       VALUES ($1, $2, $3, $4, $5, $6)
+       ON CONFLICT (user_id, year) DO UPDATE
+         SET vacation_leave = EXCLUDED.vacation_leave,
+             sick_leave = EXCLUDED.sick_leave,
+             emergency_leave = EXCLUDED.emergency_leave,
+             special_leave = EXCLUDED.special_leave,
              updated_at = CURRENT_TIMESTAMP
-         WHERE user_id = $5 AND year = $6
-         RETURNING *`,
-        [vacation_leave || 0, sick_leave || 0, emergency_leave || 0, special_leave || 0, userId, year]
-      );
-    }
-    
+       RETURNING *`,
+      [userId, year, values.vacation_leave, values.sick_leave, values.emergency_leave, values.special_leave]
+    );
+
+    await logBalanceAudit(client, {
+      userId: Number(userId),
+      year,
+      changedBy: req.user.id,
+      source: 'manual_edit',
+      oldValues,
+      newValues: pickBalance(result.rows[0]),
+    });
+
+    await client.query('COMMIT');
     res.json(result.rows[0]);
   } catch (error) {
+    await client.query('ROLLBACK').catch(() => {});
     console.error('Error updating leave balances:', error);
+    res.status(500).json({ error: 'Server error' });
+  } finally {
+    client.release();
+  }
+};
+
+// Preview what starting a new leave balance cycle would do (admin).
+const getBalanceResetPreview = async (req, res) => {
+  if (req.user.role !== 'admin') {
+    return res.status(403).json({ error: 'Access denied. Admin only.' });
+  }
+
+  try {
+    const activeYear = await getActiveYear(pool);
+    const proposedYear = Math.max(activeYear + 1, new Date().getFullYear());
+    const result = await pool.query(
+      `SELECT u.id, ep.first_name, ep.last_name, ep.department,
+              COALESCE(array_agg(lb.year) FILTER (WHERE lb.year IS NOT NULL), '{}') AS balance_years
+       FROM users u
+       JOIN employee_profiles ep ON ep.user_id = u.id
+       LEFT JOIN leave_balances lb ON lb.user_id = u.id
+       WHERE u.is_active = true
+       GROUP BY u.id, ep.first_name, ep.last_name, ep.department
+       ORDER BY ep.last_name, ep.first_name`
+    );
+    res.json({ activeYear, proposedYear, employees: result.rows });
+  } catch (error) {
+    console.error('Error building leave balance reset preview:', error);
+    res.status(500).json({ error: 'Server error' });
+  }
+};
+
+// Start a new HR-managed leave balance cycle (admin): every active employee gets
+// a 0/0/0/0 row for the new year. Existing rows are never overwritten and the
+// previous cycle stays as read-only history.
+const resetLeaveBalances = async (req, res) => {
+  if (req.user.role !== 'admin') {
+    return res.status(403).json({ error: 'Access denied. Admin only.' });
+  }
+
+  const year = parseInt(req.body?.year, 10);
+  if (!Number.isInteger(year) || year < 2000 || year > 9999) {
+    return res.status(400).json({ error: 'Enter a valid four-digit year for the new cycle.' });
+  }
+
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+
+    const settings = await client.query(
+      `SELECT active_year FROM leave_balance_settings WHERE id = 1 FOR UPDATE`
+    );
+    const previousYear = settings.rows[0]?.active_year;
+    if (!previousYear) {
+      await client.query('ROLLBACK');
+      return res.status(503).json({ error: 'Leave balance settings are not set up yet. Please try again in a few minutes.' });
+    }
+    if (year <= previousYear) {
+      await client.query('ROLLBACK');
+      return res.status(400).json({ error: `The new cycle year must be after the active cycle (${previousYear}).` });
+    }
+
+    const inserted = await client.query(
+      `INSERT INTO leave_balances (user_id, year, vacation_leave, sick_leave, emergency_leave, special_leave)
+       SELECT u.id, $1, 0, 0, 0, 0
+       FROM users u
+       JOIN employee_profiles ep ON ep.user_id = u.id
+       WHERE u.is_active = true
+       ON CONFLICT (user_id, year) DO NOTHING
+       RETURNING user_id`,
+      [year]
+    );
+
+    if (inserted.rows.length > 0) {
+      await client.query(
+        `INSERT INTO leave_balance_audit
+           (user_id, year, changed_by, source,
+            old_vacation_leave, old_sick_leave, old_emergency_leave, old_special_leave,
+            new_vacation_leave, new_sick_leave, new_emergency_leave, new_special_leave)
+         SELECT unnest($1::int[]), $2, $3, 'cycle_reset', 0, 0, 0, 0, 0, 0, 0, 0`,
+        [inserted.rows.map((r) => r.user_id), year, req.user.id]
+      );
+    }
+
+    await client.query(
+      `UPDATE leave_balance_settings
+       SET active_year = $1, updated_by = $2, updated_at = CURRENT_TIMESTAMP
+       WHERE id = 1`,
+      [year, req.user.id]
+    );
+
+    const activeCount = await client.query(
+      `SELECT COUNT(*)::int AS count
+       FROM users u JOIN employee_profiles ep ON ep.user_id = u.id
+       WHERE u.is_active = true`
+    );
+
+    await client.query('COMMIT');
+    res.json({
+      success: true,
+      activeYear: year,
+      previousYear,
+      created: inserted.rows.length,
+      skipped: Math.max(0, activeCount.rows[0].count - inserted.rows.length),
+    });
+  } catch (error) {
+    await client.query('ROLLBACK').catch(() => {});
+    console.error('Error resetting leave balances:', error);
+    res.status(500).json({ error: 'Server error' });
+  } finally {
+    client.release();
+  }
+};
+
+// Recent leave balance changes for one employee (admin).
+const getLeaveBalanceAudit = async (req, res) => {
+  if (req.user.role !== 'admin') {
+    return res.status(403).json({ error: 'Access denied. Admin only.' });
+  }
+  const { userId } = req.params;
+  if (!/^\d+$/.test(String(userId))) {
+    return res.status(400).json({ error: 'Invalid user' });
+  }
+
+  try {
+    const result = await pool.query(
+      `SELECT a.id, a.year, a.source,
+              TO_CHAR(a.changed_at, 'YYYY-MM-DD HH24:MI:SS') AS changed_at,
+              a.old_vacation_leave::float8 AS old_vacation_leave,
+              a.old_sick_leave::float8 AS old_sick_leave,
+              a.old_emergency_leave::float8 AS old_emergency_leave,
+              a.old_special_leave::float8 AS old_special_leave,
+              a.new_vacation_leave::float8 AS new_vacation_leave,
+              a.new_sick_leave::float8 AS new_sick_leave,
+              a.new_emergency_leave::float8 AS new_emergency_leave,
+              a.new_special_leave::float8 AS new_special_leave,
+              cb.email AS changed_by_email,
+              cp.first_name AS changed_by_first_name,
+              cp.last_name AS changed_by_last_name
+       FROM leave_balance_audit a
+       LEFT JOIN users cb ON cb.id = a.changed_by
+       LEFT JOIN employee_profiles cp ON cp.user_id = a.changed_by
+       WHERE a.user_id = $1
+       ORDER BY a.changed_at DESC, a.id DESC
+       LIMIT 20`,
+      [userId]
+    );
+    res.json({ history: result.rows });
+  } catch (error) {
+    console.error('Error getting leave balance history:', error);
     res.status(500).json({ error: 'Server error' });
   }
 };
@@ -304,7 +490,7 @@ const createLeaveRequest = async (req, res) => {
     let balanceWarning = null;
     
     if (!isProbationary) {
-      const year = new Date(start_date).getFullYear();
+      const year = await getActiveYear(client);
       const balance = await client.query(
         `SELECT * FROM leave_balances 
          WHERE user_id = $1 AND year = $2`,
@@ -513,7 +699,12 @@ const deleteLeaveRequest = async (req, res) => {
     );
 
     // A deleted request costs nothing: return the days an approved with-pay request used
-    const balanceChange = await applyLeaveBalanceChange(client, before, { ...before, status: 'deleted' });
+    const balanceChange = await applyLeaveBalanceChange(
+      client,
+      before,
+      { ...before, status: 'deleted' },
+      { actorId: req.user.id }
+    );
 
     await client.query('COMMIT');
 
@@ -567,7 +758,8 @@ const restoreLeaveRequest = async (req, res) => {
     const balanceChange = await applyLeaveBalanceChange(
       client,
       { ...found.rows[0], status: 'deleted' },
-      result.rows[0]
+      result.rows[0],
+      { actorId: req.user.id }
     );
 
     await client.query('COMMIT');
@@ -738,7 +930,7 @@ const updateLeaveRequestStatus = async (req, res) => {
     // Bring the leave balance in line with what this change did to the request:
     // days deducted for the old state are returned, days for the new state are
     // deducted. Same transaction, so an insufficient balance undoes the update.
-    const balanceChange = await applyLeaveBalanceChange(client, leave, result.rows[0]);
+    const balanceChange = await applyLeaveBalanceChange(client, leave, result.rows[0], { actorId: req.user.id });
     deductionHappened = !!balanceChange.deducted;
     currentBalance = balanceChange.available ?? 0;
 
@@ -1003,7 +1195,7 @@ if (req.file) {
         values
       );
 
-      balanceChange = await applyLeaveBalanceChange(client, locked.rows[0], result.rows[0]);
+      balanceChange = await applyLeaveBalanceChange(client, locked.rows[0], result.rows[0], { actorId: req.user.id });
 
       await client.query('COMMIT');
     } catch (txError) {
@@ -1135,7 +1327,7 @@ const adminEditLeaveRequest = async (req, res) => {
       ]
     );
 
-    const balanceChange = await applyLeaveBalanceChange(client, locked.rows[0], result.rows[0]);
+    const balanceChange = await applyLeaveBalanceChange(client, locked.rows[0], result.rows[0], { actorId: req.user.id });
 
     await client.query('COMMIT');
 
@@ -1193,6 +1385,9 @@ module.exports = {
   getMyLeaveBalances,
   getUserLeaveBalances,
   updateLeaveBalances,
+  getBalanceResetPreview,
+  resetLeaveBalances,
+  getLeaveBalanceAudit,
   getMyLeaveRequests,
   createLeaveRequest,
   getAllLeaveRequests,

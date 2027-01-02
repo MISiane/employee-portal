@@ -429,7 +429,7 @@ const EmployeeDashboard = () => {
                 Leave Balance
               </h2>
               <span className="text-xs text-gray-400">
-                {new Date().getFullYear()}
+                {stats.leaveBalances?.year ?? "—"}
               </span>
             </div>
             {stats.leaveBalances ? (

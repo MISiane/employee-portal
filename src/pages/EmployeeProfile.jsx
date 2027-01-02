@@ -283,7 +283,7 @@ const EmployeeProfile = () => {
 
           {tab === 'leave' && (
             <>
-              <h3 className="mb-3 text-sm font-semibold text-gray-700">Leave balances for {balances?.year || new Date().getFullYear()}</h3>
+              <h3 className="mb-3 text-sm font-semibold text-gray-700">Leave balances for {balances?.year ?? '—'}</h3>
               {balances ? (
                 <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
                   {leaveRows.map(([label, value]) => (
