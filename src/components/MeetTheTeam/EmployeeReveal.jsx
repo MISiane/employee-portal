@@ -63,7 +63,7 @@ const tenureFact = (employee) => {
   if (monthIndex <= 1) return "was hired this month";
   const department = employee?.department;
   return department
-    ? `is in their ${ordinalWord(monthIndex)} month at ${department}`
+    ? `is in their ${ordinalWord(monthIndex)} month at ${department} department`
     : `is in their ${ordinalWord(monthIndex)} month`;
 };
 

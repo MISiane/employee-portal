@@ -11,6 +11,7 @@ import {
   MegaphoneIcon,
   ExclamationTriangleIcon,
   InboxIcon,
+  UserGroupIcon,
 } from "@heroicons/react/24/outline";
 import { getPayslips } from "../api/payslips";
 import { getMyLeaveRequests, getLeaveBalances } from "../api/leave";
@@ -385,6 +386,20 @@ const EmployeeDashboard = () => {
                   <MegaphoneIcon className="mr-2 sm:mr-3 h-4 w-4 sm:h-5 sm:w-5 text-brand-600" />
                   <span className="text-xs sm:text-sm text-gray-700">
                     View Announcements
+                  </span>
+                </div>
+                <ArrowRightIcon className="h-3 w-3 sm:h-4 sm:w-4 text-brand-600" />
+              </button>
+
+              <button
+                type="button"
+                onClick={() => navigate("/directory")}
+                className="flex w-full items-center justify-between rounded-lg sm:rounded-xl bg-brand-100 p-2.5 sm:p-3 transition-colors hover:bg-brand-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
+              >
+                <div className="flex items-center">
+                  <UserGroupIcon className="mr-2 sm:mr-3 h-4 w-4 sm:h-5 sm:w-5 text-brand-600" />
+                  <span className="text-xs sm:text-sm text-gray-700">
+                    Meet the Team
                   </span>
                 </div>
                 <ArrowRightIcon className="h-3 w-3 sm:h-4 sm:w-4 text-brand-600" />
