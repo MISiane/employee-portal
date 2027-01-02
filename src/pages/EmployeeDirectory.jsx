@@ -286,7 +286,7 @@ const EmployeeDirectory = () => {
   const [upcomingAnniversaries, setUpcomingAnniversaries] = useState([]);
   const [showLeaderboard, setShowLeaderboard] = useState(false);
   const [reveal, setReveal] = useState(null);
-  const [triviaRanks, setTriviaRanks] = useState(null); // Map of user_id -> rank (this week)
+  const [triviaRanks, setTriviaRanks] = useState(null); // Map of user_id -> all-time rank
   const secretClicks = useRef(0);
   const secretTimer = useRef(null);
 
@@ -324,7 +324,7 @@ const EmployeeDirectory = () => {
   useEffect(() => {
     fetchEmployees();
     fetchDepartments();
-    getTriviaLeaderboard("week")
+    getTriviaLeaderboard("all")
       .then((d) => {
         const map = new Map();
         (d?.leaders || []).forEach((r) => {
