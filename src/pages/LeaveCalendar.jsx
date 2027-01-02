@@ -11,13 +11,12 @@ import { PersonAvatar } from '../components/Dashboard/CelebrationBanner';
 import MonthGrid from '../components/LeaveCalendar/MonthGrid';
 import DayList from '../components/LeaveCalendar/DayList';
 import DayDetail from '../components/LeaveCalendar/DayDetail';
+import { Button, Notice, PageHeader, Select } from '../components/ui';
 import { chipClass, personOf } from '../components/LeaveCalendar/Chip';
 import {
   addMonths, eachDay, entriesOn, gridRange, holidayMap, monthEnd, monthLabel, monthStart, todayManila,
 } from '../components/LeaveCalendar/dates';
 
-const btn =
-  'rounded-lg border border-[#e6cce6] bg-white px-3 py-1.5 text-sm font-medium text-gray-700 transition hover:bg-[#f5e6f7] hover:text-[#800080]';
 
 const LeaveCalendar = () => {
   const { user } = useAuth();
@@ -94,42 +93,41 @@ const LeaveCalendar = () => {
   };
 
   return (
-    <div className="mx-auto max-w-6xl space-y-4 p-1 sm:p-2">
-      <div className="flex flex-wrap items-start justify-between gap-2">
-        <div>
-          <h1 className="text-xl font-bold text-gray-900 sm:text-2xl">Leave Calendar</h1>
-          <p className="text-sm text-gray-600">
-            {isAdmin
-              ? 'Who is off, across all departments.'
-              : viewer?.sees_pending
-                ? 'Who is off in your department and the departments you supervise.'
-                : 'Who is off in your department.'}
-          </p>
-        </div>
-        <RefreshButton onClick={refresh} refreshing={loading} lastUpdated={lastUpdated} />
-      </div>
+    <div className="space-y-4">
+      <PageHeader
+        icon={CalendarDaysIcon}
+        title="Leave Calendar"
+        subtitle={
+          isAdmin
+            ? 'Who is off, across all departments.'
+            : viewer?.sees_pending
+              ? 'Who is off in your department and the departments you supervise.'
+              : 'Who is off in your department.'
+        }
+        actions={<RefreshButton onClick={refresh} refreshing={loading} lastUpdated={lastUpdated} />}
+      />
 
       {/* Controls */}
       <div className="flex flex-wrap items-center gap-2">
         <div className="flex items-center gap-1">
-          <button className={btn} onClick={() => go(-1)} aria-label="Previous">
+          <Button variant="secondary" size="sm" onClick={() => go(-1)} aria-label="Previous">
             <ChevronLeftIcon className="h-4 w-4" />
-          </button>
-          <button className={btn} onClick={() => go(1)} aria-label="Next">
+          </Button>
+          <Button variant="secondary" size="sm" onClick={() => go(1)} aria-label="Next">
             <ChevronRightIcon className="h-4 w-4" />
-          </button>
-          <button className={btn} onClick={goToday}>Today</button>
+          </Button>
+          <Button variant="secondary" size="sm" onClick={goToday}>Today</Button>
         </div>
         <h2 className="min-w-[10rem] text-base font-semibold text-gray-900 sm:text-lg">{title}</h2>
         <div className="ml-auto flex flex-wrap items-center gap-2">
           {isAdmin && (
-            <div className="inline-flex rounded-lg border border-[#e6cce6] bg-white p-0.5 text-sm">
+            <div className="inline-flex rounded-[10px] border border-brand-200 bg-white p-0.5 text-sm">
               {[['month', 'Month'], ['cutoff', 'Cutoff period']].map(([key, label]) => (
                 <button
                   key={key}
                   onClick={() => setMode(key)}
-                  className={`rounded-md px-3 py-1 font-medium transition ${
-                    mode === key ? 'bg-[#800080] text-white' : 'text-gray-600 hover:text-[#800080]'
+                  className={`rounded-lg px-3 py-1 font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 ${
+                    mode === key ? 'bg-brand-600 text-white' : 'text-gray-600 hover:text-brand-600'
                   }`}
                 >
                   {label}
@@ -138,32 +136,34 @@ const LeaveCalendar = () => {
             </div>
           )}
           {viewer?.can_filter_department && data?.departments?.length > 1 && (
-            <select
+            <Select
               value={department}
               onChange={(e) => setDepartment(e.target.value)}
               aria-label="Department"
-              className="rounded-lg border border-[#e6cce6] bg-white px-3 py-1.5 text-sm text-gray-700"
+              className="w-auto py-1.5"
             >
               <option value="">All departments</option>
               {data.departments.map((d) => (
                 <option key={d} value={d}>{d}</option>
               ))}
-            </select>
+            </Select>
           )}
         </div>
       </div>
 
       {error && (
-        <div className="flex items-center justify-between gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
-          <span>{error}</span>
-          <button onClick={refresh} className="font-medium underline">Try again</button>
-        </div>
+        <Notice tone="bad">
+          <span className="flex items-center justify-between gap-3">
+            <span>{error}</span>
+            <button onClick={refresh} className="font-semibold underline">Try again</button>
+          </span>
+        </Notice>
       )}
 
       {/* Off today */}
       {!error && data && todayLoaded && (
-        <div className="rounded-xl border border-[#e6cce6] bg-[#f5e6f7] p-3 sm:p-4">
-          <p className="mb-2 text-sm font-semibold text-[#800080]">
+        <div className="rounded-2xl border border-brand-200 bg-brand-100 p-3 sm:p-4">
+          <p className="mb-2 text-sm font-semibold text-brand-600">
             {offToday.length === 0 ? 'No one is off today' : `Off today (${offToday.length})`}
             {holidays[today] && (
               <span className="ml-2 rounded-full bg-rose-100 px-2 py-0.5 text-xs font-medium text-rose-700">
@@ -232,7 +232,7 @@ const LeaveCalendar = () => {
             </div>
             <div className="md:hidden">
               {monthCount === 0 && monthHolidays === 0 ? (
-                <div className="rounded-xl border border-[#e6cce6] bg-white">
+                <div className="rounded-2xl border border-brand-200 bg-white">
                   <EmptyState icon={CalendarDaysIcon} title="No one is off" hint={`Nothing booked for ${title}.`} />
                 </div>
               ) : (

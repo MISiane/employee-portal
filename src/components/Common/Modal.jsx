@@ -89,12 +89,12 @@ const Modal = ({
         aria-labelledby={title ? resolvedTitleId : undefined}
         aria-label={!title ? ariaLabel : undefined}
         tabIndex={-1}
-        className={`bg-white rounded-2xl w-full ${sizeClass} max-h-[90vh] overflow-y-auto shadow-xl focus:outline-none ${className}`}
+        className={`bg-white rounded-[18px] border border-brand-200 w-full ${sizeClass} max-h-[90vh] overflow-y-auto shadow-2xl focus:outline-none ${className}`}
       >
         {(title || showCloseButton) && (
-          <div className="flex items-center justify-between p-6 border-b border-gray-200 sticky top-0 bg-white z-10">
+          <div className="flex items-center justify-between gap-4 px-6 py-4 border-b border-brand-200/60 sticky top-0 bg-white z-10">
             {title ? (
-              <h2 id={resolvedTitleId} className="text-xl font-bold text-gray-800">
+              <h2 id={resolvedTitleId} className="text-lg font-bold text-gray-900">
                 {title}
               </h2>
             ) : (
@@ -105,9 +105,9 @@ const Modal = ({
                 type="button"
                 onClick={onClose}
                 aria-label="Close modal"
-                className="p-1 text-gray-500 hover:bg-gray-100 hover:text-gray-700 rounded-lg transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#800080]"
+                className="p-1.5 text-gray-500 hover:bg-brand-100 hover:text-brand-900 rounded-lg transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
               >
-                <XMarkIcon className="h-6 w-6" />
+                <XMarkIcon className="h-5 w-5" />
               </button>
             )}
           </div>
