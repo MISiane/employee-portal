@@ -640,7 +640,7 @@ const MyProfile = () => {
 
       <div className="grid grid-cols-1 gap-4 sm:gap-5 lg:grid-cols-3">
         {/* Main column */}
-        <div className="space-y-4 sm:space-y-5 lg:col-span-2">
+        <div className="order-2 space-y-4 sm:space-y-5 lg:order-1 lg:col-span-2">
           {/* About me */}
           <SectionCard title="About me">
             <div className="flex items-center justify-between gap-3">
@@ -808,10 +808,10 @@ const MyProfile = () => {
           </SectionCard>
         </div>
 
-        {/* Side column */}
-        <div className="space-y-4 sm:space-y-5">
+        {/* Side column: flattened on mobile so Profile completion sits first */}
+        <div className="contents lg:order-2 lg:flex lg:flex-col lg:gap-5">
           {/* Profile completion */}
-          <section className="rounded-2xl border border-gray-200 bg-white p-4 sm:p-5">
+          <section className="order-1 rounded-2xl border border-gray-200 bg-white p-4 sm:p-5">
             <div className="flex items-center justify-between gap-3">
               <h2 className="flex items-center gap-2.5 text-base font-semibold text-gray-900">
                 <span className={`rounded-lg p-1.5 ${completion.percentage === 100 ? "bg-green-100" : theme.iconBg}`}>
@@ -875,7 +875,7 @@ const MyProfile = () => {
           </section>
 
           {/* Employment information */}
-          <SectionCard title="Employment">
+          <SectionCard title="Employment" className="order-3">
             <div className="space-y-4">
               <InfoField
                 label="Employee ID"
@@ -941,7 +941,7 @@ const MyProfile = () => {
           </SectionCard>
 
           {/* Government IDs */}
-          <SectionCard title="Government IDs">
+          <SectionCard title="Government IDs" className="order-4">
             <div className="space-y-4">
               <InfoField
                 label="SSS number"
