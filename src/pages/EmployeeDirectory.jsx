@@ -16,6 +16,8 @@ import {
 import api from "../api/config";
 import Modal from "../components/Common/Modal";
 import EmployeeAvatar from "../components/Common/EmployeeAvatar";
+import TenureBadge from "../components/MeetTheTeam/TenureBadge";
+import EmployeeReveal from "../components/MeetTheTeam/EmployeeReveal";
 
 const parseDate = (value) => {
   if (!value) return null;
@@ -79,47 +81,9 @@ const getUpcomingAnniversaries = (employeesList) => {
     .sort((a, b) => a.daysUntil - b.daysUntil);
 };
 
-const getTenureRank = (years, months) => {
-  const totalMonths = (years || 0) * 12 + (months || 0);
-
-  if (totalMonths >= 120) {
-    return { title: "Cornerstone", bgClass: "bg-brand-900", textClass: "text-white" };
-  }
-  if (totalMonths >= 60) {
-    return { title: "Pillar", bgClass: "bg-brand-700", textClass: "text-white" };
-  }
-  if (totalMonths >= 36) {
-    return { title: "Veteran", bgClass: "bg-brand-600", textClass: "text-white" };
-  }
-  if (totalMonths >= 12) {
-    return { title: "Expert", bgClass: "bg-brand-200", textClass: "text-brand-700" };
-  }
-  if (totalMonths >= 6) {
-    return { title: "Rising Star", bgClass: "bg-brand-100", textClass: "text-brand-700" };
-  }
-  if (totalMonths >= 3) {
-    return { title: "Apprentice", bgClass: "bg-brand-50", textClass: "text-brand-700" };
-  }
-  return { title: "Rookie", bgClass: "bg-gray-100", textClass: "text-gray-600" };
-};
-
 const Avatar = ({ person, className = "h-10 w-10" }) => (
   <EmployeeAvatar person={person} className={className} />
 );
-
-const TenureBadge = ({ employee }) => {
-  if (!employee?.hire_date || !employee.tenure || employee.tenure === "Not specified") {
-    return null;
-  }
-  const rank = getTenureRank(employee.years_at_company, employee.months_at_company);
-  return (
-    <span
-      className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${rank.bgClass} ${rank.textClass}`}
-    >
-      {rank.title}
-    </span>
-  );
-};
 
 const PropsButton = ({ employeeId, employeeName, count = 0, onPropsSuccess }) => {
   const { user } = useAuth();
@@ -320,6 +284,7 @@ const EmployeeDirectory = () => {
   const [upcomingBirthdays, setUpcomingBirthdays] = useState([]);
   const [upcomingAnniversaries, setUpcomingAnniversaries] = useState([]);
   const [showLeaderboard, setShowLeaderboard] = useState(false);
+  const [reveal, setReveal] = useState(null);
   const secretClicks = useRef(0);
   const secretTimer = useRef(null);
 
@@ -429,6 +394,25 @@ const EmployeeDirectory = () => {
     setSelectedEmployee(employees.find((emp) => emp.id === person.id) || person);
   };
 
+  const pickRandomEmployee = (excludeId) => {
+    let pool = employees.filter((e) => e.id !== user?.id && e.id !== excludeId);
+    if (pool.length === 0) pool = employees.filter((e) => e.id !== excludeId);
+    return pool.length ? pool[Math.floor(Math.random() * pool.length)] : null;
+  };
+
+  const surpriseMe = () => {
+    if (employees.length === 0) return;
+    const pick = pickRandomEmployee();
+    if (pick) setReveal({ employee: pick, token: `${Date.now()}-${Math.random()}` });
+  };
+
+  const surpriseMeAgain = () => {
+    const pick = pickRandomEmployee(reveal?.employee?.id);
+    if (pick) setReveal({ employee: pick, token: `${Date.now()}-${Math.random()}` });
+  };
+
+  const closeReveal = () => setReveal(null);
+
   const clearFilters = () => {
     setSearchTerm("");
     setDepartmentFilter("");
@@ -493,6 +477,17 @@ const EmployeeDirectory = () => {
           </button>
         )}
         title="Meet the Team"
+        actions={
+          <button
+            type="button"
+            onClick={surpriseMe}
+            disabled={loading || employees.length === 0}
+            className="inline-flex items-center gap-1.5 rounded-lg bg-brand-600 px-3 py-2 text-sm font-medium text-white transition hover:bg-brand-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2 disabled:opacity-50"
+          >
+            <SparklesIcon className="h-4 w-4" />
+            Surprise me
+          </button>
+        }
         subtitle={
           !loading && !loadError
             ? `Get to know your colleagues · ${employees.length} ${employees.length === 1 ? "person" : "people"}${departments.length > 0 ? ` · ${departments.length} ${departments.length === 1 ? "department" : "departments"}` : ""}`
@@ -949,6 +944,16 @@ const EmployeeDirectory = () => {
 
       {/* Props leaderboard is an easter egg: click the header icon 5 times. */}
       <LeaderboardModal isOpen={showLeaderboard} onClose={() => setShowLeaderboard(false)} />
+
+      {/* Gacha-style surprise reveal */}
+      {reveal && (
+        <EmployeeReveal
+          key={reveal.token}
+          employee={reveal.employee}
+          onAgain={surpriseMeAgain}
+          onClose={closeReveal}
+        />
+      )}
     </div>
   );
 };
