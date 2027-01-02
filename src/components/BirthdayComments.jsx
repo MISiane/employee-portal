@@ -129,6 +129,7 @@ const formatDateTime = (dateString) => {
                 first_name: comment.commenter_first_name,
                 last_name: comment.commenter_last_name,
                 avatar_url: comment.commenter_avatar_url,
+                avatar_seed: comment.commenter_avatar_seed,
               }}
               className="h-8 w-8"
               alt={comment.commenter_first_name}

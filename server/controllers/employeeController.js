@@ -78,12 +78,13 @@ const getEmployees = async (req, res) => {
   
   try {
     let query = `
-      SELECT u.id, u.email, u.role, u.is_active, u.last_login,
+      SELECT u.id, u.email, u.role, u.is_active, u.last_login, u.avatar_url,
              ep.first_name, ep.last_name, ep.employee_code, ep.department, 
              ep.position, ep.phone, ep.hire_date, ep.salary,
              ep.address, ep.city, ep.state, ep.zip_code,
              ep.emergency_contact_name, ep.emergency_contact_phone,
              ep.sss_number, ep.philhealth_number, ep.pagibig_number, ep.tin_number,
+             ep.avatar_seed,
              ep.employment_status,
              TO_CHAR(ep.date_of_birth, 'YYYY-MM-DD') as date_of_birth,
              TO_CHAR(ep.hire_date, 'YYYY-MM-DD') as hire_date
@@ -233,6 +234,7 @@ const getEmployeeById = async (req, res) => {
         ep.tin_number,
         ep.emergency_contact_name,
         ep.emergency_contact_phone,
+        ep.avatar_seed,
         ep.created_at as profile_created_at,
         ep.updated_at as profile_updated_at,
         to_jsonb(ep)->>'about_me' AS about_me,
@@ -262,6 +264,7 @@ const getEmployeeById = async (req, res) => {
       avatar_url: result.rows[0].avatar_url,
       avatar_filename: result.rows[0].avatar_filename,
       avatar_uploaded_at: result.rows[0].avatar_uploaded_at,
+      avatar_seed: result.rows[0].avatar_seed || null,
       first_name: result.rows[0].first_name,
       last_name: result.rows[0].last_name,
       employee_code: result.rows[0].employee_code,
@@ -682,6 +685,34 @@ const updateAboutMe = async (req, res) => {
   }
 };
 
+// Save (or reset) the employee's shuffled beam avatar seed. The seed is a short,
+// non-personal token; NULL restores the default employee-{id} avatar.
+const AVATAR_SEED_MAX = 64;
+const updateAvatarSeed = async (req, res) => {
+  const raw = req.body?.avatar_seed;
+  if (raw !== undefined && raw !== null && typeof raw !== 'string') {
+    return res.status(400).json({ error: 'Avatar seed must be text' });
+  }
+  // A non-empty string sets the shuffle; null / empty resets to the default.
+  const seed = typeof raw === 'string' && raw.trim() ? raw.trim() : null;
+  if (seed && (seed.length > AVATAR_SEED_MAX || !/^[A-Za-z0-9_-]*$/.test(seed))) {
+    return res.status(400).json({ error: 'Invalid avatar seed' });
+  }
+  try {
+    const result = await pool.query(
+      'UPDATE employee_profiles SET avatar_seed = $2, updated_at = CURRENT_TIMESTAMP WHERE user_id = $1 RETURNING avatar_seed',
+      [req.user.id, seed]
+    );
+    if (result.rows.length === 0) {
+      return res.status(404).json({ error: 'Employee profile not found' });
+    }
+    res.json({ success: true, avatar_seed: result.rows[0].avatar_seed || null });
+  } catch (error) {
+    console.error('Error in updateAvatarSeed:', error);
+    res.status(500).json({ error: 'Could not save. Please try again.' });
+  }
+};
+
 const updateProfile = async (req, res) => {
   const userId = req.user.id;
   const updates = req.body;
@@ -922,6 +953,7 @@ const getTodayBirthdays = async (req, res) => {
       `SELECT 
         u.id, 
         u.avatar_url,
+        ep.avatar_seed,
         ep.first_name, 
         ep.last_name, 
         ep.position,
@@ -1042,6 +1074,7 @@ const getBirthdayComments = async (req, res) => {
         ep.last_name as commenter_last_name,
         ep.employee_code as commenter_code,
         ep.department as commenter_department,
+        ep.avatar_seed as commenter_avatar_seed,
         u.avatar_url as commenter_avatar_url
       FROM birthday_comments bc
       LEFT JOIN users u ON bc.commenter_id = u.id
@@ -1152,7 +1185,7 @@ const deleteBirthdayComment = async (req, res) => {
 const getEmployeeDirectory = async (req, res) => {
   try {
     const result = await pool.query(
-      `SELECT u.id, u.avatar_url,
+      `SELECT u.id, u.avatar_url, ep.avatar_seed,
               ep.first_name, ep.last_name, ep.employee_code, ep.department, ep.position, ep.date_of_birth, ep.hire_date,
               ep.high_five_count,
               to_jsonb(ep)->>'about_me' AS about_me,
@@ -1271,7 +1304,7 @@ const getHighFiveCount = async (req, res) => {
 const getHighFiveLeaderboard = async (req, res) => {
   try {
     const result = await pool.query(
-      `SELECT u.id, u.avatar_url,
+      `SELECT u.id, u.avatar_url, ep.avatar_seed,
               ep.first_name, ep.last_name, ep.department, ep.position,
               ep.hire_date,  -- Make sure this is included
               ep.high_five_count
@@ -1309,7 +1342,7 @@ const hasHighFived = async (req, res) => {
 const getPropsLeaderboard = async (req, res) => {
   try {
     const result = await pool.query(
-      `SELECT u.id, u.avatar_url,
+      `SELECT u.id, u.avatar_url, ep.avatar_seed,
               ep.first_name, ep.last_name, ep.department, ep.position,
               ep.props_count
        FROM users u
@@ -1332,6 +1365,7 @@ const getTodayAnniversaries = async (req, res) => {
       `SELECT 
         u.id, 
         u.avatar_url,
+        ep.avatar_seed,
         ep.first_name, 
         ep.last_name, 
         ep.position,
@@ -1376,6 +1410,7 @@ module.exports = {
   updateEmployee,
   updateProfile,
   updateAboutMe,
+  updateAvatarSeed,
   deleteEmployee,
   resetEmployeePassword,  
   getDepartments,

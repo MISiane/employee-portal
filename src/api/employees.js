@@ -159,3 +159,9 @@ export const updateAboutMe = async (aboutMe) => {
   const response = await api.put('/employees/about-me', { about_me: aboutMe });
   return response.data;
 };
+
+// Save (or reset, with null) my shuffled beam avatar seed
+export const updateAvatarSeed = async (avatarSeed) => {
+  const response = await api.put('/employees/avatar', { avatar_seed: avatarSeed });
+  return response.data;
+};

@@ -11,5 +11,6 @@ export const personOf = (entry) => {
     first_name: first,
     last_name: rest.join(' '),
     avatar_url: entry.avatar_url,
+    avatar_seed: entry.avatar_seed,
   };
 };

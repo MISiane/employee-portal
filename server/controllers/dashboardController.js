@@ -17,7 +17,7 @@ const getAdminSummary = async (req, res) => {
 
     const onLeaveSql = `
       SELECT lr.id, lr.user_id, lr.leave_type, lr.start_date, lr.end_date,
-             ep.first_name, ep.last_name, ep.department, u.avatar_url
+             ep.first_name, ep.last_name, ep.department, u.avatar_url, ep.avatar_seed
       FROM leave_requests lr
       JOIN users u ON u.id = lr.user_id AND u.is_active = true
       LEFT JOIN employee_profiles ep ON ep.user_id = u.id
@@ -74,12 +74,12 @@ const getUpcomingCelebrations = async (req, res) => {
     const result = await pool.query(`
       WITH t AS (SELECT ${TODAY} AS today),
       src AS (
-        SELECT u.id, u.avatar_url, ep.first_name, ep.last_name, ep.department, ep.position,
+        SELECT u.id, u.avatar_url, ep.avatar_seed, ep.first_name, ep.last_name, ep.department, ep.position,
                'birthday' AS kind, ep.date_of_birth AS d
         FROM users u JOIN employee_profiles ep ON ep.user_id = u.id
         WHERE u.is_active = true AND u.role = 'employee' AND ep.date_of_birth IS NOT NULL
         UNION ALL
-        SELECT u.id, u.avatar_url, ep.first_name, ep.last_name, ep.department, ep.position,
+        SELECT u.id, u.avatar_url, ep.avatar_seed, ep.first_name, ep.last_name, ep.department, ep.position,
                'anniversary' AS kind, ep.hire_date AS d
         FROM users u JOIN employee_profiles ep ON ep.user_id = u.id
         WHERE u.is_active = true AND u.role = 'employee' AND ep.hire_date IS NOT NULL
@@ -96,7 +96,7 @@ const getUpcomingCelebrations = async (req, res) => {
                     ELSE (y.d + make_interval(years => y.y0 + 1))::date END AS next_date
         FROM y
       )
-      SELECT id, avatar_url, first_name, last_name, department, position, kind,
+      SELECT id, avatar_url, avatar_seed, first_name, last_name, department, position, kind,
              next_date, (next_date - today)::int AS days_until,
              (EXTRACT(YEAR FROM next_date) - EXTRACT(YEAR FROM d))::int AS years
       FROM nxt
