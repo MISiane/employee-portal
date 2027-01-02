@@ -159,3 +159,11 @@ export const updateAboutMe = async (aboutMe) => {
   const response = await api.put('/employees/about-me', { about_me: aboutMe });
   return response.data;
 };
+
+// Save the employee's customized Jonna avatar config (and optional gender)
+export const updateAvatarConfig = async (avatarConfig, gender) => {
+  const payload = { avatar_config: avatarConfig };
+  if (gender !== undefined) payload.gender = gender;
+  const response = await api.put('/employees/avatar', payload);
+  return response.data;
+};

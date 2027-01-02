@@ -14,6 +14,7 @@ import {
 } from "@heroicons/react/24/outline";
 import api from "../api/config";
 import Modal from "../components/Common/Modal";
+import EmployeeAvatar from "../components/Common/EmployeeAvatar";
 
 const parseDate = (value) => {
   if (!value) return null;
@@ -26,9 +27,6 @@ const parseDate = (value) => {
 
 const fullName = (person) =>
   `${person?.first_name || ""} ${person?.last_name || ""}`.trim() || "Team member";
-
-const initials = (person) =>
-  `${person?.first_name?.charAt(0) || ""}${person?.last_name?.charAt(0) || ""}`.toUpperCase() || "?";
 
 const formatBirthday = (value) => {
   const date = parseDate(value);
@@ -140,24 +138,7 @@ const getTenureRank = (years, months) => {
 };
 
 const Avatar = ({ person, className = "h-10 w-10", textClassName = "text-sm" }) => (
-  <div className={`relative shrink-0 overflow-hidden rounded-full bg-brand-100 ${className}`}>
-    <span
-      className={`absolute inset-0 flex items-center justify-center font-semibold text-brand-700 ${textClassName}`}
-    >
-      {initials(person)}
-    </span>
-    {person?.avatar_url && (
-      <img
-        src={person.avatar_url}
-        alt=""
-        loading="lazy"
-        className="absolute inset-0 h-full w-full object-cover"
-        onError={(e) => {
-          e.currentTarget.style.display = "none";
-        }}
-      />
-    )}
-  </div>
+  <EmployeeAvatar person={person} className={className} textClassName={textClassName} />
 );
 
 const TenureBadge = ({ employee }) => {

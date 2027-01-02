@@ -8,6 +8,7 @@ import {
 } from '@heroicons/react/24/outline';
 import { HeartIcon as HeartSolidIcon } from '@heroicons/react/24/solid';
 import { getBirthdayComments, addBirthdayComment, deleteBirthdayComment } from '../api/employees';
+import EmployeeAvatar from './Common/EmployeeAvatar';
 
 
 const BirthdayComments = ({ birthdayPersonId, birthdayPersonName, onClose }) => {
@@ -120,32 +121,21 @@ const formatDateTime = (dateString) => {
     comments.map(comment => (
       <div key={comment.id} className="bg-gray-50 rounded-lg p-3 hover:bg-gray-100 transition">
         <div className="flex items-start gap-3">
-          {/* Avatar - Now shows profile picture or initials */}
+          {/* Avatar - photo, then Jonna, then initials */}
           <div className="flex-shrink-0">
-            {comment.commenter_avatar_url ? (
-              <img 
-                src={comment.commenter_avatar_url} 
-                alt={comment.commenter_first_name}
-                className="h-8 w-8 rounded-full object-cover"
-                onError={(e) => {
-                  // Fallback to initials if image fails to load
-                  e.target.style.display = 'none';
-                  e.target.parentElement.innerHTML = `
-                    <div class="h-8 w-8 rounded-full bg-purple-100 flex items-center justify-center">
-                      <svg class="h-5 w-5 text-purple-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-                      </svg>
-                    </div>
-                  `;
-                }}
-              />
-            ) : (
-              <div className="h-8 w-8 rounded-full bg-purple-100 flex items-center justify-center">
-                <span className="text-xs font-bold text-purple-600">
-                  {comment.commenter_first_name?.charAt(0)}{comment.commenter_last_name?.charAt(0)}
-                </span>
-              </div>
-            )}
+            <EmployeeAvatar
+              person={{
+                id: comment.commenter_id,
+                first_name: comment.commenter_first_name,
+                last_name: comment.commenter_last_name,
+                avatar_url: comment.commenter_avatar_url,
+                gender: comment.commenter_gender,
+                avatar_config: comment.commenter_avatar_config,
+              }}
+              className="h-8 w-8"
+              textClassName="text-xs text-purple-600"
+              alt={comment.commenter_first_name}
+            />
           </div>
           
           <div className="flex-1">

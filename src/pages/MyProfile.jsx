@@ -16,6 +16,8 @@ import {
   CakeIcon,
   PhotoIcon,
   CameraIcon,
+  UserIcon,
+  AdjustmentsHorizontalIcon,
   CheckCircleIcon,
   PaintBrushIcon,
   SwatchIcon,
@@ -23,11 +25,13 @@ import {
   ExclamationCircleIcon,
   ArrowPathIcon,
 } from "@heroicons/react/24/outline";
-import { getEmployeeById, updateEmployee, updateAboutMe } from "../api/employees";
+import { getEmployeeById, updateEmployee, updateAboutMe, updateAvatarConfig } from "../api/employees";
 import { uploadAvatar, deleteAvatar } from "../api/auth";
 import ChangePasswordModal from "../components/Profile/ChangePasswordModal";
 import Modal from "../components/Common/Modal";
 import ConfirmModal from "../components/Common/ConfirmModal";
+import EmployeeAvatar from "../components/Common/EmployeeAvatar";
+import { buildJonnaAvatarUrl } from "../utils/jonnaAvatar";
 
 const themes = [
   {
@@ -154,8 +158,60 @@ const themes = [
 
 const CUSTOMIZATION_TABS = [
   { id: "picture", label: "Photo", icon: CameraIcon },
+  { id: "avatar", label: "Avatar", icon: UserIcon },
   { id: "theme", label: "Theme color", icon: SwatchIcon },
 ];
+
+// Jonna avatar customization options (only the friendly subset of DiceBear options).
+const JONNA_HAIRSTYLES = [
+  "afro", "bob", "bobPart", "boxBraids", "braid", "buzz", "cornrows", "crop", "curls",
+  "curly", "curlyBob", "curtains", "fade", "fringe", "halfUp", "headband", "headscarf",
+  "highTop", "locs", "long", "lowBun", "ponytail", "puffs", "quiff", "shag", "sidePart",
+  "spaceBuns", "topKnot", "twinBraids", "undercut", "wavy",
+];
+const JONNA_OUTFITS = [
+  "apron", "blazer", "bowTie", "cardigan", "crew", "knitVest", "pinstripe", "polo",
+  "roundCollar", "shirt", "tie", "turtleneck", "workVest",
+];
+const JONNA_SKIN_COLORS = ["#7d4a38", "#8f5740", "#a0643e", "#b5774a", "#cd884b", "#dea569", "#f2ba8f", "#fccca6"];
+const JONNA_HAIR_COLORS = ["#241d22", "#2c282b", "#3c231b", "#4a2c1f", "#65402a", "#9b3025", "#9c7443", "#d9ad5c", "#aab3c7"];
+const JONNA_CLOTHES_COLORS = ["#2b3560", "#1fa393", "#2f67cd", "#7e5bd2", "#e53a44", "#f6aa25", "#f88cb0", "#ffffff"];
+const JONNA_BACKGROUNDS = ["#f5e6f7", "#cef0e9", "#d2f0df", "#e1e9fe", "#ece6fb", "#f9e7d0", "#fde4dc", "#feeec5"];
+const JONNA_EYES = ["aside", "downturned", "happy", "lashes", "round", "tapered", "upturned", "wink"];
+const JONNA_MOUTHS = ["beam", "cheer", "content", "flat", "grin", "laugh", "lips", "smile", "smirk"];
+const JONNA_GLASSES = ["browline", "catEye", "panto", "pantoShades", "shades", "square"];
+const JONNA_FACIAL_HAIR = ["circle", "full", "goatee", "long", "mustache", "mustacheGoatee", "walrus"];
+
+// Small row of color swatches used in the avatar customizer.
+const ColorSwatches = ({ label, colors, value, onChange }) => (
+  <div>
+    <span className="mb-1 block text-xs font-medium text-gray-600">{label}</span>
+    <div className="flex flex-wrap gap-2">
+      {colors.map((c) => (
+        <button
+          key={c}
+          type="button"
+          aria-label={c}
+          aria-pressed={value === c}
+          onClick={() => onChange(c)}
+          style={{ backgroundColor: c }}
+          className={`h-7 w-7 rounded-full border-2 transition ${
+            value === c ? "border-brand-600 ring-2 ring-brand-200" : "border-gray-200 hover:border-gray-300"
+          }`}
+        />
+      ))}
+      {value && (
+        <button
+          type="button"
+          onClick={() => onChange(undefined)}
+          className="rounded-full border border-gray-200 px-2 text-xs text-gray-500 hover:bg-gray-50"
+        >
+          Default
+        </button>
+      )}
+    </div>
+  </div>
+);
 
 const DEFAULT_FORM = {
   phone: "",
@@ -264,6 +320,9 @@ const MyProfile = () => {
   const [completion, setCompletion] = useState({ percentage: 0, missingFields: [] });
   const [showCustomizationModal, setShowCustomizationModal] = useState(false);
   const [activeTab, setActiveTab] = useState("theme");
+  const [avatarConfig, setAvatarConfig] = useState(null);
+  const [savingAvatarConfig, setSavingAvatarConfig] = useState(false);
+  const [avatarPreview, setAvatarPreview] = useState("");
   const [currentTheme, setCurrentTheme] = useState(() => localStorage.getItem("profileTheme") || "ocean");
 
   const isAdmin = user?.role === "admin";
@@ -289,6 +348,7 @@ const MyProfile = () => {
     philhealth_number: data?.philhealth_number || "",
     pagibig_number: data?.pagibig_number || "",
     tin_number: data?.tin_number || "",
+    gender: data?.gender || "",
   });
 
   useEffect(() => {
@@ -302,6 +362,19 @@ const MyProfile = () => {
   useEffect(() => {
     localStorage.setItem("profileTheme", currentTheme);
   }, [currentTheme]);
+
+  // Keep the Jonna preview in sync with the editor state. An empty/null config
+  // shows the default avatar; a saved config shows the customized look.
+  useEffect(() => {
+    if (!user?.id) return;
+    const person = {
+      id: user.id,
+      first_name: profile?.first_name,
+      last_name: profile?.last_name,
+      gender: profile?.gender,
+    };
+    setAvatarPreview(buildJonnaAvatarUrl(person, avatarConfig || {}));
+  }, [avatarConfig, profile, user?.id]);
 
   const fetchProfile = async () => {
     setLoadError("");
@@ -452,8 +525,29 @@ const MyProfile = () => {
   };
 
   const openCustomization = () => {
-    setActiveTab("theme");
+    // Load any saved avatar config into the editor and open on the Avatar tab.
+    setAvatarConfig(profile?.avatar_config || null);
+    setActiveTab("avatar");
     setShowCustomizationModal(true);
+  };
+
+  const handleSaveAvatarConfig = async () => {
+    setSavingAvatarConfig(true);
+    try {
+      const response = await updateAvatarConfig(avatarConfig, profile?.gender ?? "");
+      setAvatarConfig(response.avatar_config || avatarConfig);
+      // Keep the logged-in user in sync so the header avatar updates immediately.
+      if (updateUser && user) {
+        updateUser({ ...user, avatar_config: response.avatar_config, gender: response.gender });
+      }
+      // Refresh profile so the saved config (and gender) is reflected everywhere.
+      await fetchProfile();
+      flashSuccess("Avatar saved.");
+    } catch (error) {
+      setErrorMessage(error.response?.data?.error || "Could not save your avatar. Please try again.");
+    } finally {
+      setSavingAvatarConfig(false);
+    }
   };
 
   if (loading && !profile) {
@@ -536,16 +630,20 @@ const MyProfile = () => {
       <div className={`rounded-2xl bg-gradient-to-r ${theme.primary} p-5 text-white sm:p-6`}>
         <div className="flex flex-col gap-5 md:flex-row md:items-center">
           <div className="relative mx-auto shrink-0 md:mx-0">
-            <div className="h-24 w-24 overflow-hidden rounded-full border-2 border-white/50 bg-white/20 sm:h-28 sm:w-28">
-              {profile.avatar_url ? (
-                <img src={profile.avatar_url} alt="Profile" className="h-full w-full object-cover" />
-              ) : (
-                <div
-                  className={`flex h-full w-full items-center justify-center bg-gradient-to-r ${theme.primary}`}
-                >
-                  <span className="text-3xl font-bold text-white">{initials}</span>
-                </div>
-              )}
+            <div className="h-24 w-24 overflow-hidden rounded-full border-2 border-white/50 sm:h-28 sm:w-28">
+              <EmployeeAvatar
+                person={{
+                  id: profile.id,
+                  first_name: profile.first_name,
+                  last_name: profile.last_name,
+                  gender: profile.gender,
+                  avatar_url: profile.avatar_url,
+                  avatar_config: profile.avatar_config,
+                }}
+                className="h-full w-full"
+                textClassName="text-3xl text-white"
+                alt="Profile"
+              />
             </div>
             <button
               type="button"
@@ -1082,18 +1180,21 @@ const MyProfile = () => {
                     <div className="mx-auto flex h-24 w-24 items-center justify-center rounded-full bg-gray-100">
                       <div className="h-7 w-7 animate-spin rounded-full border-2 border-brand-200 border-b-brand-600" />
                     </div>
-                  ) : profile.avatar_url ? (
-                    <img
-                      loading="lazy"
-                      src={profile.avatar_url}
-                      alt="Profile"
-                      className="mx-auto h-24 w-24 rounded-full object-cover shadow-md"
-                    />
                   ) : (
-                    <div
-                      className={`mx-auto flex h-24 w-24 items-center justify-center rounded-full bg-gradient-to-r ${theme.primary} shadow-md`}
-                    >
-                      <span className="text-3xl font-bold text-white">{initials}</span>
+                    <div className="mx-auto h-24 w-24 shadow-md">
+                      <EmployeeAvatar
+                        person={{
+                          id: profile.id,
+                          first_name: profile.first_name,
+                          last_name: profile.last_name,
+                          gender: profile.gender,
+                          avatar_url: profile.avatar_url,
+                          avatar_config: profile.avatar_config,
+                        }}
+                        className="h-24 w-24"
+                        textClassName="text-3xl"
+                        alt="Profile"
+                      />
                     </div>
                   )}
                   <p className="mt-3 text-sm text-gray-600">Upload a profile picture</p>
@@ -1130,8 +1231,197 @@ const MyProfile = () => {
                   )}
                 </div>
                 <p className="mt-4 border-t border-gray-100 pt-3 text-center text-xs text-gray-400">
-                  Your picture is stored securely on Cloudinary.
+                  Your picture is stored securely on Cloudinary. If you remove your picture,
+                  your Jonna avatar is shown instead.
                 </p>
+              </div>
+            )}
+
+            {/* Jonna avatar customizer */}
+            {activeTab === "avatar" && (
+              <div>
+                <div className="mb-4 text-center">
+                  {avatarPreview ? (
+                    <img
+                      src={avatarPreview}
+                      alt="Your avatar"
+                      className="mx-auto h-24 w-24 rounded-full bg-brand-50 shadow-md"
+                    />
+                  ) : (
+                    <div className="mx-auto flex h-24 w-24 items-center justify-center rounded-full bg-gray-100 shadow-md">
+                      <span className="text-sm text-gray-400">Avatar</span>
+                    </div>
+                  )}
+                  <p className="mt-3 text-sm text-gray-600">Customize your Jonna avatar</p>
+                  <p className="text-xs text-gray-400">
+                    Your photo (if any) still takes priority over this avatar.
+                  </p>
+                </div>
+
+                <div className="space-y-4">
+                  <label className="block">
+                    <span className="mb-1 block text-xs font-medium text-gray-600">
+                      Gender (shapes your default avatar's hairstyle)
+                    </span>
+                    <select
+                      value={profile?.gender || ""}
+                      onChange={(e) =>
+                        setProfile((prev) => ({ ...prev, gender: e.target.value }))
+                      }
+                      className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-brand-600 focus:outline-none"
+                    >
+                      <option value="">Prefer not to say</option>
+                      <option value="female">Female</option>
+                      <option value="male">Male</option>
+                    </select>
+                    <span className="mt-1 block text-[11px] text-gray-400">
+                      Only used to pick your default avatar. You can change every detail below.
+                    </span>
+                  </label>
+
+                  <div className="grid grid-cols-2 gap-3">
+                    <label className="block">
+                      <span className="mb-1 block text-xs font-medium text-gray-600">Hairstyle</span>
+                      <select
+                        value={avatarConfig?.hairVariant || ""}
+                        onChange={(e) =>
+                          setAvatarConfig((prev) => ({ ...(prev || {}), hairVariant: e.target.value }))
+                        }
+                        className="w-full rounded-lg border border-gray-300 px-2 py-2 text-sm capitalize focus:border-brand-600 focus:outline-none"
+                      >
+                        <option value="">Default</option>
+                        {JONNA_HAIRSTYLES.map((h) => (
+                          <option key={h} value={h}>{h.replace(/([A-Z])/g, " $1").toLowerCase()}</option>
+                        ))}
+                      </select>
+                    </label>
+
+                    <label className="block">
+                      <span className="mb-1 block text-xs font-medium text-gray-600">Outfit</span>
+                      <select
+                        value={avatarConfig?.clothesVariant || ""}
+                        onChange={(e) =>
+                          setAvatarConfig((prev) => ({ ...(prev || {}), clothesVariant: e.target.value }))
+                        }
+                        className="w-full rounded-lg border border-gray-300 px-2 py-2 text-sm capitalize focus:border-brand-600 focus:outline-none"
+                      >
+                        <option value="">Default</option>
+                        {JONNA_OUTFITS.map((o) => (
+                          <option key={o} value={o}>{o.replace(/([A-Z])/g, " $1").toLowerCase()}</option>
+                        ))}
+                      </select>
+                    </label>
+                  </div>
+
+                  <ColorSwatches
+                    label="Skin tone"
+                    colors={JONNA_SKIN_COLORS}
+                    value={avatarConfig?.skinColor}
+                    onChange={(v) => setAvatarConfig((prev) => ({ ...(prev || {}), skinColor: v }))}
+                  />
+                  <ColorSwatches
+                    label="Hair color"
+                    colors={JONNA_HAIR_COLORS}
+                    value={avatarConfig?.hairColor}
+                    onChange={(v) => setAvatarConfig((prev) => ({ ...(prev || {}), hairColor: v }))}
+                  />
+                  <ColorSwatches
+                    label="Outfit color"
+                    colors={JONNA_CLOTHES_COLORS}
+                    value={avatarConfig?.clothesColor}
+                    onChange={(v) => setAvatarConfig((prev) => ({ ...(prev || {}), clothesColor: v }))}
+                  />
+                  <ColorSwatches
+                    label="Background"
+                    colors={JONNA_BACKGROUNDS}
+                    value={avatarConfig?.backgroundColor}
+                    onChange={(v) => setAvatarConfig((prev) => ({ ...(prev || {}), backgroundColor: v }))}
+                  />
+
+                  <div className="grid grid-cols-2 gap-3">
+                    <label className="block">
+                      <span className="mb-1 block text-xs font-medium text-gray-600">Eyes</span>
+                      <select
+                        value={avatarConfig?.eyesVariant || ""}
+                        onChange={(e) =>
+                          setAvatarConfig((prev) => ({ ...(prev || {}), eyesVariant: e.target.value }))
+                        }
+                        className="w-full rounded-lg border border-gray-300 px-2 py-2 text-sm capitalize focus:border-brand-600 focus:outline-none"
+                      >
+                        <option value="">Default</option>
+                        {JONNA_EYES.map((v) => (
+                          <option key={v} value={v}>{v.replace(/([A-Z])/g, " $1").toLowerCase()}</option>
+                        ))}
+                      </select>
+                    </label>
+                    <label className="block">
+                      <span className="mb-1 block text-xs font-medium text-gray-600">Mouth</span>
+                      <select
+                        value={avatarConfig?.mouthVariant || ""}
+                        onChange={(e) =>
+                          setAvatarConfig((prev) => ({ ...(prev || {}), mouthVariant: e.target.value }))
+                        }
+                        className="w-full rounded-lg border border-gray-300 px-2 py-2 text-sm capitalize focus:border-brand-600 focus:outline-none"
+                      >
+                        <option value="">Default</option>
+                        {JONNA_MOUTHS.map((v) => (
+                          <option key={v} value={v}>{v.replace(/([A-Z])/g, " $1").toLowerCase()}</option>
+                        ))}
+                      </select>
+                    </label>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-3">
+                    <label className="block">
+                      <span className="mb-1 block text-xs font-medium text-gray-600">Glasses</span>
+                      <select
+                        value={avatarConfig?.glassesVariant || ""}
+                        onChange={(e) =>
+                          setAvatarConfig((prev) => ({ ...(prev || {}), glassesVariant: e.target.value }))
+                        }
+                        className="w-full rounded-lg border border-gray-300 px-2 py-2 text-sm capitalize focus:border-brand-600 focus:outline-none"
+                      >
+                        <option value="">Default</option>
+                        {JONNA_GLASSES.map((v) => (
+                          <option key={v} value={v}>{v.replace(/([A-Z])/g, " $1").toLowerCase()}</option>
+                        ))}
+                      </select>
+                    </label>
+                    <label className="block">
+                      <span className="mb-1 block text-xs font-medium text-gray-600">Facial hair</span>
+                      <select
+                        value={avatarConfig?.facialHairVariant || ""}
+                        onChange={(e) =>
+                          setAvatarConfig((prev) => ({ ...(prev || {}), facialHairVariant: e.target.value }))
+                        }
+                        className="w-full rounded-lg border border-gray-300 px-2 py-2 text-sm capitalize focus:border-brand-600 focus:outline-none"
+                      >
+                        <option value="">Default</option>
+                        {JONNA_FACIAL_HAIR.map((v) => (
+                          <option key={v} value={v}>{v.replace(/([A-Z])/g, " $1").toLowerCase()}</option>
+                        ))}
+                      </select>
+                    </label>
+                  </div>
+
+                  <div className="flex gap-2 border-t border-gray-100 pt-3">
+                    <button
+                      type="button"
+                      onClick={() => setAvatarConfig(null)}
+                      className="flex-1 rounded-lg border border-gray-300 px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
+                    >
+                      Reset
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleSaveAvatarConfig}
+                      disabled={savingAvatarConfig}
+                      className="flex-1 rounded-lg bg-brand-600 px-3 py-2 text-sm font-medium text-white hover:bg-brand-700 disabled:opacity-60"
+                    >
+                      {savingAvatarConfig ? "Saving..." : "Save avatar"}
+                    </button>
+                  </div>
+                </div>
               </div>
             )}
 
@@ -1145,7 +1435,7 @@ const MyProfile = () => {
                     <span className="text-2xl font-bold text-white">{initials}</span>
                   </div>
                   <p className="text-sm text-gray-600">
-                    Choose a color scheme. It applies to your profile header, initials avatar, and buttons.
+                    Choose a color scheme. It applies to your profile header and buttons.
                   </p>
                 </div>
 
@@ -1193,7 +1483,7 @@ const MyProfile = () => {
         }}
         onConfirm={handleRemoveAvatar}
         title="Remove profile picture?"
-        message="Your initials avatar will be shown instead until you upload a new picture."
+        message="Your Jonna avatar will be shown instead until you upload a new picture."
         confirmText="Remove picture"
         variant="danger"
         loading={removingAvatar}
