@@ -17,6 +17,7 @@ import {
 import LeaveRequestModal from "../components/LeaveRequests/LeaveRequestModal";
 import EditLeaveRequestModal from "../components/LeaveRequests/EditLeaveRequestModal";
 import Modal from "../components/Common/Modal";
+import { Badge, Button, Card, EmptyState, Notice, PageHeader } from "../components/ui";
 import api from "../api/config";
 
 const getFileUrl = (fileUrl) => {
@@ -124,28 +125,20 @@ const MyLeaveRequests = () => {
   const getStatusBadge = (status, request) => {
     switch (status) {
       case "pending_supervisor":
-        return (
-          <span className="rounded-full bg-blue-100 px-2 py-1 text-xs font-medium text-blue-800">
-            Waiting for supervisor
-          </span>
-        );
+        return <Badge tone="info">Waiting for supervisor</Badge>;
       case "approved":
-        return (
-          <span className="rounded-full bg-green-100 px-2 py-1 text-xs font-medium text-green-800">
-            Approved
-          </span>
-        );
+        return <Badge tone="ok">Approved</Badge>;
       case "pending":
         return (
-          <span className="rounded-full bg-yellow-100 px-2 py-1 text-xs font-medium text-yellow-800">
+          <Badge tone="warn">
             {request?.supervisor_decision === "approved" ? "Waiting for admin" : "Pending"}
-          </span>
+          </Badge>
         );
       case "rejected":
         return (
-          <span className="rounded-full bg-red-100 px-2 py-1 text-xs font-medium text-red-800">
+          <Badge tone="bad">
             {request?.supervisor_decision === "rejected" ? "Rejected by supervisor" : "Rejected"}
-          </span>
+          </Badge>
         );
       default:
         return null;
@@ -157,13 +150,9 @@ const MyLeaveRequests = () => {
     if (!payType || payType === "pending") return null;
 
     return payType === "with_pay" ? (
-      <span className="ml-2 rounded-full bg-blue-100 px-2 py-0.5 text-xs font-medium text-blue-700">
-        With Pay
-      </span>
+      <Badge tone="info" className="ml-2">With Pay</Badge>
     ) : (
-      <span className="ml-2 rounded-full bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-600">
-        Without Pay
-      </span>
+      <Badge tone="mute" className="ml-2">Without Pay</Badge>
     );
   };
 
@@ -216,9 +205,9 @@ const MyLeaveRequests = () => {
 
   if (loading) {
     return (
-      <div className="flex h-96 items-center justify-center rounded-[28px] bg-[#f5e6f7]">
+      <div className="flex h-96 items-center justify-center rounded-2xl border border-brand-200 bg-brand-100">
         <div className="text-center">
-          <ArrowPathIcon className="mx-auto mb-4 h-12 w-12 animate-spin text-[#800080]" />
+          <ArrowPathIcon className="mx-auto mb-4 h-12 w-12 animate-spin text-brand-600" />
           <p className="text-gray-500">Loading leave requests...</p>
         </div>
       </div>
@@ -227,137 +216,61 @@ const MyLeaveRequests = () => {
 
   return (
     <div className="space-y-6">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="text-2xl font-bold text-gray-800">
-            My Leave Requests
-          </h1>
-          <p className="mt-1 text-gray-600">
-            Manage and track your leave requests
-          </p>
-        </div>
-        <button
-          onClick={() => setShowModal(true)}
-          className="mt-4 inline-flex items-center rounded-xl bg-[#800080] px-4 py-2 text-white shadow-md transition hover:bg-[#660066] sm:mt-0"
-        >
-          <PlusIcon className="mr-2 h-5 w-5" />
-          New Leave Request
-        </button>
-      </div>
+      <PageHeader
+        icon={CalendarIcon}
+        title="My Leave Requests"
+        subtitle="Manage and track your leave requests"
+        actions={<Button icon={PlusIcon} onClick={() => setShowModal(true)}>New Leave Request</Button>}
+      />
 
       {/* Inline Feedback Banner */}
       {feedback && (
-        <div
-          role="status"
-          className={`flex items-center justify-between rounded-xl border px-4 py-3 text-sm ${
-            feedback.type === "error"
-              ? "border-red-200 bg-red-50 text-red-800"
-              : "border-green-200 bg-green-50 text-green-800"
-          }`}
-        >
-          <span>{feedback.message}</span>
-          <button
-            type="button"
-            onClick={() => setFeedback(null)}
-            aria-label="Dismiss message"
-            className="ml-3 rounded p-1 hover:bg-black/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#800080]"
-          >
-            <XMarkIcon className="h-4 w-4" />
-          </button>
-        </div>
+        <Notice tone={feedback.type === "error" ? "bad" : "ok"}>
+          <span className="flex items-center justify-between gap-3">
+            <span>{feedback.message}</span>
+            <button
+              type="button"
+              onClick={() => setFeedback(null)}
+              aria-label="Dismiss message"
+              className="rounded p-1 hover:bg-black/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
+            >
+              <XMarkIcon className="h-4 w-4" />
+            </button>
+          </span>
+        </Notice>
       )}
 
       {/* Stats Cards (interactive status filters) */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
-        <button
-          type="button"
-          onClick={() => setStatusFilter("all")}
-          aria-pressed={statusFilter === "all"}
-          className={`rounded-2xl border border-[#d9def1] bg-[#eaf0ff] p-4 md:p-6 text-left shadow-sm transition hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#800080] ${
-            statusFilter === "all" ? "ring-2 ring-[#800080]" : ""
-          }`}
-        >
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-xs md:text-sm font-medium text-[#800080]">
-                Total Requests
-              </p>
-              <p className="mt-1 text-xl md:text-2xl font-bold text-[#800080]">
-                {stats.total}
-              </p>
-            </div>
-            <CalendarIcon className="h-6 w-6 md:h-8 md:w-8 text-[#800080]" />
-          </div>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setStatusFilter(statusFilter === "pending" ? "all" : "pending")}
-          aria-pressed={statusFilter === "pending"}
-          className={`rounded-2xl border border-[#ede3b2] bg-[#f8f1c9] p-4 md:p-6 text-left shadow-sm transition hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#800080] ${
-            statusFilter === "pending" ? "ring-2 ring-yellow-600" : ""
-          }`}
-        >
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-xs md:text-sm font-medium text-yellow-700">
-                Pending
-              </p>
-              <p className="mt-1 text-xl md:text-2xl font-bold text-yellow-800">
-                {stats.pending}
-              </p>
-            </div>
-            <ClockIcon className="h-6 w-6 md:h-8 md:w-8 text-yellow-500" />
-          </div>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setStatusFilter(statusFilter === "approved" ? "all" : "approved")}
-          aria-pressed={statusFilter === "approved"}
-          className={`rounded-2xl border border-[#cfe8d6] bg-[#dff1e4] p-4 md:p-6 text-left shadow-sm transition hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#800080] ${
-            statusFilter === "approved" ? "ring-2 ring-green-600" : ""
-          }`}
-        >
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-xs md:text-sm font-medium text-green-700">
-                Approved
-              </p>
-              <p className="mt-1 text-xl md:text-2xl font-bold text-green-800">
-                {stats.approved}
-              </p>
-            </div>
-            <CheckCircleIcon className="h-6 w-6 md:h-8 md:w-8 text-green-500" />
-          </div>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setStatusFilter(statusFilter === "rejected" ? "all" : "rejected")}
-          aria-pressed={statusFilter === "rejected"}
-          className={`rounded-2xl border border-[#f0d5d8] bg-[#fae6e7] p-4 md:p-6 text-left shadow-sm transition hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#800080] ${
-            statusFilter === "rejected" ? "ring-2 ring-red-600" : ""
-          }`}
-        >
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-xs md:text-sm font-medium text-red-700">
-                Rejected
-              </p>
-              <p className="mt-1 text-xl md:text-2xl font-bold text-red-800">
-                {stats.rejected}
-              </p>
-            </div>
-            <XCircleIcon className="h-6 w-6 md:h-8 md:w-8 text-red-500" />
-          </div>
-        </button>
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 md:gap-4">
+        {[
+          { key: "all", label: "Total Requests", value: stats.total, icon: CalendarIcon, tile: "bg-brand-100 text-brand-600", ring: "ring-brand-600", toggle: false },
+          { key: "pending", label: "Pending", value: stats.pending, icon: ClockIcon, tile: "bg-amber-100 text-amber-700", ring: "ring-amber-600", toggle: true },
+          { key: "approved", label: "Approved", value: stats.approved, icon: CheckCircleIcon, tile: "bg-green-100 text-green-700", ring: "ring-green-600", toggle: true },
+          { key: "rejected", label: "Rejected", value: stats.rejected, icon: XCircleIcon, tile: "bg-red-100 text-red-700", ring: "ring-red-600", toggle: true },
+        ].map((t) => (
+          <button
+            key={t.key}
+            type="button"
+            onClick={() => setStatusFilter(t.toggle && statusFilter === t.key ? "all" : t.key)}
+            aria-pressed={statusFilter === t.key}
+            className={`flex items-center gap-3 rounded-2xl border border-brand-200 bg-white p-4 text-left shadow-sm transition hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 md:p-5 ${
+              statusFilter === t.key ? `ring-2 ${t.ring}` : ""
+            }`}
+          >
+            <span className={`flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl ${t.tile}`}>
+              <t.icon className="h-5 w-5" aria-hidden="true" />
+            </span>
+            <span className="min-w-0">
+              <span className="block text-xs font-medium text-gray-600 md:text-sm">{t.label}</span>
+              <span className="block text-xl font-bold tabular-nums text-gray-900 md:text-2xl">{t.value}</span>
+            </span>
+          </button>
+        ))}
       </div>
 
       {/* Leave Requests Section */}
-      <div className="overflow-hidden rounded-2xl border border-[#e6cce6] bg-white shadow-sm">
-        <div className="flex items-center justify-between border-b border-[#eee5ef] bg-[#faf5fb] px-4 md:px-6 py-3 md:py-4">
+      <div className="overflow-hidden rounded-2xl border border-brand-200 bg-white shadow-sm">
+        <div className="flex items-center justify-between border-b border-brand-200/50 bg-brand-50 px-4 md:px-6 py-3 md:py-4">
           <h2 className="text-base md:text-lg font-semibold text-gray-800">
             Leave Request History
             {statusFilter !== "all" && (
@@ -370,7 +283,7 @@ const MyLeaveRequests = () => {
             <button
               type="button"
               onClick={() => setStatusFilter("all")}
-              className="text-xs font-medium text-[#800080] hover:text-[#660066] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#800080] rounded"
+              className="text-xs font-medium text-brand-600 hover:text-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 rounded"
             >
               Show all
             </button>
@@ -378,39 +291,33 @@ const MyLeaveRequests = () => {
         </div>
 
         {filteredRequests.length === 0 ? (
-          <div className="py-8 md:py-12 text-center">
-            <CalendarIcon className="mx-auto mb-3 md:mb-4 h-10 w-10 md:h-12 md:w-12 text-[#caa5cf]" />
-            <p className="text-sm md:text-base text-gray-500">
-              {leaveRequests.length === 0
+          <EmptyState
+            icon={CalendarIcon}
+            title={
+              leaveRequests.length === 0
                 ? "No leave requests found"
-                : `No ${statusFilter} leave requests found`}
-            </p>
-            {leaveRequests.length === 0 ? (
-              <button
-                type="button"
-                onClick={() => setShowModal(true)}
-                className="mt-3 md:mt-4 font-medium text-[#800080] hover:text-[#660066] text-sm md:text-base"
-              >
-                Create your first leave request
-              </button>
-            ) : (
-              <button
-                type="button"
-                onClick={() => setStatusFilter("all")}
-                className="mt-3 md:mt-4 font-medium text-[#800080] hover:text-[#660066] text-sm md:text-base"
-              >
-                Show all requests
-              </button>
-            )}
-          </div>
+                : `No ${statusFilter} leave requests found`
+            }
+            action={
+              leaveRequests.length === 0 ? (
+                <Button variant="secondary" size="sm" onClick={() => setShowModal(true)}>
+                  Create your first leave request
+                </Button>
+              ) : (
+                <Button variant="secondary" size="sm" onClick={() => setStatusFilter("all")}>
+                  Show all requests
+                </Button>
+              )
+            }
+          />
         ) : (
           <>
             {/* Mobile view - Card layout */}
-            <div className="block md:hidden divide-y divide-[#f1e7f2]">
+            <div className="block md:hidden divide-y divide-brand-200/50">
               {filteredRequests.map((request) => (
                 <div
                   key={request.id}
-                  className="p-4 hover:bg-[#fcf8fc] transition-colors"
+                  className="p-4 hover:bg-brand-50 transition-colors"
                 >
                   <div
                     role="button"
@@ -422,12 +329,12 @@ const MyLeaveRequests = () => {
                         handleViewDetails(request);
                       }
                     }}
-                    className="cursor-pointer rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#800080]"
+                    className="cursor-pointer rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
                   >
                     {/* Header with Leave Type, Pay Type (if approved), and Status */}
                     <div className="flex items-start justify-between mb-3">
                       <div className="flex items-center flex-wrap gap-1">
-                        <CalendarIcon className="h-5 w-5 text-[#800080]" />
+                        <CalendarIcon className="h-5 w-5 text-brand-600" />
                         <span className="font-medium text-gray-900">
                           {request.leave_type}
                         </span>
@@ -509,14 +416,14 @@ const MyLeaveRequests = () => {
                   </div>
 
                   {/* Action Buttons - Outside the clickable area */}
-                  <div className="flex justify-end space-x-2 pt-2 border-t border-[#f1e7f2] mt-2">
+                  <div className="flex justify-end space-x-2 pt-2 border-t border-brand-200/50 mt-2">
                     <button
                       type="button"
                       onClick={(e) => {
                         e.stopPropagation();
                         handleViewDetails(request);
                       }}
-                      className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center p-2 text-blue-600 hover:text-blue-800 hover:bg-blue-50 rounded-lg transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#800080]"
+                      className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center p-2 text-blue-600 hover:text-blue-800 hover:bg-blue-50 rounded-lg transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
                       title="View Details"
                       aria-label={`View details for ${request.leave_type}`}
                     >
@@ -529,7 +436,7 @@ const MyLeaveRequests = () => {
                           e.stopPropagation();
                           handleEdit(request);
                         }}
-                        className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center p-2 text-green-600 hover:text-green-800 hover:bg-green-50 rounded-lg transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#800080]"
+                        className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center p-2 text-green-600 hover:text-green-800 hover:bg-green-50 rounded-lg transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
                         title="Edit Request"
                         aria-label={`Edit ${request.leave_type} request`}
                       >
@@ -544,32 +451,32 @@ const MyLeaveRequests = () => {
             {/* Desktop view - Table */}
             {/* Desktop view - Optimized Table */}
             <div className="hidden md:block overflow-x-auto">
-              <table className="min-w-full divide-y divide-[#eee5ef]">
-                <thead className="bg-[#faf5fb]">
+              <table className="min-w-full divide-y divide-brand-200/50">
+                <thead className="bg-brand-50">
                   <tr>
-                    <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">
+                    <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">
                       Leave Details
                     </th>
-                    <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">
+                    <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">
                       Duration
                     </th>
-                    <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">
+                    <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">
                       Status
                     </th>
-                    <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">
+                    <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">
                       Info
                     </th>
-                    <th className="px-4 py-3 text-right text-xs font-medium uppercase tracking-wider text-gray-500">
+                    <th className="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wide text-gray-500">
                       Actions
                     </th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#f1e7f2] bg-white">
+                <tbody className="divide-y divide-brand-200/50 bg-white">
                   {filteredRequests.map((request) => (
                     <tr
                       key={request.id}
                       tabIndex={0}
-                      className="transition hover:bg-[#fcf8fc] cursor-pointer group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#800080]"
+                      className="transition hover:bg-brand-50 cursor-pointer group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-600"
                       onClick={() => handleViewDetails(request)}
                       onKeyDown={(e) => {
                         if (e.key === "Enter" || e.key === " ") {
@@ -692,7 +599,7 @@ const MyLeaveRequests = () => {
                             e.stopPropagation();
                             handleViewDetails(request);
                           }}
-                          className="p-1.5 text-blue-600 hover:text-blue-800 hover:bg-blue-50 rounded-lg transition mx-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#800080]"
+                          className="p-1.5 text-blue-600 hover:text-blue-800 hover:bg-blue-50 rounded-lg transition mx-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
                           title="View Details"
                           aria-label={`View details for ${request.leave_type}`}
                         >
@@ -705,7 +612,7 @@ const MyLeaveRequests = () => {
                               e.stopPropagation();
                               handleEdit(request);
                             }}
-                            className="p-1.5 text-green-600 hover:text-green-800 hover:bg-green-50 rounded-lg transition mx-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#800080]"
+                            className="p-1.5 text-green-600 hover:text-green-800 hover:bg-green-50 rounded-lg transition mx-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
                             title="Edit Request"
                             aria-label={`Edit ${request.leave_type} request`}
                           >
@@ -994,26 +901,20 @@ const MyLeaveRequests = () => {
               )}
             </div>
 
-            <div className="mt-6 flex justify-end space-x-3">
+            <div className="mt-6 flex justify-end gap-3">
               {isEditable(selectedRequest.status) && (
-                <button
+                <Button
+                  variant="secondary"
+                  icon={PencilIcon}
                   onClick={() => {
                     setShowDetailsModal(false);
                     handleEdit(selectedRequest);
                   }}
-                  className="rounded-lg bg-green-600 px-4 py-2 text-white transition hover:bg-green-700"
                 >
-                  <PencilIcon className="h-4 w-4 inline mr-1" />
                   Edit Request
-                </button>
+                </Button>
               )}
-              <button
-                type="button"
-                onClick={() => setShowDetailsModal(false)}
-                className="rounded-lg bg-[#800080] px-4 py-2 text-white transition hover:bg-[#660066] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#800080] focus-visible:ring-offset-1"
-              >
-                Close
-              </button>
+              <Button onClick={() => setShowDetailsModal(false)}>Close</Button>
             </div>
           </div>
         )}
