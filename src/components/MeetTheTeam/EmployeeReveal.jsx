@@ -62,17 +62,26 @@ const tenureFact = (employee) => {
   return `is in their ${ordinalWord(monthIndex)} month as ${position}`;
 };
 
-// Trivia rank fact: "is ranked #N all time" (top 10) / null.
-const triviaFact = (rank) =>
-  rank && rank <= 10 ? `is ranked #${rank} all time` : null;
+// Trivia rank fact: "is ranked #N all time" / "#N this month" / "#N this week" (top 10) / null.
+// All three leaderboards are used; all time outranks month, month outranks week.
+const triviaFact = (triviaRanks, employeeId) => {
+  if (!triviaRanks || !employeeId) return null;
+  const all = triviaRanks.all?.get(employeeId);
+  const month = triviaRanks.month?.get(employeeId);
+  const week = triviaRanks.week?.get(employeeId);
+  if (all && all <= 10) return `is ranked #${all} all time`;
+  if (month && month <= 10) return `is ranked #${month} this month`;
+  if (week && week <= 10) return `is ranked #${week} this week`;
+  return null;
+};
 
-const buildFacts = (employee, triviaRank) => {
+const buildFacts = (employee, triviaRanks) => {
   const facts = [];
   const birthday = birthdayFact(employee);
   if (birthday) facts.push(birthday);
   const tenure = tenureFact(employee);
   if (tenure) facts.push(tenure);
-  const rank = triviaFact(triviaRank);
+  const rank = triviaFact(triviaRanks, employee?.id);
   if (rank) facts.push(rank);
   return facts;
 };
@@ -104,11 +113,11 @@ const animateIfSupported = (el, frames, options) => {
   }
 };
 
-const EmployeeReveal = ({ employee, triviaRank = null, onAgain, onClose }) => {
+const EmployeeReveal = ({ employee, triviaRanks = null, onAgain, onClose }) => {
   const reducedMotion = useReducedMotion();
   const [phase, setPhase] = useState(reducedMotion ? "reveal" : "loading");
   const [fact] = useState(() => {
-    const facts = buildFacts(employee, triviaRank);
+    const facts = buildFacts(employee, triviaRanks);
     return facts.length ? facts[Math.floor(Math.random() * facts.length)] : null;
   });
   const closeRef = useRef(null);
