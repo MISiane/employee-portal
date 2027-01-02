@@ -136,6 +136,7 @@ const Dashboard = () => {
   const [stats, setStats] = useState(null); // null until loaded (never show 0 for "unknown")
   const [summary, setSummary] = useState(null); // pending count, on leave today, recent leave
   const [pendingList, setPendingList] = useState([]);
+  const [pendingLoadFailed, setPendingLoadFailed] = useState(false);
   const [departmentStats, setDepartmentStats] = useState([]);
   const [announcements, setAnnouncements] = useState([]);
   const [celebrations, setCelebrations] = useState([]);
@@ -170,6 +171,7 @@ const Dashboard = () => {
       });
     }
     if (adminSummary) setSummary(adminSummary);
+    setPendingLoadFailed(!pending);
     if (pending) setPendingList(pending.leaveRequests || []);
     if (departments) setDepartmentStats(departments);
     if (latest) setAnnouncements(latest);
@@ -489,12 +491,12 @@ const Dashboard = () => {
                       </p>
                     )}
                   </div>
+                ) : pendingLoadFailed ? (
+                  <EmptyState icon={ExclamationTriangleIcon} title="Couldn't load requests" hint="Try the refresh button above." />
+                ) : summary ? (
+                  <EmptyState icon={CheckBadgeIcon} title="All caught up" hint="No leave requests are waiting for you." />
                 ) : (
-                  summary ? (
-                    <EmptyState icon={CheckBadgeIcon} title="All caught up" hint="No leave requests are waiting for you." />
-                  ) : (
-                    <EmptyState icon={ExclamationTriangleIcon} title="Couldn't load requests" hint="Try the refresh button above." />
-                  )
+                  <EmptyState icon={ExclamationTriangleIcon} title="Couldn't load requests" hint="Try the refresh button above." />
                 )}
               </div>
 
