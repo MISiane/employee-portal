@@ -10,7 +10,6 @@ import {
   ArrowRightIcon,
   MegaphoneIcon,
   ExclamationTriangleIcon,
-  BanknotesIcon,
   InboxIcon,
 } from "@heroicons/react/24/outline";
 import { getPayslips } from "../api/payslips";
@@ -34,16 +33,36 @@ const LEAVE_BALANCE_ROWS = [
   { key: "sick_leave", label: "Sick Leave", entitlement: 10, bar: "bg-green-500", always: true },
 ];
 
+// Announcements expiring within 3 days (and not already expired).
+const isExpiringSoon = (a) => {
+  if (!a?.expires_at) return false;
+  const days = (new Date(a.expires_at) - new Date()) / 86400000;
+  return days >= 0 && days <= 3;
+};
+
+// Self-contained clock so the page doesn't re-render every second.
+// aria-hidden so screen readers don't announce it repeatedly.
+const LiveClock = () => {
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => {
+    const t = setInterval(() => setNow(new Date()), 1000);
+    return () => clearInterval(t);
+  }, []);
+  return (
+    <p className="mt-1 text-xs sm:text-sm text-white/80" aria-hidden="true">
+      {now.toLocaleTimeString()}
+    </p>
+  );
+};
+
 const EmployeeDashboard = () => {
   const { user } = useAuth();
   const navigate = useNavigate();
   const [loading, setLoading] = useState(true);
-  const [currentTime, setCurrentTime] = useState(new Date());
+  const [loadFailed, setLoadFailed] = useState(false);
   const [stats, setStats] = useState({
-    pendingLeaves: 0,
-    nextPayday: "",
-    nextPaydayDate: null,
-    leaveBalances: null, // null = not loaded / failed (never show made-up numbers)
+    pendingLeaves: null, // null = unknown / couldn't load (never show invented numbers)
+    leaveBalances: null,
   });
   const [recentPayslips, setRecentPayslips] = useState([]);
   const [recentLeaves, setRecentLeaves] = useState([]);
@@ -53,94 +72,62 @@ const EmployeeDashboard = () => {
   const [showCommentsFor, setShowCommentsFor] = useState(null);
   const [anniversaryCelebrants, setAnniversaryCelebrants] = useState([]);
 
-  const fetchTodayBirthdays = async () => {
-    try {
-      const response = await getTodayBirthdays();
-      setBirthdayCelebrants(response.birthdays || []);
-    } catch (error) {
-      console.error("Error fetching birthdays:", error);
-    }
-  };
-
-  const fetchTodayAnniversaries = async () => {
-    try {
-      const response = await getTodayAnniversaries();
-      setAnniversaryCelebrants(response.anniversaries || []);
-    } catch (error) {
-      console.error("Error fetching anniversaries:", error);
-    }
-  };
-
-  useEffect(() => {
-    const timer = setInterval(() => setCurrentTime(new Date()), 1000);
-    fetchTodayBirthdays();
-    fetchTodayAnniversaries();
-    return () => clearInterval(timer);
-  }, []);
-
   // Loads on mount, then refreshes quietly every few minutes / when the tab returns
   const { refreshing, lastUpdated, refresh } = useAutoRefresh(async (opts) => {
     await fetchDashboardData(opts);
-    if (opts?.silent) {
-      await Promise.all([fetchTodayBirthdays(), fetchTodayAnniversaries()]);
-    }
   });
 
   const fetchDashboardData = async ({ silent = false } = {}) => {
     if (!silent) setLoading(true);
     try {
+      // Fault-isolated: a single failing endpoint never blanks the rest of the page.
       const [
         payslipsData,
         leaveRequestsData,
         leaveBalancesData,
         announcementsData,
+        birthdaysData,
+        anniversariesData,
       ] = await Promise.all([
-        getPayslips({ limit: 3 }),
-        getMyLeaveRequests({ limit: 3 }).catch(() => ({ leaveRequests: [] })),
+        getPayslips({ limit: 3 }).catch(() => null),
+        getMyLeaveRequests({ limit: 3 }).catch(() => null),
         getLeaveBalances().catch(() => null),
-        getLatestAnnouncements(5).catch(() => []),
+        getLatestAnnouncements(5).catch(() => null),
+        getTodayBirthdays().catch(() => null),
+        getTodayAnniversaries().catch(() => null),
       ]);
 
-      setRecentPayslips(payslipsData.payslips || []);
-      setRecentLeaves(leaveRequestsData.leaveRequests || []);
+      if (birthdaysData?.birthdays) setBirthdayCelebrants(birthdaysData.birthdays);
+      if (anniversariesData?.anniversaries) setAnniversaryCelebrants(anniversariesData.anniversaries);
+
+      setRecentPayslips(payslipsData?.payslips || []);
+      setRecentLeaves(leaveRequestsData?.leaveRequests || []);
+
+      // Accurate pending count: server-side totals per status, not just the 3 recent.
+      const [pendingTotal, supervisorTotal] = await Promise.all([
+        getMyLeaveRequests({ status: "pending", limit: 1 })
+          .then((r) => r?.pagination?.total ?? 0)
+          .catch(() => null),
+        getMyLeaveRequests({ status: "pending_supervisor", limit: 1 })
+          .then((r) => r?.pagination?.total ?? 0)
+          .catch(() => null),
+      ]);
+      const pendingCount =
+        pendingTotal === null || supervisorTotal === null ? null : pendingTotal + supervisorTotal;
 
       const allAnnouncements = announcementsData || [];
-      const urgent = allAnnouncements.filter((a) => {
-        if (a.expires_at) {
-          const expiresIn = new Date(a.expires_at) - new Date();
-          const daysUntilExpire = expiresIn / (1000 * 60 * 60 * 24);
-          return daysUntilExpire <= 3;
-        }
-        return false;
-      });
-
+      const urgent = allAnnouncements.filter(isExpiringSoon);
       setUrgentAnnouncements(urgent);
       setAnnouncements(allAnnouncements.slice(0, 3));
 
-      const pendingCount = (leaveRequestsData.leaveRequests || []).filter(
-        (l) => l.status === "pending" || l.status === "pending_supervisor",
-      ).length;
-
-      const today = new Date();
-      let nextPayday;
-      if (today.getDate() < 15) {
-        nextPayday = new Date(today.getFullYear(), today.getMonth(), 15);
-      } else {
-        nextPayday = new Date(today.getFullYear(), today.getMonth() + 1, 0);
-      }
-
       setStats({
         pendingLeaves: pendingCount,
-        nextPaydayDate: nextPayday,
-        nextPayday: nextPayday.toLocaleDateString("en-US", {
-          month: "long",
-          day: "numeric",
-          year: "numeric",
-        }),
         leaveBalances: leaveBalancesData || null,
       });
+      setLoadFailed(leaveBalancesData === null);
     } catch (error) {
       console.error("Error fetching dashboard data:", error);
+      setLoadFailed(true);
     } finally {
       setLoading(false);
     }
@@ -173,18 +160,11 @@ const EmployeeDashboard = () => {
   };
 
   const getGreeting = () => {
-    const hour = currentTime.getHours();
+    const hour = new Date().getHours();
     if (hour < 12) return "Good morning";
     if (hour < 18) return "Good afternoon";
     return "Good evening";
   };
-
-  const daysUntilPayday = (() => {
-    if (!stats.nextPaydayDate) return null;
-    const t = new Date();
-    const today = new Date(t.getFullYear(), t.getMonth(), t.getDate());
-    return Math.round((stats.nextPaydayDate - today) / 86400000);
-  })();
 
   const MetricTile = ({ label, value, hint, icon: Icon, tone, onClick, warn }) => (
     <button
@@ -215,16 +195,14 @@ const EmployeeDashboard = () => {
               {getGreeting()}, {user?.first_name}! 👋
             </h1>
             <p className="text-xs sm:text-sm text-white/85">
-              {currentTime.toLocaleDateString("en-US", {
+              {new Date().toLocaleDateString("en-US", {
                 weekday: "long",
                 year: "numeric",
                 month: "long",
                 day: "numeric",
               })}
             </p>
-            <p className="mt-1 text-xs sm:text-sm text-white/80">
-              {currentTime.toLocaleTimeString()}
-            </p>
+            <LiveClock />
           </div>
           <div className="text-left sm:text-right">
             <div className="inline-block sm:block rounded-xl bg-white/10 p-2 sm:p-4 backdrop-blur-sm">
@@ -298,9 +276,18 @@ const EmployeeDashboard = () => {
         className="-mb-1"
       />
 
+      {loadFailed && !loading && (
+        <div className="flex items-center gap-2 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+          <ExclamationTriangleIcon className="h-5 w-5 flex-shrink-0" />
+          <span className="flex-1">
+            We couldn't load your dashboard. Use the refresh button to try again.
+          </span>
+        </div>
+      )}
+
       {loading ? (
         <>
-          <SkeletonTiles count={4} />
+          <SkeletonTiles count={3} />
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
             <SkeletonCard rows={4} />
             <SkeletonCard rows={3} />
@@ -310,7 +297,7 @@ const EmployeeDashboard = () => {
       ) : (
         <>
       {/* Key Metrics: one compact row */}
-      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
         <MetricTile
           label="Vacation left"
           value={stats.leaveBalances ? `${Number(stats.leaveBalances.vacation_leave)}d` : "—"}
@@ -331,25 +318,11 @@ const EmployeeDashboard = () => {
         />
         <MetricTile
           label="Pending requests"
-          value={stats.pendingLeaves}
-          hint="awaiting approval"
+          value={stats.pendingLeaves ?? "—"}
+          hint={stats.pendingLeaves === null ? "Couldn't load" : "awaiting approval"}
           icon={ClockIcon}
           tone="text-yellow-500"
           onClick={() => navigate("/my-leave-requests")}
-        />
-        <MetricTile
-          label="Next payday"
-          value={stats.nextPaydayDate ? stats.nextPaydayDate.toLocaleDateString("en-US", { month: "short", day: "numeric" }) : "—"}
-          hint={
-            daysUntilPayday === null
-              ? ""
-              : daysUntilPayday === 0
-                ? "today"
-                : `in ${daysUntilPayday} ${daysUntilPayday === 1 ? "day" : "days"}`
-          }
-          icon={BanknotesIcon}
-          tone="text-brand-600"
-          onClick={() => navigate("/my-payslips")}
         />
       </div>
 
@@ -636,15 +609,11 @@ const EmployeeDashboard = () => {
                       <p className="text-[10px] sm:text-xs text-gray-400">
                         {formatAnnouncementDate(announcement.created_at)}
                       </p>
-                      {announcement.expires_at &&
-                        new Date(announcement.expires_at) <
-                          new Date(
-                            new Date().setDate(new Date().getDate() + 3),
-                          ) && (
-                          <span className="text-[10px] sm:text-xs text-orange-500">
-                            Expiring soon
-                          </span>
-                        )}
+                      {isExpiringSoon(announcement) && (
+                        <span className="text-[10px] sm:text-xs text-orange-500">
+                          Expiring soon
+                        </span>
+                      )}
                     </div>
                   </button>
                 ))}
