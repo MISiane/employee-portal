@@ -82,7 +82,7 @@ const ChangePasswordModal = ({ isOpen, onClose, onSuccess, required = false }) =
       <div className="bg-white rounded-2xl w-full max-w-md">
         <div className="flex items-center justify-between p-6 border-b border-gray-200">
           <div className="flex items-center">
-            <KeyIcon className="h-6 w-6 text-[#800080] mr-2" />
+            <KeyIcon className="h-6 w-6 text-brand-600 mr-2" />
             <h2 className="text-xl font-bold text-gray-800">
               {required ? 'Create your new password' : 'Change Password'}
             </h2>
@@ -121,7 +121,7 @@ const ChangePasswordModal = ({ isOpen, onClose, onSuccess, required = false }) =
                 value={formData.currentPassword}
                 onChange={handleChange}
                 required
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#800080]"
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-600"
               />
             </div>
 
@@ -135,7 +135,7 @@ const ChangePasswordModal = ({ isOpen, onClose, onSuccess, required = false }) =
                 value={formData.newPassword}
                 onChange={handleChange}
                 required
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#800080]"
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-600"
               />
               <p className="text-xs text-gray-500 mt-1">
                 Must be at least 8 characters with uppercase, lowercase, number, and special character
@@ -152,7 +152,7 @@ const ChangePasswordModal = ({ isOpen, onClose, onSuccess, required = false }) =
                 value={formData.confirmPassword}
                 onChange={handleChange}
                 required
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#800080]"
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-600"
               />
             </div>
 
@@ -183,7 +183,7 @@ const ChangePasswordModal = ({ isOpen, onClose, onSuccess, required = false }) =
             <button
               type="submit"
               disabled={loading}
-              className="flex-1 px-4 py-2 bg-[#800080] text-white rounded-lg hover:bg-[#660066] transition-colors disabled:opacity-50"
+              className="flex-1 px-4 py-2 bg-brand-600 text-white rounded-lg hover:bg-brand-700 transition-colors disabled:opacity-50"
             >
               {loading ? 'Changing...' : 'Change Password'}
             </button>

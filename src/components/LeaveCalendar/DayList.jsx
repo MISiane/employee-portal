@@ -14,12 +14,12 @@ const DayList = ({ days, visibleFrom, visibleTo, entries, today, highlight, holi
         <section
           key={day}
           className={`rounded-xl border bg-white p-3 ${
-            highlight && day >= highlight.from && day <= highlight.to ? 'border-2 border-amber-400' : 'border-[#e6cce6]'
+            highlight && day >= highlight.from && day <= highlight.to ? 'border-2 border-amber-400' : 'border-brand-200'
           }`}
         >
-          <h3 className={`text-sm font-semibold ${day === today ? 'text-[#800080]' : 'text-gray-800'}`}>
+          <h3 className={`text-sm font-semibold ${day === today ? 'text-brand-600' : 'text-gray-800'}`}>
             {dayHeading(day)}
-            {day === today && <span className="ml-2 rounded-full bg-[#800080] px-2 py-0.5 text-[10px] font-medium text-white">Today</span>}
+            {day === today && <span className="ml-2 rounded-full bg-brand-600 px-2 py-0.5 text-[10px] font-medium text-white">Today</span>}
           </h3>
           {holidays[day] && (
             <p className="mt-1 inline-block rounded-full bg-rose-100 px-2.5 py-0.5 text-xs font-medium text-rose-700">

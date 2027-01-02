@@ -309,7 +309,7 @@ const EditLeaveRequestModal = ({
                 value={formData.leave_type}
                 onChange={handleChange}
                 required
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#800080]"
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-600"
               >
                 <option value="">Select leave type</option>
                 <option value="Vacation Leave">Vacation Leave</option>
@@ -340,7 +340,7 @@ const EditLeaveRequestModal = ({
                         href={getFileUrl(leaveRequest.medical_certificate_url)}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-xs text-[#800080] hover:text-[#660066]"
+                        className="text-xs text-brand-600 hover:text-brand-700"
                       >
                         View
                       </a>
@@ -352,7 +352,7 @@ const EditLeaveRequestModal = ({
                     type="file"
                     accept=".jpg,.jpeg,.png,.pdf"
                     onChange={handleFileChange}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#800080] file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-purple-50 file:text-[#660066] hover:file:bg-purple-100"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-600 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-purple-50 file:text-brand-700 hover:file:bg-purple-100"
                   />
                   {selectedFile && (
                     <p className="text-xs text-green-600 mt-1">
@@ -371,7 +371,7 @@ const EditLeaveRequestModal = ({
             {/* Leave Balance Display */}
             {fetchingBalance ? (
               <div className="bg-gray-50 rounded-lg p-3 flex items-center justify-center">
-                <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-[#800080] mr-2"></div>
+                <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-brand-600 mr-2"></div>
                 <span className="text-sm text-gray-500">
                   Loading balance...
                 </span>
@@ -384,23 +384,23 @@ const EditLeaveRequestModal = ({
                 >
                   <div className="flex items-start space-x-2">
                     <InformationCircleIcon
-                      className={`h-5 w-5 mt-0.5 ${sufficientBalance ? "text-[#800080]" : "text-yellow-500"}`}
+                      className={`h-5 w-5 mt-0.5 ${sufficientBalance ? "text-brand-600" : "text-yellow-500"}`}
                     />
                     <div className="flex-1">
                       <p
-                        className={`text-sm font-medium ${sufficientBalance ? "text-[#660066]" : "text-yellow-800"}`}
+                        className={`text-sm font-medium ${sufficientBalance ? "text-brand-700" : "text-yellow-800"}`}
                       >
                         Current {formData.leave_type} Balance
                       </p>
                       <p
-                        className={`text-lg font-bold ${sufficientBalance ? "text-[#800080]" : "text-yellow-600"}`}
+                        className={`text-lg font-bold ${sufficientBalance ? "text-brand-600" : "text-yellow-600"}`}
                       >
                         {currentBalance} days
                       </p>
                       {formData.start_date && formData.end_date && (
                         <>
                           <p
-                            className={`text-sm mt-2 ${sufficientBalance ? "text-[#660066]" : "text-yellow-700"}`}
+                            className={`text-sm mt-2 ${sufficientBalance ? "text-brand-700" : "text-yellow-700"}`}
                           >
                             You are requesting:{" "}
                             <strong>{daysRequested} days</strong>
@@ -437,7 +437,7 @@ const EditLeaveRequestModal = ({
                   value={formData.start_date}
                   onChange={handleChange}
                   required
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#800080]"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-600"
                 />
               </div>
               <div>
@@ -450,7 +450,7 @@ const EditLeaveRequestModal = ({
                   value={formData.end_date}
                   onChange={handleChange}
                   required
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#800080]"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-600"
                 />
               </div>
             </div>
@@ -466,7 +466,7 @@ const EditLeaveRequestModal = ({
                 value={formData.regular_days_off || ""}
                 onChange={handleChange}
                 placeholder="e.g., Friday, or 05/15/2026"
-                className="w-full rounded-lg border border-gray-300 p-2.5 focus:ring-2 focus:ring-[#800080]"
+                className="w-full rounded-lg border border-gray-300 p-2.5 focus:ring-2 focus:ring-brand-600"
                 required
               />
             </div>
@@ -483,7 +483,7 @@ const EditLeaveRequestModal = ({
                 required
                 rows="3"
                 placeholder="Please provide a reason for your leave request..."
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#800080]"
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-600"
               />
             </div>
           </div>
@@ -512,7 +512,7 @@ const EditLeaveRequestModal = ({
                 !formData.end_date ||
                 !formData.reason
                   ? "bg-gray-400 cursor-not-allowed"
-                  : "bg-[#800080] hover:bg-[#660066]"
+                  : "bg-brand-600 hover:bg-brand-700"
               }`}
             >
               {loading ? "Saving..." : "Update Request"}

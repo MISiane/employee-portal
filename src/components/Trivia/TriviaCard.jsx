@@ -60,7 +60,7 @@ const TriviaCard = ({ bare = false, onAnswered, onOpenLeaderboard }) => {
     }
   };
 
-  const shell = bare ? '' : 'rounded-xl sm:rounded-2xl border border-[#e6cce6] bg-white p-4 sm:p-6 shadow-sm';
+  const shell = bare ? '' : 'rounded-xl sm:rounded-2xl border border-brand-200 bg-white p-4 sm:p-6 shadow-sm';
 
   if (loading) {
     return <div className={`${shell} text-gray-500`}>Loading today's question…</div>;
@@ -88,7 +88,7 @@ const TriviaCard = ({ bare = false, onAnswered, onOpenLeaderboard }) => {
         {header}
         <div className="rounded-xl bg-purple-50 p-5 text-center">
           <p className="text-3xl">🎉</p>
-          <p className="mt-2 text-lg font-bold text-[#800080]">Coming soon!</p>
+          <p className="mt-2 text-lg font-bold text-brand-600">Coming soon!</p>
           <p className="mt-1 text-sm text-gray-700">
             Daily Trivia starts on <strong>{formatTriviaDate(data.starts_on)}</strong>. Every day there will be one new
             question about our hotel, our values and our handbook. Get ready to test what you know!
@@ -123,8 +123,8 @@ const TriviaCard = ({ bare = false, onAnswered, onOpenLeaderboard }) => {
           const isCorrect = answered && i === question.correct_index;
           const isWrongPick = answered && i === mine?.answer_index && i !== question.correct_index;
           const isSelected = !answered && selected === i;
-          let tone = 'border-gray-300 bg-white text-gray-800 hover:border-[#800080] hover:bg-purple-50';
-          if (isSelected) tone = 'border-[#800080] bg-purple-50 text-gray-900 ring-2 ring-[#800080]/30';
+          let tone = 'border-gray-300 bg-white text-gray-800 hover:border-brand-600 hover:bg-purple-50';
+          if (isSelected) tone = 'border-brand-600 bg-purple-50 text-gray-900 ring-2 ring-brand-600/30';
           if (isCorrect) tone = 'border-green-400 bg-green-50 text-green-900';
           if (isWrongPick) tone = 'border-red-400 bg-red-50 text-red-900';
           if (answered && !isCorrect && !isWrongPick) tone = 'border-gray-200 bg-white text-gray-500';
@@ -154,7 +154,7 @@ const TriviaCard = ({ bare = false, onAnswered, onOpenLeaderboard }) => {
             type="button"
             onClick={handleSubmit}
             disabled={selected === null || submitting}
-            className="rounded-xl bg-[#800080] px-5 py-2.5 text-sm font-medium text-white transition hover:bg-[#660066] disabled:cursor-not-allowed disabled:opacity-50"
+            className="rounded-xl bg-brand-600 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-brand-700 disabled:cursor-not-allowed disabled:opacity-50"
           >
             {submitting ? 'Saving…' : 'Submit answer'}
           </button>
@@ -183,7 +183,7 @@ const TriviaCard = ({ bare = false, onAnswered, onOpenLeaderboard }) => {
           <button
             type="button"
             onClick={() => (onOpenLeaderboard ? onOpenLeaderboard() : navigate('/trivia?tab=leaderboard'))}
-            className="font-medium text-[#800080] hover:underline"
+            className="font-medium text-brand-600 hover:underline"
           >
             See the leaderboard →
           </button>

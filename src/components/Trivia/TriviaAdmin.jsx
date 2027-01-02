@@ -133,7 +133,7 @@ const QuestionForm = ({ initial, onSaved, onClose }) => {
         <div className="space-y-2">
           {form.options.map((opt, i) => (
             <div key={i} className="flex items-center gap-2">
-              <input type="radio" name="correct" checked={form.correct_index === i} onChange={() => setForm({ ...form, correct_index: i })} aria-label={`Option ${LETTERS[i]} is correct`} className="h-4 w-4 accent-[#800080]" />
+              <input type="radio" name="correct" checked={form.correct_index === i} onChange={() => setForm({ ...form, correct_index: i })} aria-label={`Option ${LETTERS[i]} is correct`} className="h-4 w-4 accent-brand-600" />
               <span className="w-5 text-sm font-semibold text-gray-600">{LETTERS[i]}</span>
               <input className={input} value={opt} maxLength={200} onChange={(e) => setOption(i, e.target.value)} placeholder={`Option ${LETTERS[i]}`} />
               {form.options.length > 2 && !locked && (
@@ -143,7 +143,7 @@ const QuestionForm = ({ initial, onSaved, onClose }) => {
           ))}
         </div>
         {form.options.length < 4 && !locked && (
-          <button type="button" onClick={addOption} className="mt-2 text-sm font-medium text-[#800080] hover:underline">+ Add option</button>
+          <button type="button" onClick={addOption} className="mt-2 text-sm font-medium text-brand-600 hover:underline">+ Add option</button>
         )}
       </div>
       <div>
@@ -173,7 +173,7 @@ const QuestionForm = ({ initial, onSaved, onClose }) => {
         <div>{editing && <button type="button" onClick={remove} className="text-sm font-medium text-red-600 hover:underline">Delete</button>}</div>
         <div className="flex gap-2">
           <button type="button" onClick={onClose} className="rounded-lg border border-gray-300 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50">Cancel</button>
-          <button type="submit" disabled={saving} className="rounded-lg bg-[#800080] px-4 py-2 text-sm font-medium text-white hover:bg-[#660066] disabled:opacity-50">{saving ? 'Saving…' : 'Save question'}</button>
+          <button type="submit" disabled={saving} className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700 disabled:opacity-50">{saving ? 'Saving…' : 'Save question'}</button>
         </div>
       </div>
     </form>
@@ -235,7 +235,7 @@ const ImportForm = ({ onDone, onClose }) => {
       </div>}
       <div className="flex justify-end gap-2">
         <button type="button" onClick={onClose} className="rounded-lg border border-gray-300 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50">Cancel</button>
-        <button type="button" onClick={submit} disabled={saving || good.length === 0 || bad.length > 0} className="rounded-lg bg-[#800080] px-4 py-2 text-sm font-medium text-white hover:bg-[#660066] disabled:opacity-50">
+        <button type="button" onClick={submit} disabled={saving || good.length === 0 || bad.length > 0} className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700 disabled:opacity-50">
           {saving ? 'Importing…' : `Import ${good.length || ''} question${good.length === 1 ? '' : 's'}`}
         </button>
       </div>
@@ -272,7 +272,7 @@ const ScheduleForm = ({ defaultDate, count, onDone, onClose }) => {
       {error && <div className="rounded-lg border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</div>}
       <div className="flex justify-end gap-2">
         <button type="button" onClick={onClose} className="rounded-lg border border-gray-300 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50">Cancel</button>
-        <button type="button" onClick={go} disabled={saving || !start || count === 0} className="rounded-lg bg-[#800080] px-4 py-2 text-sm font-medium text-white hover:bg-[#660066] disabled:opacity-50">{saving ? 'Scheduling…' : 'Schedule questions'}</button>
+        <button type="button" onClick={go} disabled={saving || !start || count === 0} className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700 disabled:opacity-50">{saving ? 'Scheduling…' : 'Schedule questions'}</button>
       </div>
     </div>
   );
@@ -319,7 +319,7 @@ const TriviaAdmin = () => {
     <div className="space-y-4">
       {notice && <div className="rounded-lg border border-green-300 bg-green-50 px-3 py-2 text-sm text-green-800">{notice}</div>}
 
-      <div className="rounded-xl border border-[#e6cce6] bg-white p-4 sm:p-5">
+      <div className="rounded-xl border border-brand-200 bg-white p-4 sm:p-5">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <p className="text-sm text-gray-700">
@@ -333,8 +333,8 @@ const TriviaAdmin = () => {
             )}
           </div>
           <div className="flex flex-wrap gap-2">
-            <button type="button" onClick={() => setEditing('new')} className="rounded-lg bg-[#800080] px-3 py-2 text-sm font-medium text-white hover:bg-[#660066]">Add question</button>
-            <button type="button" onClick={() => setImporting(true)} className="rounded-lg border border-[#800080] px-3 py-2 text-sm font-medium text-[#800080] hover:bg-purple-50">Import</button>
+            <button type="button" onClick={() => setEditing('new')} className="rounded-lg bg-brand-600 px-3 py-2 text-sm font-medium text-white hover:bg-brand-700">Add question</button>
+            <button type="button" onClick={() => setImporting(true)} className="rounded-lg border border-brand-600 px-3 py-2 text-sm font-medium text-brand-600 hover:bg-purple-50">Import</button>
             <button type="button" onClick={() => setScheduling(true)} disabled={summary.unscheduled === 0} className="rounded-lg border border-gray-300 px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50">Schedule…</button>
           </div>
         </div>
@@ -342,7 +342,7 @@ const TriviaAdmin = () => {
 
       <div className="flex flex-wrap gap-1.5">
         {FILTERS.map((f) => (
-          <button key={f.id} type="button" onClick={() => setFilter(f.id)} className={`whitespace-nowrap rounded-full px-3 py-1.5 text-sm font-medium transition ${filter === f.id ? 'bg-[#800080] text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'}`}>
+          <button key={f.id} type="button" onClick={() => setFilter(f.id)} className={`whitespace-nowrap rounded-full px-3 py-1.5 text-sm font-medium transition ${filter === f.id ? 'bg-brand-600 text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'}`}>
             {f.label}
           </button>
         ))}
@@ -356,7 +356,7 @@ const TriviaAdmin = () => {
         <ul className="space-y-2">
           {visible.map((q) => (
             <li key={q.id}>
-              <button type="button" onClick={() => setEditing(q)} className="w-full rounded-xl border border-gray-200 bg-white p-3 text-left transition hover:border-[#800080] sm:p-4">
+              <button type="button" onClick={() => setEditing(q)} className="w-full rounded-xl border border-gray-200 bg-white p-3 text-left transition hover:border-brand-600 sm:p-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="text-xs font-medium text-gray-500">{q.scheduled_date ? formatTriviaDate(q.scheduled_date) : 'No date yet'}</span>
                   <StatusPill q={q} today={today} />

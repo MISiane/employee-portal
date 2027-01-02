@@ -25,7 +25,7 @@ const RefreshButton = ({ onClick, refreshing, lastUpdated, className = "" }) => 
         disabled={refreshing}
         title="Refresh"
         aria-label="Refresh dashboard"
-        className="rounded-full p-1.5 text-gray-500 transition hover:bg-[#f5e6f7] hover:text-[#800080] disabled:opacity-60"
+        className="rounded-full p-1.5 text-gray-500 transition hover:bg-brand-100 hover:text-brand-600 disabled:opacity-60"
       >
         <ArrowPathIcon className={`h-4 w-4 ${refreshing ? "animate-spin" : ""}`} />
       </button>

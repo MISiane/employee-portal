@@ -38,7 +38,7 @@ const PayslipViewModal = ({ isOpen, onClose, payslip }) => {
           <div className="flex space-x-2">
             <button
               onClick={handleDownload}
-              className="p-2 text-gray-600 hover:text-[#800080] hover:bg-purple-50 rounded-lg transition-colors"
+              className="p-2 text-gray-600 hover:text-brand-600 hover:bg-purple-50 rounded-lg transition-colors"
               title="Download PDF"
             >
               <DocumentArrowDownIcon className="h-5 w-5" />
@@ -161,7 +161,7 @@ const PayslipViewModal = ({ isOpen, onClose, payslip }) => {
                 </div>
                 <div className="flex justify-between pt-2 border-t font-semibold">
                   <span>GROSS SALARY</span>
-                  <span className="text-lg text-[#800080]">{formatCurrency(payslip.gross_salary)}</span>
+                  <span className="text-lg text-brand-600">{formatCurrency(payslip.gross_salary)}</span>
                 </div>
               </div>
             </div>
@@ -248,12 +248,12 @@ const PayslipViewModal = ({ isOpen, onClose, payslip }) => {
             <div className="bg-gradient-to-r from-purple-50 to-purple-100 rounded-xl p-4">
               <div className="flex justify-between items-center">
                 <div>
-                  <p className="text-sm text-[#800080] font-medium">NET SALARY</p>
-                  <p className="text-2xl font-bold text-[#660066]">{formatCurrency(payslip.net_salary)}</p>
+                  <p className="text-sm text-brand-600 font-medium">NET SALARY</p>
+                  <p className="text-2xl font-bold text-brand-700">{formatCurrency(payslip.net_salary)}</p>
                 </div>
                 <div className="text-right">
-                  <p className="text-xs text-[#800080]">Days Present</p>
-                  <p className="font-medium text-[#660066]">{formatNumber(payslip.days_present)} days</p>
+                  <p className="text-xs text-brand-600">Days Present</p>
+                  <p className="font-medium text-brand-700">{formatNumber(payslip.days_present)} days</p>
                 </div>
               </div>
             </div>

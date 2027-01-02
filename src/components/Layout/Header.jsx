@@ -423,7 +423,7 @@ const handleSearch = async (e) => {
                 aria-expanded={showDropdown}
                 aria-haspopup="true"
                 onClick={() => setShowDropdown(!showDropdown)}
-                className="header-user-menu flex items-center space-x-2 sm:space-x-3 rounded-xl border border-brand-200 bg-brand-100 px-2 sm:px-3 py-1.5 sm:py-2 transition-colors hover:bg-[#edd8ef] focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
+                className="header-user-menu flex items-center space-x-2 sm:space-x-3 rounded-xl border border-brand-200 bg-brand-100 px-2 sm:px-3 py-1.5 sm:py-2 transition-colors hover:bg-brand-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
               >
                 {/* Avatar with Profile Picture */}
                 <div className="flex h-7 w-7 sm:h-9 sm:w-9 items-center justify-center rounded-full overflow-hidden">

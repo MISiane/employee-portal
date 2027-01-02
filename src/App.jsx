@@ -35,7 +35,7 @@ const UiKit = lazy(() => import('./pages/UiKit'));
 const PageLoader = () => (
   <div className="min-h-[60vh] flex items-center justify-center">
     <div
-      className="h-8 w-8 animate-spin rounded-full border-2 border-[#800080]/20 border-t-[#800080]"
+      className="h-8 w-8 animate-spin rounded-full border-2 border-brand-600/20 border-t-brand-600"
       role="status"
       aria-label="Loading page"
     />

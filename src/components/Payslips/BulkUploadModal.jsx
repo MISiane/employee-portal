@@ -129,7 +129,7 @@ const handleUpload = async () => {
             </p>
             <button
               onClick={downloadTemplate}
-              className="inline-flex items-center px-4 py-2 bg-[#800080] text-white rounded-lg hover:bg-[#660066]"
+              className="inline-flex items-center px-4 py-2 bg-brand-600 text-white rounded-lg hover:bg-brand-700"
             >
               <DocumentArrowDownIcon className="h-5 w-5 mr-2" />
               Download Template
@@ -206,7 +206,7 @@ const handleUpload = async () => {
               </div>
               <div className="w-full bg-gray-200 rounded-full h-2">
                 <div
-                  className="bg-[#800080] h-2 rounded-full transition-all duration-300"
+                  className="bg-brand-600 h-2 rounded-full transition-all duration-300"
                   style={{ width: `${uploadProgress}%` }}
                 />
               </div>
@@ -225,7 +225,7 @@ const handleUpload = async () => {
             <button
               onClick={handleUpload}
               disabled={!file || loading}
-              className="flex-1 px-4 py-2 bg-[#800080] text-white rounded-lg hover:bg-[#660066] disabled:opacity-50"
+              className="flex-1 px-4 py-2 bg-brand-600 text-white rounded-lg hover:bg-brand-700 disabled:opacity-50"
             >
               {loading ? 'Uploading...' : 'Upload & Create Payslips'}
             </button>

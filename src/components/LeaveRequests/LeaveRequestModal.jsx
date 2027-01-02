@@ -303,7 +303,7 @@ const LeaveRequestModal = ({ isOpen, onClose, onSuccess }) => {
                 value={formData.leave_type}
                 onChange={handleChange}
                 required
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#800080]"
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-600"
               >
                 <option value="">Select leave type</option>
                 <option value="Vacation Leave">Vacation Leave</option>
@@ -329,7 +329,7 @@ const LeaveRequestModal = ({ isOpen, onClose, onSuccess }) => {
                           setSelectedFile(null);
                         }
                       }}
-                      className="h-4 w-4 text-[#800080] rounded"
+                      className="h-4 w-4 text-brand-600 rounded"
                     />
                     <span className="ml-2 text-sm text-gray-700">
                       I will provide a medical certificate
@@ -351,7 +351,7 @@ const LeaveRequestModal = ({ isOpen, onClose, onSuccess }) => {
                       name="medical_certificate"
                       onChange={handleFileChange}
                       accept=".jpg,.jpeg,.png,.pdf"
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#800080] file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-purple-50 file:text-[#800080] hover:file:bg-purple-100"
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-600 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-purple-50 file:text-brand-600 hover:file:bg-purple-100"
                     />
                     {selectedFile && (
                       <div className="mt-2 text-sm text-gray-600">
@@ -377,7 +377,7 @@ const LeaveRequestModal = ({ isOpen, onClose, onSuccess }) => {
             {/* Leave Balance Display - Informational only */}
             {fetchingBalance ? (
               <div className="bg-gray-50 rounded-lg p-3 flex items-center justify-center">
-                <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-[#800080] mr-2"></div>
+                <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-brand-600 mr-2"></div>
                 <span className="text-sm text-gray-500">
                   Loading balance...
                 </span>
@@ -390,7 +390,7 @@ const LeaveRequestModal = ({ isOpen, onClose, onSuccess }) => {
                 >
                   <div className="flex items-start space-x-2">
                     <InformationCircleIcon
-                      className={`h-5 w-5 mt-0.5 ${sufficientBalance ? "text-[#800080]" : "text-yellow-500"}`}
+                      className={`h-5 w-5 mt-0.5 ${sufficientBalance ? "text-brand-600" : "text-yellow-500"}`}
                     />
                     <div className="flex-1">
                       <p
@@ -399,7 +399,7 @@ const LeaveRequestModal = ({ isOpen, onClose, onSuccess }) => {
                         Current {formData.leave_type} Balance
                       </p>
                       <p
-                        className={`text-lg font-bold ${sufficientBalance ? "text-[#800080]" : "text-yellow-600"}`}
+                        className={`text-lg font-bold ${sufficientBalance ? "text-brand-600" : "text-yellow-600"}`}
                       >
                         {currentBalance} days
                       </p>
@@ -446,7 +446,7 @@ const LeaveRequestModal = ({ isOpen, onClose, onSuccess }) => {
                   className={`w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 ${
                     dateErrors.start_date
                       ? "border-red-400 focus:ring-red-500"
-                      : "border-gray-300 focus:ring-[#800080]"
+                      : "border-gray-300 focus:ring-brand-600"
                   }`}
                 />
                 {dateErrors.start_date && (
@@ -471,7 +471,7 @@ const LeaveRequestModal = ({ isOpen, onClose, onSuccess }) => {
                   className={`w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 ${
                     dateErrors.end_date
                       ? "border-red-400 focus:ring-red-500"
-                      : "border-gray-300 focus:ring-[#800080]"
+                      : "border-gray-300 focus:ring-brand-600"
                   }`}
                 />
                 {dateErrors.end_date && (
@@ -493,13 +493,13 @@ const LeaveRequestModal = ({ isOpen, onClose, onSuccess }) => {
                   value={rdoDateInput}
                   onChange={(e) => setRdoDateInput(e.target.value)}
                   aria-label="Pick a regular day off date to add"
-                  className="flex-1 rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#800080]"
+                  className="flex-1 rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-600"
                 />
                 <button
                   type="button"
                   onClick={handleAddRdoDate}
                   disabled={!rdoDateInput}
-                  className="px-3 py-2 rounded-lg border border-[#800080] text-sm font-medium text-[#800080] hover:bg-purple-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                  className="px-3 py-2 rounded-lg border border-brand-600 text-sm font-medium text-brand-600 hover:bg-purple-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
                 >
                   + Add Date
                 </button>
@@ -511,7 +511,7 @@ const LeaveRequestModal = ({ isOpen, onClose, onSuccess }) => {
                 onChange={handleChange}
                 placeholder="e.g. 2026-05-15, 2026-05-16 or None"
                 aria-describedby="rdo-helper"
-                className="w-full rounded-lg border border-gray-300 p-2.5 focus:outline-none focus:ring-2 focus:ring-[#800080]"
+                className="w-full rounded-lg border border-gray-300 p-2.5 focus:outline-none focus:ring-2 focus:ring-brand-600"
                 required
               />
               <p id="rdo-helper" className="mt-1 text-xs text-gray-500">
@@ -531,7 +531,7 @@ const LeaveRequestModal = ({ isOpen, onClose, onSuccess }) => {
                 required
                 rows="3"
                 placeholder="Please provide a reason for your leave request..."
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#800080]"
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-600"
               />
             </div>
           </div>
@@ -550,7 +550,7 @@ const LeaveRequestModal = ({ isOpen, onClose, onSuccess }) => {
               className={`flex-1 px-4 py-2 rounded-lg text-white ${
                 isSubmitDisabled
                   ? "bg-gray-400 cursor-not-allowed"
-                  : "bg-[#800080] hover:bg-[#660066]"
+                  : "bg-brand-600 hover:bg-brand-700"
               }`}
             >
               {loading ? "Submitting..." : "Submit Request"}

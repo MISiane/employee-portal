@@ -74,7 +74,7 @@ const SupervisorModal = ({ isOpen, onClose, onSaved, employee, departments, curr
                 type="checkbox"
                 checked={isChecked(d)}
                 onChange={() => toggle(d)}
-                className="h-4 w-4 accent-[#800080]"
+                className="h-4 w-4 accent-brand-600"
               />
               <span className="text-sm text-gray-800">
                 {d}
@@ -105,7 +105,7 @@ const SupervisorModal = ({ isOpen, onClose, onSaved, employee, departments, curr
           <button
             onClick={save}
             disabled={saving}
-            className="flex-1 rounded-lg bg-[#800080] px-4 py-2 text-white transition hover:bg-[#660066] disabled:opacity-50"
+            className="flex-1 rounded-lg bg-brand-600 px-4 py-2 text-white transition hover:bg-brand-700 disabled:opacity-50"
           >
             {saving ? 'Saving...' : 'Save'}
           </button>

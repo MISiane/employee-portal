@@ -342,7 +342,7 @@ const EditPayslipModal = ({ isOpen, onClose, onSuccess, payslip }) => {
       onClick={() => setActiveTab(id)}
       className={`px-4 py-2 text-sm font-medium rounded-lg transition-colors ${
         activeTab === id
-          ? 'bg-purple-100 text-[#660066]'
+          ? 'bg-purple-100 text-brand-700'
           : 'text-gray-600 hover:bg-gray-100'
       }`}
     >
@@ -365,7 +365,7 @@ const EditPayslipModal = ({ isOpen, onClose, onSuccess, payslip }) => {
               <button
                 type="button"
                 onClick={handleRecalculate}
-                className="px-3 py-1 text-sm bg-purple-100 text-[#660066] rounded-lg hover:bg-purple-200 flex items-center"
+                className="px-3 py-1 text-sm bg-purple-100 text-brand-700 rounded-lg hover:bg-purple-200 flex items-center"
               >
                 <CalculatorIcon className="h-4 w-4 mr-1" />
                 Recalculate
@@ -886,7 +886,7 @@ const EditPayslipModal = ({ isOpen, onClose, onSuccess, payslip }) => {
             <button
               type="submit"
               disabled={loading}
-              className="flex-1 px-4 py-2 bg-[#800080] text-white rounded-lg hover:bg-[#660066] disabled:opacity-50"
+              className="flex-1 px-4 py-2 bg-brand-600 text-white rounded-lg hover:bg-brand-700 disabled:opacity-50"
             >
               {loading ? 'Updating...' : 'Update Payslip'}
             </button>

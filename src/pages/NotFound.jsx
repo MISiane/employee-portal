@@ -1,28 +1,22 @@
 import { useNavigate } from 'react-router-dom';
+import { MagnifyingGlassIcon } from '@heroicons/react/24/outline';
+import { Button } from '../components/ui';
 
 const NotFound = () => {
   const navigate = useNavigate();
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-purple-50 to-indigo-100">
-      <div className="text-center p-8">
-        <div className="text-8xl mb-4">🔍</div>
-        <h1 className="text-4xl font-bold text-gray-800 mb-2">404</h1>
-        <h2 className="text-2xl font-semibold text-gray-700 mb-4">Page Not Found</h2>
-        <p className="text-gray-600 mb-8">The page you're looking for doesn't exist or has been moved.</p>
-        <div className="flex gap-4 justify-center">
-          <button
-            onClick={() => navigate(-1)}
-            className="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50"
-          >
-            Go Back
-          </button>
-          <button
-            onClick={() => navigate('/dashboard')}
-            className="px-4 py-2 bg-[#800080] text-white rounded-lg hover:bg-[#660066]"
-          >
-            Go to Dashboard
-          </button>
+    <div className="flex min-h-screen items-center justify-center bg-brand-50 p-4">
+      <div className="w-full max-w-md rounded-2xl border border-brand-200 bg-white p-8 text-center shadow-sm">
+        <span className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-brand-100 text-brand-600">
+          <MagnifyingGlassIcon className="h-7 w-7" aria-hidden="true" />
+        </span>
+        <p className="text-sm font-semibold uppercase tracking-wide text-brand-600">Error 404</p>
+        <h1 className="mt-1 text-2xl font-bold text-gray-900">Page not found</h1>
+        <p className="mt-2 text-sm text-gray-600">The page you're looking for doesn't exist or has been moved.</p>
+        <div className="mt-6 flex justify-center gap-3">
+          <Button variant="secondary" onClick={() => navigate(-1)}>Go back</Button>
+          <Button onClick={() => navigate('/dashboard')}>Go to dashboard</Button>
         </div>
       </div>
     </div>
